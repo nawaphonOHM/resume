@@ -83,6 +83,15 @@ function optimizedPresentation(icon: TechnologyIconMetadata): TechnologyIconPres
   };
 }
 
+/** Preserves source artwork for online links while keeping technology icons optimized. */
+function fixturePresentation(icon: TechnologyIconMetadata): TechnologyIconPresentation {
+  if (resumeProfileFixture.links.some((link) => link.logo?.src === icon.src)) {
+    return { logo: icon, backgroundColor: OPTIMIZED_ICON_BACKGROUND };
+  }
+
+  return optimizedPresentation(icon);
+}
+
 /** Starts the real Router scroller for a harness fixture that is not bootstrapped by Angular. */
 function initializeRouterScrolling(harness: RouterTestingHarness): void {
   const applicationRef = TestBed.inject(ApplicationRef);
@@ -206,7 +215,7 @@ describe('ResumePage', () => {
     );
 
     optimize = vi.fn<TechnologyIconContrastService['optimize']>((icon) =>
-      Promise.resolve(optimizedPresentation(icon)),
+      Promise.resolve(fixturePresentation(icon)),
     );
     download = vi.fn<ResumePdfService['download']>(() => Promise.resolve());
     isAvailable = signal<boolean | null>(true);
@@ -1505,7 +1514,7 @@ describe('ResumePage live HTTP envelope integration', () => {
     );
 
     optimize = vi.fn<TechnologyIconContrastService['optimize']>((icon) =>
-      Promise.resolve(optimizedPresentation(icon)),
+      Promise.resolve(fixturePresentation(icon)),
     );
     download = vi.fn<ResumePdfService['download']>(() => Promise.resolve());
     isAvailable = signal<boolean | null>(true);
