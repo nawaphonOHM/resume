@@ -1,5 +1,9 @@
 import { InjectionToken } from '@angular/core';
 
+/**
+ * Decodes the optimizer's PNG data-URL output into pixels for ImageTracer.
+ * Restricting the input format keeps arbitrary URLs and non-PNG content out of the image decoder.
+ */
 export const DECODE_PNG_TO_IMAGE_DATA = new InjectionToken<(source: string) => Promise<ImageData>>(
   'DECODE_PNG_TO_IMAGE_DATA',
   {
@@ -23,6 +27,7 @@ export const DECODE_PNG_TO_IMAGE_DATA = new InjectionToken<(source: string) => P
 
         const width = image.naturalWidth;
         const height = image.naturalHeight;
+        // A decoded image with no natural area cannot produce meaningful raster input for tracing.
         if (width <= 0 || height <= 0) {
           throw new Error('Optimized PNG has invalid dimensions');
         }
@@ -35,6 +40,7 @@ export const DECODE_PNG_TO_IMAGE_DATA = new InjectionToken<(source: string) => P
           throw new Error('Could not create optimized PNG canvas context');
         }
 
+        // ImageTracer consumes pixel data, so read back the decoded image rather than passing it a URL.
         context.drawImage(image, 0, 0, width, height);
         return context.getImageData(0, 0, width, height);
       };

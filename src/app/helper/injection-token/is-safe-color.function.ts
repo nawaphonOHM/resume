@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 
+/** Accepts only `none`, short or long hex colors, and `rgb()` channels in the byte range. */
 export const IS_SAFE_COLOR = new InjectionToken<(value: string | null) => boolean>(
   'IS_SAFE_COLOR',
   {
