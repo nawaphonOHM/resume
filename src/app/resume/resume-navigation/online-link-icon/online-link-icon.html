@@ -23,16 +23,13 @@
         aria-hidden="true"
         (error)="onOriginalArtworkError()"
       />
-      @if (resolved.enhanced; as enhanced) {
-        <img
+      @if (resolved.svgIcon; as svgIcon) {
+        <mat-icon
           class="online-link-artwork online-link-artwork--enhanced"
-          [src]="enhanced.src"
-          [width]="enhanced.width"
-          [height]="enhanced.height"
-          alt=""
+          [svgIcon]="svgIcon"
           aria-hidden="true"
-          (error)="onEnhancedArtworkError()"
-        />
+          focusable="false"
+        ></mat-icon>
       }
     </span>
   } @else {

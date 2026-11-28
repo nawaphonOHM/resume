@@ -3,7 +3,7 @@ import type { TechnologyIconBackgroundColor } from '../../type/technology-icon-b
 
 export interface OnlineLinkArtwork {
   readonly original: BrandLogo;
-  readonly enhanced?: BrandLogo;
+  readonly svgIcon?: string;
   readonly originalSurface: TechnologyIconBackgroundColor;
   readonly enhancedSurface: TechnologyIconBackgroundColor;
 }

@@ -45,6 +45,7 @@
 
 .online-link-artwork {
   grid-area: 1 / 1;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -60,6 +61,8 @@
 }
 
 .online-link-artwork--enhanced {
+  position: absolute;
+  inset: 0;
   opacity: 0;
   transition: opacity 160ms ease;
 }
