@@ -1,6 +1,9 @@
 import { InjectionToken } from '@angular/core';
 
-/** Unwraps a default value exposed by an imported module. */
+/**
+ * Normalizes module interop shapes where an ESM/CJS wrapper exposes the tracer under `default`.
+ * Direct exports remain unchanged so callers can validate either loader representation.
+ */
 export const unwrapDefaultExport = new InjectionToken<(value: unknown) => unknown>(
   'unwrapDefaultExport',
   {

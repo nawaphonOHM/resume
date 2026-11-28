@@ -5,6 +5,7 @@ import type { OnlineLinkImageTracerLoader } from '../type/online-link-image-trac
 import { IS_RECORD } from './is-record.function.ts';
 import { IS_ONLINE_LINK_IMAGE_TRACER } from './is-onlinw-link-image-tracer.function.ts';
 
+/** Loads the CDN module and rejects shapes that do not satisfy the callable tracer contract. */
 export const LOAD_ONLINE_LINK_IMAGE_TRACER = new InjectionToken<
   (loader: OnlineLinkImageTracerLoader) => Promise<OnlineLinkImageTracer>
 >('LOAD_ONLINE_LINK_IMAGE_TRACER', {

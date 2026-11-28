@@ -9,7 +9,7 @@
 ## Key Features
 
 - **Angular 22 Signals Architecture**: Standalone component model with default `OnPush` change detection, fine-grained Signal state (`signal`, `computed`, `effect`, `linkedSignal`, `resource`, `httpResource`), Signal inputs/outputs (`input.required`, `output`), and native control flow (`@if`, `@for`, `@switch`, `@defer`).
-- **Inverted Dependency Injection**: Strict decoupling of data tokens, utility functions, physical constants, and UI components via 79 exported token/helper declarations in `src/app/helper/injection-token/`.
+- **Inverted Dependency Injection**: Strict decoupling of data tokens, utility functions, physical constants, and UI components via 100 exported token/helper declarations in `src/app/helper/injection-token/`.
 - **Resilient Résumé API Data Layer**: Eight concurrent `httpResource` requests unwrap API envelopes, aggregate into a profile signal, and retry transient failures with token-configured backoff.
 - **Fallback Video Page**: Unmatched routes lazy-load a responsive YouTube player with enforced iframe attributes, focus restoration, and a direct YouTube link.
 - **Per-Instance Hero Clock Transitions**: Each hero selects one transition style (`slide-fade`, `opacity-pulse`, or `soft-glow`); code-badge coordinates and status luminance update through signals.
@@ -17,39 +17,41 @@
 - **Live UTC+7 Bangkok Clock & Dynamic Status Favicon**: Real-time availability engine that tracks working hours in Asia/Bangkok time, drives status dot harmonic luminance oscillation ($f = 0.5\text{ Hz}$), and dynamically selects an asset-hosted favicon using an encoded status JSON query.
 - **Physics-Driven Orbital Badges**: Hero section code badge kinematics computed in 60fps frame loops via time-dependent parametric trigonometry with zero default phase offsets ($x = r \cos(\omega t)$, $y = r \sin(\omega t)$) and injectable phase tokens, with starter positions seeded by current Unix epoch time in seconds (`Date.now() / 1000`), continuous animation time integration ($`t = t_{\text{unixStart}} + t_{\text{elapsed}}`$), and deterministic frequency derived from the calendar day of the month ($f = \text{dayOfMonth} / 3600\text{ Hz}$).
 - **Client-Side OpenCV.js CLAHE Image Enhancement**: Shared contrast optimization for technology and online-link icons using WebAssembly CLAHE in CIE $L^{\ast}a^{\ast}b^{\ast}$ color space with cooperative idle scheduling (`requestIdleCallback`) and explicit C++ memory management.
-- **Accessible Online Links**: A responsive navigation icon row reveals enhanced artwork on hover or keyboard focus, falls back gracefully, and retains labels and destinations in native print.
+- **Accessible Online Links**: A responsive navigation icon row reveals traced vector SVG artwork on hover or keyboard focus; generated SVG passes a strict safety allowlist, and failures fall back to the original artwork while retaining labels and destinations in native print.
 - **Smart Image Zoom Previews**: Image preview overlay powered by Angular CDK Overlay with `ResizeObserver`-driven downscale detection and automatic viewport collision containment.
 - **Resilient Streaming PDF Download & Pre-Flight Verification**: User-triggered résumé PDF download featuring pre-flight remote asset availability verification (`HEAD` request), reactive availability status signaling (`isAvailable`), accessible confirmation alert dialog (`ResumePdfConfirmDialog`) for proceeding with unverified or unavailable assets, Angular `HttpClient` event streaming with real-time percentage progress tracking, and automatic object URL cleanup.
 - **Material 3 Theme System & Print Foundation**: CSS `@property` color token interpolation supporting Light, Dark, and System modes with dedicated A4 print layout stylesheets and WCAG AA accessibility compliance.
 
 ## Technology Stack
 
-| Category                      | Technology / Package                                                                    | Version                 | Purpose / Architectural Role                                                         |
-| :---------------------------- | :-------------------------------------------------------------------------------------- | :---------------------- | :----------------------------------------------------------------------------------- |
-| **Core Framework**            | [Angular](https://angular.dev/) (`@angular/core`)                                       | `^22.3.0`               | Reactive web application framework with Signals & standalone components              |
-| **UI Components**             | [Angular Material](https://material.angular.io/) (`@angular/material`)                  | `^22.3.0`               | Material 3 UI component system (buttons, navigation, progress spinners)              |
-| **Component CDK**             | [Angular CDK](https://material.angular.io/cdk/categories) (`@angular/cdk`)              | `^22.3.0`               | Overlay popovers, accessibility primitives, and layout utilities                     |
-| **Angular Forms**             | [`@angular/forms`](https://angular.dev/guide/forms)                                     | `^22.3.0`               | Angular form APIs                                                                    |
-| **YouTube Player**            | [`@angular/youtube-player`](https://angular.dev/)                                       | `^22.2.7`               | Angular YouTube iframe player used by the fallback video page                        |
-| **Styling Engine**            | [Tailwind CSS](https://tailwindcss.com/) (`tailwindcss`, `@tailwindcss/postcss`)        | `^4.3.4` / `^4.3.5`     | Utility-first CSS v4 engine with `@theme inline` and custom properties               |
-| **Programming Language**      | [TypeScript](https://www.typescriptlang.org/) (`typescript`)                            | `~6.0.2`                | Strongly-typed JavaScript with strict type checking and modern ECMAScript features   |
-| **Build & Dev Tooling**       | [Angular CLI & Build](https://angular.dev/tools/cli) (`@angular/build`, `@angular/cli`) | `^22.3.0`               | Application bundler and Vite/esbuild development server                              |
-| **Build & Dev Tooling**       | [`@angular-devkit/core`](https://angular.dev/tools/cli)                                 | `^22.3.0`               | Angular CLI development-kit utilities                                                |
-| **Unit Testing**              | [Vitest](https://vitest.dev/) (`vitest`, `@angular/build:unit-test`, `jsdom`)           | `^5.1.0`                | High-performance unit test runner executing in simulated DOM environment             |
-| **Unit Testing**              | [`jsdom`](https://github.com/jsdom/jsdom)                                               | `^31.0.1`               | Simulated DOM environment for unit tests                                             |
-| **Accessibility Testing**     | [`axe-core`](https://github.com/dequelabs/axe-core)                                     | `^4.14.1`               | Automated accessibility checks                                                       |
-| **Reactive Streams**          | [RxJS](https://rxjs.dev/) (`rxjs`)                                                      | `~7.8.0`                | Asynchronous event streams, HTTP progress event observation, and timers              |
-| **Code Formatting**           | [Prettier](https://prettier.io/) (`prettier`)                                           | `^3.10.1`               | Multi-language code formatter for TypeScript, HTML, SCSS, JSON, and Markdown         |
-| **Dependency Analysis**       | [Skott](https://github.com/antoine-coulon/skott) (`skott`)                              | `^0.35.12`              | Architectural dependency graph visualization and cycle detection                     |
-| **Linting & Static Analysis** | [Angular ESLint](https://github.com/angular-eslint/angular-eslint) (`angular-eslint`)   | `22.8.0`                | Angular-aware linting rules for TypeScript and templates                             |
-| **Linting & Static Analysis** | [ESLint](https://eslint.org/) (`eslint`)                                                | `^10.13.0`              | Core JavaScript and TypeScript linting engine                                        |
-| **Linting & Static Analysis** | [TypeScript ESLint](https://typescript-eslint.io/) (`typescript-eslint`)                | `8.72.1`                | TypeScript-aware parser and type-checked linting configurations                      |
-| **Linting & Static Analysis** | [ESLint JavaScript](https://github.com/eslint/eslint) (`@eslint/js`)                    | `^10.0.1`               | Recommended baseline ESLint JavaScript configurations                                |
-| **Computer Vision**           | [OpenCV.js](https://docs.opencv.org/4.13.0/) (`@techstark/opencv-js` via CDN)           | `4.13.0` (jsDelivr ESM) | Client-side WebAssembly CLAHE contrast enhancement pipeline                          |
-| **Iconography**               | [Google Material Icons](https://fonts.google.com/icons) (`material-icons`)              | `^1.13.14`              | Material design system icon font                                                     |
-| **Runtime Environment**       | [Node.js](https://nodejs.org/)                                                          | `22` (devcontainer)     | CI uses repository variable `NODE_VERSION`; the devcontainer is based on Node.js 22  |
-| **Package Manager**           | [npm](https://www.npmjs.com/)                                                           | `10.9.8`                | Project package manager and script execution engine                                  |
-| **Continuous Integration**    | [GitHub Actions](https://github.com/features/actions) (`.github/workflows/CI.yml`)      | N/A                     | On PRs to `master`, runs format checks, lint, unit tests, and a lockfile-dirty guard |
+| Category                      | Technology / Package                                                                                  | Version                 | Purpose / Architectural Role                                                         |
+| :---------------------------- | :---------------------------------------------------------------------------------------------------- | :---------------------- | :----------------------------------------------------------------------------------- |
+| **Core Framework**            | [Angular](https://angular.dev/) (`@angular/core`)                                                     | `^22.3.0`               | Reactive web application framework with Signals & standalone components              |
+| **UI Components**             | [Angular Material](https://material.angular.io/) (`@angular/material`)                                | `^22.3.0`               | Material 3 UI component system (buttons, navigation, progress spinners)              |
+| **Component CDK**             | [Angular CDK](https://material.angular.io/cdk/categories) (`@angular/cdk`)                            | `^22.3.0`               | Overlay popovers, accessibility primitives, and layout utilities                     |
+| **Angular Forms**             | [`@angular/forms`](https://angular.dev/guide/forms)                                                   | `^22.3.0`               | Angular form APIs                                                                    |
+| **YouTube Player**            | [`@angular/youtube-player`](https://angular.dev/)                                                     | `^22.2.7`               | Angular YouTube iframe player used by the fallback video page                        |
+| **Styling Engine**            | [Tailwind CSS](https://tailwindcss.com/) (`tailwindcss`, `@tailwindcss/postcss`)                      | `^4.3.4` / `^4.3.5`     | Utility-first CSS v4 engine with `@theme inline` and custom properties               |
+| **Programming Language**      | [TypeScript](https://www.typescriptlang.org/) (`typescript`)                                          | `~6.0.2`                | Strongly-typed JavaScript with strict type checking and modern ECMAScript features   |
+| **Build & Dev Tooling**       | [Angular CLI & Build](https://angular.dev/tools/cli) (`@angular/build`, `@angular/cli`)               | `^22.3.0`               | Application bundler and Vite/esbuild development server                              |
+| **Build & Dev Tooling**       | [`@angular-devkit/core`](https://angular.dev/tools/cli)                                               | `^22.3.0`               | Angular CLI development-kit utilities                                                |
+| **Unit Testing**              | [Vitest](https://vitest.dev/) (`vitest`, `@angular/build:unit-test`, `jsdom`)                         | `^5.1.0`                | High-performance unit test runner executing in simulated DOM environment             |
+| **Unit Testing**              | [`jsdom`](https://github.com/jsdom/jsdom)                                                             | `^31.0.1`               | Simulated DOM environment for unit tests                                             |
+| **Accessibility Testing**     | [`axe-core`](https://github.com/dequelabs/axe-core)                                                   | `^4.14.1`               | Automated accessibility checks                                                       |
+| **Reactive Streams**          | [RxJS](https://rxjs.dev/) (`rxjs`)                                                                    | `~7.8.0`                | Asynchronous event streams, HTTP progress event observation, and timers              |
+| **Code Formatting**           | [Prettier](https://prettier.io/) (`prettier`)                                                         | `^3.10.1`               | Multi-language code formatter for TypeScript, HTML, SCSS, JSON, and Markdown         |
+| **Dependency Analysis**       | [Skott](https://github.com/antoine-coulon/skott) (`skott`)                                            | `^0.35.12`              | Architectural dependency graph visualization and cycle detection                     |
+| **Linting & Static Analysis** | [Angular ESLint](https://github.com/angular-eslint/angular-eslint) (`angular-eslint`)                 | `22.8.0`                | Angular-aware linting rules for TypeScript and templates                             |
+| **Linting & Static Analysis** | [ESLint](https://eslint.org/) (`eslint`)                                                              | `^10.13.0`              | Core JavaScript and TypeScript linting engine                                        |
+| **Linting & Static Analysis** | [TypeScript ESLint](https://typescript-eslint.io/) (`typescript-eslint`)                              | `8.72.1`                | TypeScript-aware parser and type-checked linting configurations                      |
+| **Linting & Static Analysis** | [ESLint JavaScript](https://github.com/eslint/eslint) (`@eslint/js`)                                  | `^10.0.1`               | Recommended baseline ESLint JavaScript configurations                                |
+| **Computer Vision**           | [OpenCV.js](https://docs.opencv.org/4.13.0/) (`@techstark/opencv-js` via CDN)                         | `4.13.0` (jsDelivr ESM) | Client-side WebAssembly CLAHE contrast enhancement pipeline                          |
+| **Vector Tracing**            | [ImageTracer.js](https://github.com/jankovicsandras/imagetracerjs) (`imagetracerjs`, jsDelivr `+esm`) | Unpinned CDN ESM        | Traces optimized online-link PNG pixels into SVG artwork                             |
+| **SVG Icon Registry**         | [`@angular/material/icon`](https://material.angular.dev/components/icon/overview) (`MatIconRegistry`) | `^22.3.0`               | Registers validated SVG literals for decorative online-link overlays                 |
+| **Iconography**               | [Google Material Icons](https://fonts.google.com/icons) (`material-icons`)                            | `^1.13.14`              | Material design system icon font                                                     |
+| **Runtime Environment**       | [Node.js](https://nodejs.org/)                                                                        | `22` (devcontainer)     | CI uses repository variable `NODE_VERSION`; the devcontainer is based on Node.js 22  |
+| **Package Manager**           | [npm](https://www.npmjs.com/)                                                                         | `10.9.8`                | Project package manager and script execution engine                                  |
+| **Continuous Integration**    | [GitHub Actions](https://github.com/features/actions) (`.github/workflows/CI.yml`)                    | N/A                     | On PRs to `master`, runs format checks, lint, unit tests, and a lockfile-dirty guard |
 
 ## Requirements & Prerequisites
 
@@ -112,6 +114,13 @@ graph TD
         RESUME_PAGE --> PDF_SERVICE["ResumePdfService<br/>HEAD pre-flight & GET stream"]
         TECHNOLOGY_ICON --> CONTRAST_SERVICE["TechnologyIconContrastService"]
         ONLINE_ICON --> CONTRAST_SERVICE
+        CONTRAST_SERVICE -->|optimized PNG| PNG_DECODE["DECODE_PNG_TO_IMAGE_DATA"]
+        ONLINE_ICON --> TRACER_LOAD["LOAD_ONLINE_LINK_IMAGE_TRACER"]
+        PNG_DECODE --> TRACE_IMAGE["TRACE_IMAGE_DATA"]
+        TRACER_LOAD --> TRACE_IMAGE
+        TRACE_IMAGE --> SVG_SAFETY["IS_SAFE_TRACED_SVG allowlist"]
+        SVG_SAFETY --> ICON_REGISTRY["MatIconRegistry.addSvgIconLiteral"]
+        ICON_REGISTRY --> ENHANCED_OVERLAY["Decorative mat-icon overlay"]
         RESUME_PAGE --> CDK_SCROLL["CDK ScrollDispatcher & ViewportRuler<br/>Scanline Collision Scroll-Spy"]
     end
 
@@ -133,6 +142,7 @@ graph TD
     subgraph External["External Assets & CDN Runtimes"]
         PDF_SERVICE -.->|HEAD check & GET stream| PROJECT_ASSETS["https://ohm-mho.space/assets<br/>Configurable project asset host"]
         CONTRAST_SERVICE -.->|lazy ESM import| OPENCV_CDN["jsDelivr CDN<br/>@techstark/opencv-js 4.13.0"]
+        TRACER_LOAD -.->|lazy ESM import| IMAGETRACER_CDN["jsDelivr CDN<br/>imagetracerjs (+esm, unpinned)"]
         EXPERIENCE -.->|remote images| PROJECT_ASSETS
         EDUCATION -.->|remote images| PROJECT_ASSETS
         PROFILE -.->|remote images| PROJECT_ASSETS
@@ -190,11 +200,13 @@ The service's derived signals report whether any resource is loading or has fail
 
 ### 2. Inverted Dependency Injection Architecture
 
-Rather than relying on large monolithic service classes with hardcoded configuration constants, the application adheres to strict **Inverted Dependency Injection (Inverted DI)**. The `src/app/helper/injection-token/` directory contains 79 exported token/helper declarations, decoupling parameters, math formulas, timing constants, pure transformation functions, and external asset/CDN URLs:
+Rather than relying on large monolithic service classes with hardcoded configuration constants, the application adheres to strict **Inverted Dependency Injection (Inverted DI)**. The `src/app/helper/injection-token/` directory contains 100 exported token/helper declarations in non-spec TypeScript files, decoupling parameters, math formulas, timing constants, pure transformation functions, and external asset/CDN URLs:
 
 - **Kinematics, Orbital Badges & Clock Transitions**: `HERO_CODE_R_LEFT`, `HERO_CODE_R_RIGHT`, `HERO_CODE_PHI_LEFT`, `HERO_CODE_PHI_RIGHT`, `HERO_CODE_F`, `HERO_CODE_OMEGA`, `calculateHeroCodePosition`, `HERO_CLOCK_TRANSITIONS`, `heroClockTransitionPicker`.
 - **Availability Scheduling & Photometry**: `UTC_PLUS_SEVEN_OFFSET_MS`, `CLOCK_UPDATE_INTERVAL_MS`, `STATUS_LUMINANCE_A`, `STATUS_LUMINANCE_F`, `STATUS_LUMINANCE_OMEGA`, `STATUS_LUMINANCE_PHI`, `calculateStatusLuminance`, `statusColor`, `statusColorForUtcPlusSeven`, `statusFaviconForStatusColor`.
-- **Computer Vision, Shared Math & Iconography**: `OPEN_CV_CDN_URL`, `TECHNOLOGY_ICON_OPEN_CV_LOADER`, `CLAHE_CLIP_LIMIT`, `CLAHE_TILE_PIXEL_TARGET`, `MIN_CLAHE_TILES`, `MAX_CLAHE_TILES`, `IDLE_TIMEOUT_MS`, `RUNTIME_INITIALIZATION_TIMEOUT_MS`, `OPEN_CV_RETRY_COUNT`, `OPEN_CV_RETRY_DELAY_MS`, `OPEN_CV_RETRY_DELAY_MULTIPLIER`, `OPEN_CV_RETRY_JITTER_MS`, `SURFACE_BACKGROUND`, `TECHNOLOGY_ICONS`, `SPRING_ICON`, `GCD`, `dispose`, `normalizeOpenCvExport`, `linearizeChannel`, `relativeLuminance`.
+- **Computer Vision, Shared Math & Iconography**: `OPEN_CV_CDN_URL`, `TECHNOLOGY_ICON_OPEN_CV_LOADER`, `CLAHE_CLIP_LIMIT`, `CLAHE_TILE_PIXEL_TARGET`, `MIN_CLAHE_TILES`, `MAX_CLAHE_TILES`, `IDLE_TIMEOUT_MS`, `RUNTIME_INITIALIZATION_TIMEOUT_MS`, `OPEN_CV_RETRY_COUNT`, `OPEN_CV_RETRY_DELAY_MS`, `OPEN_CV_RETRY_DELAY_MULTIPLIER`, `OPEN_CV_RETRY_JITTER_MS`, `SURFACE_BACKGROUND`, `TECHNOLOGY_ICONS`, `technologyIconsByLabel`, `resolveTechnologyIcon`, `SPRING_ICON`, `GCD`, `dispose`, `normalizeOpenCvExport`, `linearizeChannel`, `relativeLuminance`.
+- **Online-Link Vector Tracing & SVG Safety**: `ONLINE_LINK_IMAGE_TRACER_URL`, `ONLINE_LINK_IMAGE_TRACER_LOADER`, `LOAD_ONLINE_LINK_IMAGE_TRACER`, `IS_ONLINE_LINK_IMAGE_TRACER`, `DECODE_PNG_TO_IMAGE_DATA`, `TRACE_IMAGE_DATA`, `TRACING_OPTIONS`, `IS_SAFE_TRACED_SVG`, `IS_SAFE_TRACER_PATH`, `IS_SAFE_COLOR`, `IS_VALID_VIEW_BOX`, `IS_TRACER_DESCRIPTION`, `HAS_ONLY_ATTRIBUTES`, `ROOT_ATTRIBUTES`, `PATH_ATTRIBUTES`, `SVG_NAMESPACE`, `IS_OPACITY`, `IS_POSITIVE_NUMBER`, and `IS_NON_NEGATIVE_NUMBER` configure the jsDelivr tracer boundary, PNG-to-ImageData conversion, SVG tracing, and generated-markup allowlist.
+- **Runtime Type Guards & Module Interop**: `IS_RECORD`, `isPromiseLike`, `unwrapDefaultExport`, and `isOpenCvRuntime` validate dynamic module shapes and normalize ESM/CJS default-export wrappers.
 - **Overlay & Geometry**: `VIEWPORT_MARGIN`, `IMAGE_MAX_VIEWPORT_RATIO`, `ORIGIN_GAP`, `PANEL_CHROME_PX`, `IMAGE_ZOOM_POSITIONS`, `IMAGE_ZOOM_PREVIEW_DATA`, `DOWNSCALE_TOLERANCE`, `INITIAL_IMAGE_STATE`.
 - **Theme & Storage**: `RESUME_THEME_STORAGE_KEY`, `THEME_CLASSES`, `THEME_TRANSITION_CLASS`, `THEME_TRANSITION_DURATION_MS`.
 - **PDF & Navigation**: `RESUME_PDF_DOWNLOAD_URL`, `RESUME_PDF_FILENAME`, `RESUME_SECTIONS`, `SECTION_ACTIVATION_RATIO`, `VIEWPORT_EVENT_THROTTLE_MS`.
@@ -352,6 +364,25 @@ flowchart TD
    JavaScript garbage collection cannot reclaim native C++ allocations in the WebAssembly heap. The service explicitly frees all 13 allocated OpenCV instances (`cv.Mat`, `cv.MatVector`, `cv.Size`, `cv.CLAHE`) in `finally` blocks via `dispose()` and `.delete()`.
 7. **Signal Resource Integration**:
    `TechnologyIconComponent` and `OnlineLinkIcon` coordinate shared contrast enhancement using Angular's declarative `resource()` API and reset image failure state reactively via `linkedSignal()`. Online links retain their original artwork or a generic icon if processing or image loading fails.
+
+#### Online-Link Vector Tracing & SVG Safety
+
+After contrast optimization, `OnlineLinkIcon` decodes the generated PNG into `ImageData`, loads unpinned `imagetracerjs` from jsDelivr, and traces vector artwork. The SVG must pass `IS_SAFE_TRACED_SVG` and its path/attribute allowlists before it is registered as a literal with `MatIconRegistry`:
+
+```mermaid
+flowchart LR
+  A[ResumeLink logo] --> B[CLAHE optimize]
+  B --> C[Decode PNG to ImageData]
+  C --> D[Load imagetracerjs from jsDelivr]
+  D --> E[imagedataToSVG]
+  E --> F[IS_SAFE_TRACED_SVG allowlist]
+  F --> G[MatIconRegistry literal]
+  G --> H[Decorative mat-icon overlay]
+  B -. fail .-> X[Original artwork]
+  F -. reject .-> X
+```
+
+Every asynchronous stage checks that the link still refers to the same logo before continuing, so a late decode or CDN response cannot register stale artwork. Decode, import, trace, validation, or registration failures leave the original artwork visible; the enhanced `mat-icon` is decorative and does not replace the link's accessible label or destination.
 
 ### 5. Viewport Scroll-Spy Navigation & Scanline Collision System
 
@@ -636,7 +667,7 @@ resume/
 │   │   │   │   └── image-zome/   # Image zoom hover & touch directive
 │   │   │   │       ├── image-zoom.directive.ts
 │   │   │   │       └── image-zoom.directive.spec.ts
-│   │   │   ├── injection-token/  # 79 exported token/helper declarations
+│   │   │   ├── injection-token/  # 100 exported token/helper declarations
 │   │   │   │   ├── clahe-*.variable.ts    # CLAHE parameters (clip limit, tile target)
 │   │   │   │   ├── downscale-tolerance.variable.ts
 │   │   │   │   ├── initial-image-state.variable.ts
@@ -663,6 +694,13 @@ resume/
 │   │   │   │   ├── experience/            # Work experience & employment data models
 │   │   │   │   ├── open-cv-runtime/       # OpenCV.js WebAssembly runtime contract
 │   │   │   │   ├── resume-profile/        # Complete résumé profile data model
+│   │   │   │   ├── api-response/          # API response envelope contract
+│   │   │   │   ├── asset-url-builder/     # Shared asset URL generation contract
+│   │   │   │   ├── online-link-artwork/   # Original and enhanced link artwork
+│   │   │   │   ├── online-link-image-tracer/ # ImageTracer module contract
+│   │   │   │   ├── online-link-image-tracer-options/ # Vector tracing options
+│   │   │   │   ├── optimized-online-link-artwork/ # Optimized logo presentation
+│   │   │   │   ├── rasterized-icon/       # Rasterized icon image contract
 │   │   │   │   └── ...
 │   │   │   └── type/             # TypeScript union types & type aliases
 │   │   │       ├── card-surfaces.type.ts
@@ -672,6 +710,14 @@ resume/
 │   │   │       ├── resume-pdf-confirm-dialog-result.type.ts
 │   │   │       ├── resume-theme.type.ts
 │   │   │       ├── status-color.type.ts
+│   │   │       ├── asset-status.type.ts
+│   │   │       ├── hero-clock-transistion.type.ts
+│   │   │       ├── image-asset-path.type.ts
+│   │   │       ├── image-zoom-activation.type.ts
+│   │   │       ├── online-link-image-tracer-loader.type.ts
+│   │   │       ├── resume-section-id.type.ts
+│   │   │       ├── technology-icon-background-color.type.ts
+│   │   │       ├── technology-icon-open-cv-loader.type.ts
 │   │   │       └── ...
 │   │   ├── resume/               # Routed page & presentational feature components
 │   │   │   ├── education-section/         # Academic background & degree history
@@ -708,7 +754,11 @@ resume/
 │   │   │   │   ├── profile-sidebar.html
 │   │   │   │   └── profile-sidebar.scss
 │   │   │   ├── resume-navigation/         # Navigation, online links & PDF download trigger
-│   │   │   │   ├── online-link-icon/      # Accessible link artwork & contrast processing
+│   │   │   │   ├── online-link-icon/      # Accessible link artwork, tracing & contrast processing
+│   │   │   │   │   ├── online-link-icon.ts
+│   │   │   │   │   ├── online-link-icon.html
+│   │   │   │   │   ├── online-link-icon.scss
+│   │   │   │   │   └── online-link-icon.spec.ts
 │   │   │   │   ├── resume-navigation.ts
 │   │   │   │   ├── resume-navigation.html
 │   │   │   │   ├── resume-navigation.scss
@@ -777,6 +827,7 @@ Project-owned images, recognized project logos returned by the résumé API, sta
 - **Résumé PDF**: `RESUME_PDF_DOWNLOAD_URL` defaults to the PDF filename under the configured asset origin and can be overridden independently. The external host must support the application's `HEAD` availability check and `GET` download.
 - **External hosting and CORS**: The asset service is deployed separately and must provide the referenced files with suitable content types and cross-origin permissions. Cross-origin `GET`/`HEAD` access must be allowed for the deployed application origin; image responses used by Canvas-based contrast processing must also include CORS headers that permit pixel access. A smoke check on 2026-11-12 found the technology SVG and encoded favicon returned `200 image/svg+xml` without `Access-Control-Allow-Origin`; the PDF `HEAD` returned `405` (`Allow: GET`) and its `GET` returned `403`. The external service must address these failures before Canvas processing or PDF availability/downloads can work.
 - **External WebAssembly Runtime**: OpenCV.js 4.13.0 remains dynamically imported on demand from `https://cdn.jsdelivr.net/npm/@techstark/opencv-js/+esm` (jsDelivr CDN) and initialized as `OpenCvRuntime`.
+- **External Vector-Tracing Runtime**: ImageTracer.js (`imagetracerjs`) is dynamically loaded on demand from `https://cdn.jsdelivr.net/npm/imagetracerjs/+esm` (unpinned jsDelivr ESM). CDN failures, malformed modules, decode/trace errors, or rejected SVG output leave the original online-link artwork visible.
 
 ---
 
@@ -861,7 +912,7 @@ The `scripts/test-runner.mjs` script acts as a resilient process supervisor and 
 
 ### Test Suite Structure & Coverage Map
 
-The test suite contains **31 spec files** and **343 unit tests** validating key architectural invariants:
+The test suite contains **31 spec files** and **363 unit tests** validating key architectural invariants (count from `npm run test:ci`):
 
 | Test Suite File                                                                                                                | Scope & Invariants Verified                                                                                                                                                                                                                                         |
 | :----------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -889,7 +940,7 @@ The test suite contains **31 spec files** and **343 unit tests** validating key 
 | `src/app/helper/injection-token/asset-url-builder.function.spec.ts`                                                            | Configured asset URL construction for files and directories.                                                                                                                                                                                                        |
 | `src/app/helper/injection-token/project_logo_file_name_from_source.function.spec.ts`                                           | Root-relative and trusted-origin project-logo resolution, including rejected URL forms.                                                                                                                                                                             |
 | `src/app/resume/experience-timeline/experience-timeline.spec.ts`                                                               | Experience record rendering, date/location content, and the technology icon list.                                                                                                                                                                                   |
-| `src/app/resume/resume-navigation/online-link-icon/online-link-icon.spec.ts`                                                   | Original/enhanced logo presentation, surface selection, and image-failure fallback behavior.                                                                                                                                                                        |
+| `src/app/resume/resume-navigation/online-link-icon/online-link-icon.spec.ts`                                                   | Original/enhanced logo presentation, jsDelivr CDN boundary, malformed-module rejection, ImageTracer tracing, SVG safety, stale-request guards, accessibility, and fallback behavior.                                                                                |
 | `src/app/resume/summary-section/summary-section.spec.ts`                                                                       | Summary section content rendering and accessible presentation.                                                                                                                                                                                                      |
 | `src/app/resume/education-section/education-section.spec.ts`                                                                   | Education record content, institution artwork, and section rendering.                                                                                                                                                                                               |
 | `src/app/resume/profile-sidebar/profile-sidebar.spec.ts`                                                                       | Profile contact details, online links, and responsive sidebar rendering.                                                                                                                                                                                            |
@@ -1002,7 +1053,7 @@ Inline comments call out privacy constraints, SSR platform guards (`isPlatformBr
 
 ### 8. Rationale Comments for Non-Obvious Control Flow
 
-Comments focus on intent and invariants rather than restating operations. Recent examples explain `VideoPage` focus restoration and iframe observation, `ResumeDataService` identity-preserving logo normalization and aggregate state semantics, trusted-origin logo URL checks, retry backoff and cache-busting, and `OnlineLinkIcon`'s separate original/enhanced image failure paths. The test runner also documents its Vitest failure-block matcher, timeout exit status, and graceful-then-forced process termination.
+Comments focus on intent and invariants rather than restating operations. Recent examples explain `VideoPage` focus restoration and iframe observation, `ResumeDataService` identity-preserving logo normalization and aggregate state semantics, trusted-origin logo URL checks, retry backoff and cache-busting, and `OnlineLinkIcon`'s separate original/enhanced image failure paths. The online-link tracing code also documents stale-request guards and the SVG-safety allowlist required before the sanitizer bypass. The test runner documents its Vitest failure-block matcher, timeout exit status, and graceful-then-forced process termination.
 
 ---
 

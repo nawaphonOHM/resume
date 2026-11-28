@@ -5,6 +5,7 @@ import { IS_SAFE_COLOR } from './is-safe-color.function.ts';
 import { IS_NON_NEGATIVE_NUMBER } from './is-non-negative-number.function.ts';
 import { IS_OPACITY } from './is-opacity.function.ts';
 
+/** Checks a traced path against the intentionally limited SVG path subset. */
 export const IS_SAFE_TRACER_PATH = new InjectionToken<(path: Element) => boolean>(
   'IS_SAFE_TRACER_PATH',
   {
@@ -24,6 +25,7 @@ export const IS_SAFE_TRACER_PATH = new InjectionToken<(path: Element) => boolean
           const opacity = path.getAttribute('opacity');
           const data = path.getAttribute('d');
 
+          // Require the tracer's presentation attributes rather than relying on browser defaults.
           return (
             hasOnlyAttributes(path, PATH_ATTRIBUTES_) &&
             path.childNodes.length === 0 &&
@@ -34,7 +36,9 @@ export const IS_SAFE_TRACER_PATH = new InjectionToken<(path: Element) => boolean
             opacity !== null &&
             isOpacity(opacity) &&
             data !== null &&
+            // Geometry is limited to path commands and numbers; CSS references, markup, and entities are excluded.
             /^[MmLlHhVvCcSsQqTtAaZz0-9.,+\-\sEe]+$/.test(data) &&
+            // A moveto command must occur in the data, but it is not required to be the first command.
             /[Mm]/.test(data)
           );
         };

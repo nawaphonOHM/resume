@@ -48,22 +48,30 @@ export class OnlineLinkIcon {
   private readonly isSafeTracedSvg = inject(IS_SAFE_TRACED_SVG);
 
   private readonly contrastService = inject(TechnologyIconContrastService);
+  /**
+   * Builds enhanced artwork in order: optimize, decode, load the tracer, trace, then register.
+   * Failed or stale enhancements leave the SVG unset so `artwork` can retain its original-logo fallback.
+   */
   private readonly optimizedPresentation = resource({
     params: () => this.link().logo ?? undefined,
     loader: async ({ params: logo, abortSignal }): Promise<OptimizedOnlineLinkArtwork> => {
       const presentation = await this.contrastService.optimize(logo);
       const isCurrentRequest = () => !abortSignal.aborted && this.link().logo === logo;
+      // Optimization can finish after the selected logo changes; stop stale work before loading the CDN module.
       if (!this.isBrowser || presentation.logo.src === logo.src || !isCurrentRequest()) {
         return { presentation };
       }
 
+      // Tracing is optional enhancement work; every unsuccessful path preserves the presentation fallback.
       try {
         const imageData = await this.decodePngToImageData(presentation.logo.src);
+        // Decoding is asynchronous, so discard this run before it can trigger a needless remote import.
         if (!isCurrentRequest()) {
           return { presentation };
         }
 
         const imageTracer = await this.loadImageTracer(this.imageTracerLoader);
+        // The CDN load may outlive this logo selection; stale work must never reach tracing or registration.
         if (!isCurrentRequest()) {
           return { presentation };
         }
@@ -129,6 +137,11 @@ export class OnlineLinkIcon {
     this.originalArtworkFailed.set(true);
   }
 
+  /**
+   * Registers only SVG that passes `IS_SAFE_TRACED_SVG` before calling `bypassSecurityTrustHtml`.
+   * This bypasses Angular's sanitizer, so unvalidated tracer output must never reach it.
+   * `MatIcon` reloads only when its `svgIcon` name changes, so alternating names forces a fresh registry lookup.
+   */
   private registerSvgIcon(svg: string): string | undefined {
     if (!this.isBrowser || !this.isSafeTracedSvg(svg)) {
       return undefined;
