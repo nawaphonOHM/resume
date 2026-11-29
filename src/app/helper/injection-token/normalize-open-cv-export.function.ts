@@ -1,7 +1,7 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { OpenCvRuntime } from '../interface/open-cv-runtime/open-cv-runtime.interface.ts';
 import type { InitializingOpenCvExport } from '../interface/initialzing-open-cv-export/initializing-open-cv-export.interface.ts';
-import { unwrapDefaultExport } from './unwrap-default-export.function.ts';
+import { unwrapDefaultExport } from './prefix/unwrap/unwrap-default-export.function.ts';
 import { isPromiseLike } from './prefix/is/is-promise-like.function.ts';
 import { isOpenCvRuntime } from './prefix/is/is-open-cv-runtime.function.ts';
 import { waitForRuntimeInitialization } from './wait-for-runtime-initialization.function.ts';
