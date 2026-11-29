@@ -1,7 +1,7 @@
 import { inject, InjectionToken } from '@angular/core';
-import { ROOT_ATTRIBUTES } from './root-attributes.variable.ts';
-import { SVG_NAMESPACE } from './svg-namespace.variable.ts';
-import { HAS_ONLY_ATTRIBUTES } from './has-only-attributes.function.ts';
+import { ROOT_ATTRIBUTES } from '../../root-attributes.variable.ts';
+import { SVG_NAMESPACE } from '../../svg-namespace.variable.ts';
+import { HAS_ONLY_ATTRIBUTES } from '../../has-only-attributes.function.ts';
 import { IS_TRACER_DESCRIPTION } from './is-tracer-description.function.ts';
 import { IS_VALID_VIEW_BOX } from './is-valid-view-box.function.ts';
 import { IS_POSITIVE_NUMBER } from './is-positive-number.function.ts';

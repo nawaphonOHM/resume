@@ -1,6 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 import type { TechnologyIconMetadata } from '../interface/brand-logo/technology-icon-meta-data/technology-icon-meta-data.interface.ts';
-import { TECHNOLOGY_ICONS } from './technology-icons.variable.ts';
+import { TECHNOLOGY_ICONS } from './prefix/technology/technology-icons.variable.ts';
 
 export const resolveTechnologyIcon = new InjectionToken<
   (label: string) => TechnologyIconMetadata | undefined

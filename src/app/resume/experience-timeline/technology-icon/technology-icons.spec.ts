@@ -1,7 +1,7 @@
 /** Verifies exact technology-label coverage, remote assets, and fallback policy. */
 import { TestBed } from '@angular/core/testing';
 import { resolveTechnologyIcon } from '../../../helper/injection-token/resolve-technology-icon.function.ts';
-import { TECHNOLOGY_ICONS } from '../../../helper/injection-token/technology-icons.variable.ts';
+import { TECHNOLOGY_ICONS } from '../../../helper/injection-token/prefix/technology/technology-icons.variable.ts';
 import type { TechnologyIconMetadata } from '../../../helper/interface/brand-logo/technology-icon-meta-data/technology-icon-meta-data.interface.ts';
 import type { ResumeProfile } from '../../../helper/interface/resume-profile/resume-profile.interface.ts';
 import { resumeProfileFixture } from '../../../../../test/fixtures/resume-profile.ts';

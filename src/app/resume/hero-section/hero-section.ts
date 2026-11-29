@@ -14,13 +14,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
 import type { ResumeProfile } from '../../helper/interface/resume-profile/resume-profile.interface.ts';
-import { CLOCK_UPDATE_INTERVAL_MS } from '../../helper/injection-token/clock-update_interval-ms.variable.ts';
-import { statusColorForUtcPlusSeven } from '../../helper/injection-token/status-color-for-utc-plus-seven.function.ts';
-import { heroClockTransitionPicker } from '../../helper/injection-token/hero-clock-transition-picker.variable.ts';
-import { calculateStatusLuminance } from '../../helper/injection-token/status-luminance.function.ts';
-import { calculateHeroCodePosition } from '../../helper/injection-token/hero-code-position.function.ts';
+import { CLOCK_UPDATE_INTERVAL_MS } from '../../helper/injection-token/clock-update-interval-ms.variable.ts';
+import { statusColorForUtcPlusSeven } from '../../helper/injection-token/prefix/status/status-color-for-utc-plus-seven.function.ts';
+import { heroClockTransitionPicker } from '../../helper/injection-token/prefix/hero-clock/hero-clock-transition-picker.variable.ts';
+import { calculateStatusLuminance } from '../../helper/injection-token/prefix/status/status-luminance.function.ts';
+import { calculateHeroCodePosition } from '../../helper/injection-token/prefix/hero-code/hero-code-position.function.ts';
 import { FaviconService } from '../../helper/core/favicon.service.ts';
-import { statusFaviconForStatusColor } from '../../helper/injection-token/status-favicon-for-status-color.function.ts';
+import { statusFaviconForStatusColor } from '../../helper/injection-token/prefix/status/status-favicon-for-status-color.function.ts';
 
 /**
  * Hero section component introducing the candidate profile, providing animated orbital code badges,

@@ -8,11 +8,11 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { RESUME_API_RETRY_COUNT } from '../injection-token/resume-api-retry-count.variable.ts';
-import { RESUME_API_RETRY_DELAY_MS } from '../injection-token/resume-api-retry-delay-ms.variable.ts';
-import { RESUME_API_RETRY_DELAY_MULTIPLIER } from '../injection-token/resume-api-retry-delay-multiplier.variable.ts';
-import { RESUME_API_RETRY_JITTER_MS } from '../injection-token/resume-api-retry-jitter-ms.variable.ts';
-import { RESUME_DATA_API_BASE_URL } from '../injection-token/resume-data-api-base-url.variable.ts';
+import { RESUME_API_RETRY_COUNT } from '../injection-token/prefix/resume/resume-api-retry-count.variable.ts';
+import { RESUME_API_RETRY_DELAY_MS } from '../injection-token/prefix/resume/resume-api-retry-delay-ms.variable.ts';
+import { RESUME_API_RETRY_DELAY_MULTIPLIER } from '../injection-token/prefix/resume/resume-api-retry-delay-multiplier.variable.ts';
+import { RESUME_API_RETRY_JITTER_MS } from '../injection-token/prefix/resume/resume-api-retry-jitter-ms.variable.ts';
+import { RESUME_DATA_API_BASE_URL } from '../injection-token/prefix/resume/resume-data-api-base-url.variable.ts';
 import { resumeApiRetryInterceptor } from './resume-api-retry.interceptor.ts';
 
 describe('resumeApiRetryInterceptor & Configuration Tokens', () => {

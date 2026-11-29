@@ -5,12 +5,12 @@ import { Subscription } from 'rxjs';
 
 import { ImageZoomPreview } from '../image-zoom-preview.ts';
 import type { ImageZoomPreviewData } from '../../../helper/interface/image-zoom-preview-data/image-zoom-preview-data.interface.ts';
-import { IMAGE_ZOOM_PREVIEW_DATA } from '../../../helper/injection-token/image-zoom-preview-data.variable.ts';
+import { IMAGE_ZOOM_PREVIEW_DATA } from '../../../helper/injection-token/prefix/image/image-zoom-preview-data.variable.ts';
 import type { ImageZoomActivation } from '../../../helper/type/image-zoom-activation.type.ts';
 import type { ImageZoomRequest } from '../../../helper/interface/image-zoom-request/image-zoom-request.interface.ts';
 import { VIEWPORT_MARGIN } from '../../../helper/injection-token/viewpoint-margin.variable.ts';
-import { IMAGE_MAX_VIEWPORT_RATIO } from '../../../helper/injection-token/image-max-viewpoint-radio.variable.ts';
-import { IMAGE_ZOOM_POSITIONS } from '../../../helper/injection-token/image-zoom-positions.variable.ts';
+import { IMAGE_MAX_VIEWPORT_RATIO } from '../../../helper/injection-token/prefix/image/image-max-viewpoint-radio.variable.ts';
+import { IMAGE_ZOOM_POSITIONS } from '../../../helper/injection-token/prefix/image/image-zoom-positions.variable.ts';
 import { PANEL_CHROME_PX } from '../../../helper/injection-token/panel-chrome-px.variable.ts';
 
 /**

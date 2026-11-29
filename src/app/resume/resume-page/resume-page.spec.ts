@@ -31,12 +31,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { routes } from '../../app.routes';
-import { RESUME_THEME_STORAGE_KEY } from '../../helper/injection-token/resume-theme-storage-key.variable.ts';
+import { RESUME_THEME_STORAGE_KEY } from '../../helper/injection-token/prefix/resume/resume-theme-storage-key.variable.ts';
 import { ResumeDataService } from '../../helper/core/resume-data.service.ts';
 import { ThemeService } from '../../helper/core/theme.service.ts';
-import { RESUME_DATA_API_BASE_URL } from '../../helper/injection-token/resume-data-api-base-url.variable.ts';
+import { RESUME_DATA_API_BASE_URL } from '../../helper/injection-token/prefix/resume/resume-data-api-base-url.variable.ts';
 import type { ApiResponse } from '../../helper/interface/api-response/api-response.interface.ts';
-import { IMAGE_ASSET_ORIGIN as IMAGE_ASSET_ORIGIN_TOKEN } from '../../helper/injection-token/image-asset-origin.variable.ts';
+import { IMAGE_ASSET_ORIGIN as IMAGE_ASSET_ORIGIN_TOKEN } from '../../helper/injection-token/prefix/image-asset/image-asset-origin.variable.ts';
 import { resolveTechnologyIcon as resolveTechnologyIconToken } from '../../helper/injection-token/resolve-technology-icon.function.ts';
 import { TechnologyIconContrastService } from '../experience-timeline/technology-icon/service/technology-icon-contrast/technology-icon-contrast.service.ts';
 import { TechnologyIconComponent } from '../experience-timeline/technology-icon/technology-icon.ts';

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { assetUrlBuilder } from './asset-url-builder.function.ts';
-import { IMAGE_ASSET_ORIGIN } from './image-asset-origin.variable.ts';
+import { IMAGE_ASSET_ORIGIN } from './prefix/image-asset/image-asset-origin.variable.ts';
 
 describe('assetUrlBuilder', () => {
   afterEach(() => {

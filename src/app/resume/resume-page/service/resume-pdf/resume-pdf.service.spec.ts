@@ -10,9 +10,9 @@ import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { IMAGE_ASSET_ORIGIN } from '../../../../helper/injection-token/image-asset-origin.variable.ts';
-import { RESUME_PDF_DOWNLOAD_URL } from '../../../../helper/injection-token/resume-pdf-download-url.variable.ts';
-import { RESUME_PDF_FILENAME } from '../../../../helper/injection-token/resume-pdf-filename.variable.ts';
+import { IMAGE_ASSET_ORIGIN } from '../../../../helper/injection-token/prefix/image-asset/image-asset-origin.variable.ts';
+import { RESUME_PDF_DOWNLOAD_URL } from '../../../../helper/injection-token/prefix/resume/resume-pdf-download-url.variable.ts';
+import { RESUME_PDF_FILENAME } from '../../../../helper/injection-token/prefix/resume/resume-pdf-filename.variable.ts';
 import { ResumePdfService } from './resume-pdf.service.ts';
 
 const DEFAULT_PDF_DOWNLOAD_URL = 'https://ohm-mho.space/assets/Nawaphon_Isarathanachaikul.pdf';

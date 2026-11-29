@@ -2,7 +2,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { statusFaviconForStatusColor } from './status-favicon-for-status-color.function.ts';
-import { IMAGE_ASSET_ORIGIN } from './image-asset-origin.variable.ts';
+import { IMAGE_ASSET_ORIGIN } from '../image-asset/image-asset-origin.variable.ts';
 import { statusColor } from './status-colors.variable.ts';
 
 describe('statusFaviconForStatusColor', () => {

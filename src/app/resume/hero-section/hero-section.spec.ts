@@ -4,21 +4,21 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 
-import { HERO_CLOCK_TRANSITIONS } from '../../helper/injection-token/hero-clock-transitions.variable.ts';
-import { heroClockTransitionPicker } from '../../helper/injection-token/hero-clock-transition-picker.variable.ts';
-import { STATUS_LUMINANCE_PHI } from '../../helper/injection-token/status-luminance-parameters.phi.variable.ts';
+import { HERO_CLOCK_TRANSITIONS } from '../../helper/injection-token/prefix/hero-clock/hero-clock-transitions.variable.ts';
+import { heroClockTransitionPicker } from '../../helper/injection-token/prefix/hero-clock/hero-clock-transition-picker.variable.ts';
+import { STATUS_LUMINANCE_PHI } from '../../helper/injection-token/prefix/status/status-luminance-parameters.phi.variable.ts';
 import type { HeroClockTransition } from '../../helper/type/hero-clock-transistion.type.ts';
 import { HeroSection } from './hero-section';
-import { STATUS_LUMINANCE_A } from '../../helper/injection-token/status-luminance-parameters.amplitude.variable.ts';
-import { STATUS_LUMINANCE_F } from '../../helper/injection-token/status-luminance-parameters.frequency.variable.ts';
-import { STATUS_LUMINANCE_OMEGA } from '../../helper/injection-token/status-luminance-parameters.omega.variable.ts';
-import { HERO_CODE_F } from '../../helper/injection-token/hero-code-parameters.frequency.variable.ts';
-import { HERO_CODE_OMEGA } from '../../helper/injection-token/hero-code-parameters.omega.variable.ts';
-import { HERO_CODE_R_LEFT } from '../../helper/injection-token/hero-code-parameters.radius-left.variable.ts';
-import { HERO_CODE_R_RIGHT } from '../../helper/injection-token/hero-code-parameters.radius-right.variable.ts';
-import { calculateHeroCodePosition } from '../../helper/injection-token/hero-code-position.function.ts';
-import { HERO_CODE_PHI_LEFT } from '../../helper/injection-token/hero-code-parameters.phi-left.variable.ts';
-import { HERO_CODE_PHI_RIGHT } from '../../helper/injection-token/hero-code-parameters.phi-right.variable.ts';
+import { STATUS_LUMINANCE_A } from '../../helper/injection-token/prefix/status/status-luminance-parameters.amplitude.variable.ts';
+import { STATUS_LUMINANCE_F } from '../../helper/injection-token/prefix/status/status-luminance-parameters.frequency.variable.ts';
+import { STATUS_LUMINANCE_OMEGA } from '../../helper/injection-token/prefix/status/status-luminance-parameters.omega.variable.ts';
+import { HERO_CODE_F } from '../../helper/injection-token/prefix/hero-code/hero-code-parameters.frequency.variable.ts';
+import { HERO_CODE_OMEGA } from '../../helper/injection-token/prefix/hero-code/hero-code-parameters.omega.variable.ts';
+import { HERO_CODE_R_LEFT } from '../../helper/injection-token/prefix/hero-code/hero-code-parameters.radius-left.variable.ts';
+import { HERO_CODE_R_RIGHT } from '../../helper/injection-token/prefix/hero-code/hero-code-parameters.radius-right.variable.ts';
+import { calculateHeroCodePosition } from '../../helper/injection-token/prefix/hero-code/hero-code-position.function.ts';
+import { HERO_CODE_PHI_LEFT } from '../../helper/injection-token/prefix/hero-code/hero-code-parameters.phi-left.variable.ts';
+import { HERO_CODE_PHI_RIGHT } from '../../helper/injection-token/prefix/hero-code/hero-code-parameters.phi-right.variable.ts';
 import { resumeProfileFixture } from '../../../../test/fixtures/resume-profile.ts';
 
 const ALL_CLOCK_TRANSITIONS: readonly HeroClockTransition[] = [

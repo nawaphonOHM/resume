@@ -7,7 +7,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { vi } from 'vitest';
 
-import { RESUME_THEME_STORAGE_KEY } from '../helper/injection-token/resume-theme-storage-key.variable.ts';
+import { RESUME_THEME_STORAGE_KEY } from '../helper/injection-token/prefix/resume/resume-theme-storage-key.variable.ts';
 import { ThemeService } from '../helper/core/theme.service.ts';
 import VideoPage from './video-page';
 import {

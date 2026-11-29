@@ -1,10 +1,10 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { DestroyRef, PLATFORM_ID, computed, inject, signal, Service } from '@angular/core';
 import type { ResumeTheme } from '../type/resume-theme.type.ts';
-import { RESUME_THEME_STORAGE_KEY } from '../injection-token/resume-theme-storage-key.variable.ts';
-import { THEME_CLASSES } from '../injection-token/theme-classes.variable.ts';
-import { THEME_TRANSITION_CLASS } from '../injection-token/theme-transition-class.variable.ts';
-import { THEME_TRANSITION_DURATION_MS } from '../injection-token/theme-transition-duration-ms.variable.ts';
+import { RESUME_THEME_STORAGE_KEY } from '../injection-token/prefix/resume/resume-theme-storage-key.variable.ts';
+import { THEME_CLASSES } from '../injection-token/prefix/theme/theme-classes.variable.ts';
+import { THEME_TRANSITION_CLASS } from '../injection-token/prefix/theme/theme-transition-class.variable.ts';
+import { THEME_TRANSITION_DURATION_MS } from '../injection-token/prefix/theme/theme-transition-duration-ms.variable.ts';
 
 /**
  * Resolves the active résumé theme and synchronizes it with document classes.

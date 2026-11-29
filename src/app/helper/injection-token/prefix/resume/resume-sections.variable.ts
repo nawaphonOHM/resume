@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import type { ResumeNavigationSection } from '../interface/resume-navigation-section/resume-navigation-section.interface.ts';
+import type { ResumeNavigationSection } from '../../../interface/resume-navigation-section/resume-navigation-section.interface.ts';
 
 /** Ordered registry used by both navigation links and page-level section observation. */
 export const RESUME_SECTIONS = new InjectionToken<readonly ResumeNavigationSection[]>(

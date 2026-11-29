@@ -2,16 +2,16 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { PLATFORM_ID, inject, Service } from '@angular/core';
 
 import type { OpenCvRuntime } from '../../../../../helper/interface/open-cv-runtime/open-cv-runtime.interface.ts';
-import { OPEN_CV_RETRY_COUNT } from '../../../../../helper/injection-token/open-cv-retry-count.variable.ts';
-import { OPEN_CV_CDN_URL } from '../../../../../helper/injection-token/open-cv-cdn-url.variable.ts';
-import { TECHNOLOGY_ICON_OPEN_CV_LOADER } from '../../../../../helper/injection-token/technology-icon-open-cv-loader.function.ts';
+import { OPEN_CV_RETRY_COUNT } from '../../../../../helper/injection-token/prefix/open-cv/open-cv-retry-count.variable.ts';
+import { OPEN_CV_CDN_URL } from '../../../../../helper/injection-token/prefix/open-cv/open-cv-cdn-url.variable.ts';
+import { TECHNOLOGY_ICON_OPEN_CV_LOADER } from '../../../../../helper/injection-token/prefix/technology/technology-icon-open-cv-loader.function.ts';
 import type { TechnologyIconPresentation } from '../../../../../helper/interface/technology-icon-presentation/technology-icon-presentation.interface.ts';
 import { LightSurface } from '../../../../../helper/interface/card-surface/light-surface/light-surface.ts';
 import { IDLE_TIMEOUT_MS } from '../../../../../helper/injection-token/idle-timeout-ms.variable.ts';
 import { normalizeOpenCvExport } from '../../../../../helper/injection-token/normalize-open-cv-export.function.ts';
-import { OPEN_CV_RETRY_DELAY_MS } from '../../../../../helper/injection-token/open-cv-retry-delay-ms.variable.ts';
-import { OPEN_CV_RETRY_DELAY_MULTIPLIER } from '../../../../../helper/injection-token/open-cv-retry-delay-multiplier.variable.ts';
-import { OPEN_CV_RETRY_JITTER_MS } from '../../../../../helper/injection-token/open-cv-retry-jitter-ms.variable.ts';
+import { OPEN_CV_RETRY_DELAY_MS } from '../../../../../helper/injection-token/prefix/open-cv/open-cv-retry-delay-ms.variable.ts';
+import { OPEN_CV_RETRY_DELAY_MULTIPLIER } from '../../../../../helper/injection-token/prefix/open-cv/open-cv-retry-delay-multiplier.variable.ts';
+import { OPEN_CV_RETRY_JITTER_MS } from '../../../../../helper/injection-token/prefix/open-cv/open-cv-retry-jitter-ms.variable.ts';
 import type { RasterizedIcon } from '../../../../../helper/interface/rasterized-icon/rasterized-icon.interface.ts';
 import type { CardSurface } from '../../../../../helper/interface/card-surface/card-surface.interface.ts';
 import type { Candidate } from '../../../../../helper/interface/candidate/candidate.interface.ts';
@@ -20,11 +20,11 @@ import type { OpenCvMat } from '../../../../../helper/interface/disposable/delet
 import type { OpenCvMatVector } from '../../../../../helper/interface/disposable/deletable/open-cv-mat-vector/open-cv-mat-vector.interface.ts';
 import type { OpenCvSize } from '../../../../../helper/interface/disposable/open-cv-size/open-cv-size.interface.ts';
 import type { OpenCvClahe } from '../../../../../helper/interface/disposable/deletable/open-cv-clahe/open-cv-clahe.interface.ts';
-import { CLAHE_CLIP_LIMIT } from '../../../../../helper/injection-token/clahe-clip-limit.variable.ts';
+import { CLAHE_CLIP_LIMIT } from '../../../../../helper/injection-token/prefix/clahe/clahe-clip-limit.variable.ts';
 import { dispose } from '../../../../../helper/injection-token/dispose.function.ts';
 import { MIN_CLAHE_TILES } from '../../../../../helper/injection-token/min-clahe-tiles.variable.ts';
 import { MAX_CLAHE_TILES } from '../../../../../helper/injection-token/max-clahe-titles.variable.ts';
-import { CLAHE_TILE_PIXEL_TARGET } from '../../../../../helper/injection-token/clahe-tile-pixel-target.variable.ts';
+import { CLAHE_TILE_PIXEL_TARGET } from '../../../../../helper/injection-token/prefix/clahe/clahe-tile-pixel-target.variable.ts';
 import { relativeLuminance } from '../../../../../helper/injection-token/relative-luminance.function.ts';
 import type { TechnologyIconMetadata } from '../../../../../helper/interface/brand-logo/technology-icon-meta-data/technology-icon-meta-data.interface.ts';
 

@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 
 import { NgOptimizedImage } from '@angular/common';
-import { IMAGE_ZOOM_PREVIEW_DATA } from '../../helper/injection-token/image-zoom-preview-data.variable.ts';
+import { IMAGE_ZOOM_PREVIEW_DATA } from '../../helper/injection-token/prefix/image/image-zoom-preview-data.variable.ts';
 
 /**
  * Renders intrinsic logo metadata inside the viewport limits published by the overlay service.

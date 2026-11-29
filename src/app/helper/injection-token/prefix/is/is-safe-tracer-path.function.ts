@@ -1,6 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
-import { HAS_ONLY_ATTRIBUTES } from './has-only-attributes.function.ts';
-import { PATH_ATTRIBUTES } from './path-attributes.variable.ts';
+import { HAS_ONLY_ATTRIBUTES } from '../../has-only-attributes.function.ts';
+import { PATH_ATTRIBUTES } from '../../path-attributes.variable.ts';
 import { IS_SAFE_COLOR } from './is-safe-color.function.ts';
 import { IS_NON_NEGATIVE_NUMBER } from './is-non-negative-number.function.ts';
 import { IS_OPACITY } from './is-opacity.function.ts';
