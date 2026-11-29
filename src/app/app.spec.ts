@@ -21,6 +21,10 @@ import { App } from './app';
 import { routes } from './app.routes';
 import { ThemeService } from './helper/core/theme.service.ts';
 
+function isRouterEventSubject(events: unknown): events is Subject<RouterEvent> {
+  return events instanceof Subject;
+}
+
 describe('App', () => {
   let fixture: ComponentFixture<App>;
   let component: App;
@@ -41,7 +45,10 @@ describe('App', () => {
     }).compileComponents();
 
     router = TestBed.inject(Router);
-    routerEvents$ = router.events as Subject<RouterEvent>;
+    if (!isRouterEventSubject(router.events)) {
+      throw new Error('Expected Angular Router.events to be an RxJS Subject in this test.');
+    }
+    routerEvents$ = router.events;
     fixture = TestBed.createComponent(App);
     component = fixture.componentInstance;
   });

@@ -16,9 +16,17 @@ import ResumePage from './resume/resume-page/resume-page.ts';
 import VideoPage from './video-page/video-page';
 import { installYouTubeIframeApiTestDouble } from './video-page/testing/youtube-iframe-api.test-double.ts';
 
+class TestViewportScroller extends ViewportScroller {
+  readonly setOffset = vi.fn<ViewportScroller['setOffset']>();
+  readonly getScrollPosition = vi.fn<ViewportScroller['getScrollPosition']>(() => [0, 0]);
+  readonly scrollToPosition = vi.fn<ViewportScroller['scrollToPosition']>();
+  readonly scrollToAnchor = vi.fn<ViewportScroller['scrollToAnchor']>();
+  readonly setHistoryScrollRestoration = vi.fn<ViewportScroller['setHistoryScrollRestoration']>();
+}
+
 describe('application routes', () => {
   let router: Router;
-  let viewportScroller: ViewportScroller;
+  let viewportScroller: TestViewportScroller;
   let setOffset: ReturnType<typeof vi.fn<ViewportScroller['setOffset']>>;
   let getScrollPosition: ReturnType<typeof vi.fn<ViewportScroller['getScrollPosition']>>;
   let scrollToPosition: ReturnType<typeof vi.fn<ViewportScroller['scrollToPosition']>>;
@@ -30,18 +38,12 @@ describe('application routes', () => {
   beforeEach(() => {
     installYouTubeIframeApiTestDouble();
     document.documentElement.style.scrollPaddingTop = '88px';
-    setOffset = vi.fn<ViewportScroller['setOffset']>();
-    getScrollPosition = vi.fn<ViewportScroller['getScrollPosition']>(() => [0, 0]);
-    scrollToPosition = vi.fn<ViewportScroller['scrollToPosition']>();
-    scrollToAnchor = vi.fn<ViewportScroller['scrollToAnchor']>();
-    setHistoryScrollRestoration = vi.fn<ViewportScroller['setHistoryScrollRestoration']>();
-    viewportScroller = {
-      setOffset,
-      getScrollPosition,
-      scrollToPosition,
-      scrollToAnchor,
-      setHistoryScrollRestoration,
-    };
+    viewportScroller = new TestViewportScroller();
+    setOffset = viewportScroller.setOffset;
+    getScrollPosition = viewportScroller.getScrollPosition;
+    scrollToPosition = viewportScroller.scrollToPosition;
+    scrollToAnchor = viewportScroller.scrollToAnchor;
+    setHistoryScrollRestoration = viewportScroller.setHistoryScrollRestoration;
     TestBed.configureTestingModule({
       deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [

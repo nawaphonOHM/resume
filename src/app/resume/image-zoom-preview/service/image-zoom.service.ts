@@ -1,4 +1,4 @@
-import { Overlay, ViewportRuler, type OverlayRef } from '@angular/cdk/overlay';
+import { Overlay, OverlayConfig, ViewportRuler, type OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { DestroyRef, Injector, inject, Service } from '@angular/core';
 import { Subscription } from 'rxjs';
@@ -83,7 +83,7 @@ export class ImageZoomService {
       .withViewportMargin(this.viewportMargin)
       .withFlexibleDimensions(false)
       .withPush(true);
-    const overlayRef = this.overlay.create({
+    const overlayConfig = Object.assign(new OverlayConfig(), {
       positionStrategy,
       scrollStrategy: this.overlay.scrollStrategies.reposition({ scrollThrottle: 0 }),
       panelClass:
@@ -97,6 +97,7 @@ export class ImageZoomService {
       maxHeight: `calc(100vh - ${String(this.viewportMargin * 2)}px)`,
       disposeOnNavigation: true,
     });
+    const overlayRef = this.overlay.create(overlayConfig);
     const subscriptions = new Subscription();
 
     this.overlayRef = overlayRef;
