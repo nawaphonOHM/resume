@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
+import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialog, MatDialogConfig } from '@angular/material/dialog';
 import { MatMenuTrigger } from '@angular/material/menu';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
@@ -239,6 +239,14 @@ describe('ResumePage', () => {
           withRouterConfig({ onSameUrlNavigation: 'reload' }),
         ),
         ThemeService,
+        {
+          provide: MAT_DIALOG_DEFAULT_OPTIONS,
+          useFactory: () => {
+            const config = new MatDialogConfig();
+            config.panelClass = 'resume-dialog-default-panel';
+            return config;
+          },
+        },
         { provide: TechnologyIconContrastService, useValue: { optimize } },
         { provide: ResumePdfService, useValue: { download, isAvailable } },
         { provide: ErrorHandler, useValue: { handleError } },
@@ -1122,6 +1130,31 @@ describe('ResumePage', () => {
 
     expect(download).not.toHaveBeenCalled();
     expect(navigation.downloadPending()).toBe(false);
+  });
+
+  it('merges confirmation options over injected dialog defaults', async () => {
+    isAvailable.set(false);
+    const dialog = TestBed.inject(MatDialog);
+    const openSpy = vi.spyOn(dialog, 'open');
+    const fixture = TestBed.createComponent(ResumePage);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const downloadButton = element.querySelector<HTMLButtonElement>(
+      'button.desktop-control[aria-label="Download résumé as PDF (file may be unavailable)"]',
+    );
+
+    downloadButton?.click();
+    fixture.detectChanges();
+
+    expect(openSpy).toHaveBeenCalledWith(ResumePdfConfirmDialog, {
+      role: 'alertdialog',
+      disableClose: true,
+    });
+    expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
+    expect(document.querySelector('.resume-dialog-default-panel')).not.toBeNull();
+
+    dialog.closeAll();
+    await fixture.whenStable();
   });
 
   it('opens confirmation dialog when unavailable and initiates download when user confirms', async () => {
