@@ -388,7 +388,7 @@ Every asynchronous stage checks that the link still refers to the same logo befo
 
 Located in `ResumePage` (`src/app/resume/resume-page/resume-page.ts`) and `ResumeNavigation` (`src/app/resume/resume-navigation/`):
 
-`ResumeNavigation` owns the profile's ordered online links in a horizontally scrollable icon row. The row reveals color on hover or keyboard focus, while native print substitutes a text list of labels and URLs; the remote PDF download remains separate.
+`ResumeNavigation` owns the profile's ordered online links as a horizontally scrollable icon group in the same toolbar row as the theme toggle. The icons reveal color on hover or keyboard focus, while native print substitutes a text list of labels and URLs; the remote PDF download remains separate.
 
 ```mermaid
 flowchart TD

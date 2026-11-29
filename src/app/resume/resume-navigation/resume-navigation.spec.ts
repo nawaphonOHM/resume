@@ -119,6 +119,26 @@ describe('ResumeNavigation', () => {
     expect(onlineLinks[1].querySelector('mat-icon')?.textContent.trim()).toBe('link');
   });
 
+  it('places the online links inside the toolbar immediately before the controls', () => {
+    const fixture = TestBed.createComponent(ResumeNavigation);
+    fixture.componentRef.setInput('activeSection', 'about');
+    fixture.componentRef.setInput('theme', 'light');
+    fixture.componentRef.setInput('links', resumeProfileFixture.links);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    const toolbar = element.querySelector<HTMLElement>('mat-toolbar.navigation-toolbar');
+    const onlineLinks = element.querySelector<HTMLElement>('.online-links');
+    const controls = element.querySelector<HTMLElement>('.navigation-controls');
+
+    expect(toolbar).not.toBeNull();
+    expect(onlineLinks?.parentElement).toBe(toolbar);
+    expect(controls?.parentElement).toBe(toolbar);
+    expect(onlineLinks?.nextElementSibling).toBe(controls);
+    expect(element.querySelectorAll('.online-links')).toHaveLength(1);
+    expect(toolbar?.contains(onlineLinks)).toBe(true);
+  });
+
   it('omits the online links row when there are no profile links', () => {
     const fixture = TestBed.createComponent(ResumeNavigation);
     fixture.componentRef.setInput('activeSection', 'about');

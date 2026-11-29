@@ -21,7 +21,21 @@
 
     <span class="flex-1"></span>
 
-    <div class="flex items-center gap-1" role="group" aria-label="Résumé controls">
+    @if (links().length > 0) {
+      <nav class="online-links" aria-label="Online links">
+        <ul class="online-links-list">
+          @for (link of links(); track link.url) {
+            <li><app-online-link-icon [link]="link" /></li>
+          }
+        </ul>
+      </nav>
+    }
+
+    <div
+      class="flex items-center gap-1 navigation-controls"
+      role="group"
+      aria-label="Résumé controls"
+    >
       <button
         mat-icon-button
         type="button"
@@ -69,16 +83,6 @@
       </button>
     </div>
   </mat-toolbar>
-
-  @if (links().length > 0) {
-    <nav class="online-links" aria-label="Online links">
-      <ul class="online-links-list">
-        @for (link of links(); track link.url) {
-          <li><app-online-link-icon [link]="link" /></li>
-        }
-      </ul>
-    </nav>
-  }
 </header>
 
 @if (links().length > 0) {
