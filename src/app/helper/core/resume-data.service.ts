@@ -9,7 +9,7 @@ import type { ResumeProfile } from '../interface/resume-profile/resume-profile.i
 import { assetUrlBuilder } from '../injection-token/asset-url-builder.function.ts';
 import { RESUME_DATA_API_BASE_URL } from '../injection-token/prefix/resume/resume-data-api-base-url.variable.ts';
 import { PROJECT_LOGO_FILE_NAME_FROM_SOURCE } from '../injection-token/prefix/project-logo/project-logo-file-name-from-source.function.ts';
-import { UNWRAP_API_RESPONSE } from '../injection-token/unwrap-api-response.function.ts';
+import { UNWRAP_API_RESPONSE } from '../injection-token/prefix/unwrap/unwrap-api-response.function.ts';
 
 /**
  * Fetches and aggregates individual résumé sections from REST API endpoints.

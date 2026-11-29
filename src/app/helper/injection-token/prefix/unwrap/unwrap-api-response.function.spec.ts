@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import type { ApiResponse } from '../interface/api-response/api-response.interface.ts';
-import { IS_API_RESPONSE } from './prefix/is/is-api-response.function.ts';
+import type { ApiResponse } from '../../../interface/api-response/api-response.interface.ts';
+import { IS_API_RESPONSE } from '../is/is-api-response.function.ts';
 import { UNWRAP_API_RESPONSE } from './unwrap-api-response.function.ts';
 
 describe('UNWRAP_API_RESPONSE', () => {
