@@ -81,74 +81,175 @@ The application is structured around modern Angular standalone architecture, fin
 
 ```mermaid
 graph TD
-    subgraph Entry["Application Shell"]
-        MAIN["main.ts"] --> APP["App (app.ts)"]
-        MAIN --> APP_CONFIG["appConfig (app.config.ts)"]
-        APP_CONFIG --> ROUTES["routes (app.routes.ts)"]
+    subgraph Shell["app/ — Application Shell"]
+        MAIN["main.ts"]
+        APP["App (app.ts)"]
+        APP_CONFIG["appConfig (app.config.ts)"]
+        ROUTES["routes (app.routes.ts)"]
+        PARENT_ROUTE["Parent route path ''<br/>provides ThemeService"]
     end
 
-    subgraph PageLayer["Routed Page & Presentational Sections"]
-        ROUTES --> PARENT_ROUTE["Parent route path ''<br/>provides ThemeService"]
-        PARENT_ROUTE -->|child path: ''| RESUME_PAGE["ResumePage<br/>resume-page.ts"]
-        PARENT_ROUTE -->|child path: '**'| VIDEO_PAGE["VideoPage<br/>video-page.ts"]
-        RESUME_PAGE --> NAV["ResumeNavigation"]
-        NAV --> ONLINE_ICON["OnlineLinkIcon"]
-        NAV -.->|themeToggled| RESUME_PAGE
-        NAV -.->|downloadRequested| RESUME_PAGE
-        RESUME_PAGE -.->|confirm on unavailable| PDF_DIALOG["ResumePdfConfirmDialog<br/>dialog/resume-pdf-confirm-dialog/"]
-        RESUME_PAGE --> HERO["HeroSection"]
-        RESUME_PAGE --> SUMMARY["SummarySection"]
-        RESUME_PAGE --> EXPERIENCE["ExperienceTimeline"]
-        RESUME_PAGE --> EDUCATION["EducationSection"]
-        RESUME_PAGE --> PROFILE["ProfileSidebar"]
-        EXPERIENCE --> TECHNOLOGY_ICON["TechnologyIconComponent"]
+    subgraph Features["Feature Modules (lazy-loaded routes)"]
+        subgraph ResumeFeature["resume/"]
+            subgraph ResumePageMod["resume-page/"]
+                RESUME_PAGE["ResumePage<br/>resume-page.ts"]
+                CDK_SCROLL["CDK ScrollDispatcher & ViewportRuler<br/>Scanline Collision Scroll-Spy"]
+                subgraph PdfDialogMod["dialog/resume-pdf-confirm-dialog/"]
+                    PDF_DIALOG["ResumePdfConfirmDialog<br/>dialog/resume-pdf-confirm-dialog/"]
+                end
+                subgraph PdfServiceMod["service/resume-pdf/"]
+                    PDF_SERVICE["ResumePdfService<br/>HEAD pre-flight & GET stream"]
+                end
+            end
+            subgraph NavMod["resume-navigation/"]
+                NAV["ResumeNavigation"]
+                subgraph OnlineIconMod["online-link-icon/"]
+                    ONLINE_ICON["OnlineLinkIcon"]
+                    ICON_REGISTRY["MatIconRegistry.addSvgIconLiteral"]
+                    ENHANCED_OVERLAY["Decorative mat-icon overlay"]
+                end
+            end
+            subgraph HeroMod["hero-section/"]
+                HERO["HeroSection"]
+            end
+            subgraph SummaryMod["summary-section/"]
+                SUMMARY["SummarySection"]
+            end
+            subgraph ExperienceMod["experience-timeline/"]
+                EXPERIENCE["ExperienceTimeline"]
+                subgraph TechIconMod["technology-icon/"]
+                    TECHNOLOGY_ICON["TechnologyIconComponent"]
+                    subgraph ContrastServiceMod["service/technology-icon-contrast/"]
+                        CONTRAST_SERVICE["TechnologyIconContrastService"]
+                    end
+                end
+            end
+            subgraph EducationMod["education-section/"]
+                EDUCATION["EducationSection"]
+            end
+            subgraph ProfileMod["profile-sidebar/"]
+                PROFILE["ProfileSidebar"]
+            end
+            subgraph ZoomPreviewMod["image-zoom-preview/"]
+                ZOOM_PREVIEW["ImageZoomPreview"]
+                subgraph ZoomServiceMod["service/"]
+                    ZOOM_SERVICE["ImageZoomService"]
+                end
+            end
+        end
+        subgraph VideoFeature["video-page/"]
+            VIDEO_PAGE["VideoPage<br/>video-page.ts"]
+        end
     end
 
-    subgraph Interactive["Directives, Services & Overlays"]
-        EXPERIENCE -.->|appImageZoom| ZOOM_DIRECTIVE["ImageZoomDirective"]
-        EDUCATION -.->|appImageZoom| ZOOM_DIRECTIVE
-        PROFILE -.->|appImageZoom| ZOOM_DIRECTIVE
-        TECHNOLOGY_ICON -.->|appImageZoom| ZOOM_DIRECTIVE
-        ZOOM_DIRECTIVE --> ZOOM_SERVICE["ImageZoomService"]
-        ZOOM_SERVICE -->|CDK Overlay| ZOOM_PREVIEW["ImageZoomPreview"]
-        RESUME_PAGE --> PDF_SERVICE["ResumePdfService<br/>HEAD pre-flight & GET stream"]
-        TECHNOLOGY_ICON --> CONTRAST_SERVICE["TechnologyIconContrastService"]
-        ONLINE_ICON --> CONTRAST_SERVICE
-        CONTRAST_SERVICE -->|optimized PNG| PNG_DECODE["DECODE_PNG_TO_IMAGE_DATA"]
-        ONLINE_ICON --> TRACER_LOAD["LOAD_ONLINE_LINK_IMAGE_TRACER"]
-        PNG_DECODE --> TRACE_IMAGE["TRACE_IMAGE_DATA"]
-        TRACER_LOAD --> TRACE_IMAGE
-        TRACE_IMAGE --> SVG_SAFETY["IS_SAFE_TRACED_SVG allowlist"]
-        SVG_SAFETY --> ICON_REGISTRY["MatIconRegistry.addSvgIconLiteral"]
-        ICON_REGISTRY --> ENHANCED_OVERLAY["Decorative mat-icon overlay"]
-        RESUME_PAGE --> CDK_SCROLL["CDK ScrollDispatcher & ViewportRuler<br/>Scanline Collision Scroll-Spy"]
+    subgraph Helper["helper/ — Shared Infrastructure"]
+        subgraph CoreMod["core/"]
+            RESUME_DATA_SERVICE["ResumeDataService<br/>aggregates ResumeProfile"]
+        end
+        subgraph DirectiveMod["directive/"]
+            ZOOM_DIRECTIVE["ImageZoomDirective"]
+        end
+        subgraph InterceptorMod["interceptor/"]
+            RETRY_INTERCEPTOR["resumeApiRetryInterceptor"]
+        end
+        subgraph TokenMod["injection-token/"]
+            subgraph ResumeTokens["prefix/resume"]
+                API_BASE_URL["RESUME_DATA_API_BASE_URL<br/>default: current origin"]
+                PDF_URL["RESUME_PDF_DOWNLOAD_URL"]
+                PDF_NAME["RESUME_PDF_FILENAME"]
+                SECTIONS_TOKEN["RESUME_SECTIONS"]
+            end
+            subgraph HeroStatusTokens["prefix/hero-code · status · utc-plus-seven"]
+                HERO_MATH["HERO_CODE_* & Kinematics Tokens"]
+                STATUS_MATH["STATUS_LUMINANCE_* & UTC+7 Tokens"]
+            end
+            subgraph VisionTokens["prefix/clahe · open-cv"]
+                CONTRAST_TOKENS["CLAHE, OpenCV & Color Tokens"]
+            end
+            subgraph OverlayTokens["overlay tokens"]
+                OVERLAY_TOKENS["VIEWPORT_MARGIN, ORIGIN_GAP Tokens"]
+            end
+            subgraph TracingFns["image tracing functions"]
+                PNG_DECODE["DECODE_PNG_TO_IMAGE_DATA"]
+                TRACER_LOAD["LOAD_ONLINE_LINK_IMAGE_TRACER"]
+                TRACE_IMAGE["TRACE_IMAGE_DATA"]
+                SVG_SAFETY["IS_SAFE_TRACED_SVG allowlist"]
+            end
+        end
     end
 
-    subgraph DataTokens["API-Backed Résumé Data & Fine-Grained Injection Tokens"]
-        RESUME_DATA_SERVICE["ResumeDataService<br/>aggregates ResumeProfile"] -->|8 httpResource GET requests| RETRY_INTERCEPTOR["resumeApiRetryInterceptor"]
-        RETRY_INTERCEPTOR -->|X-Api-Type: resume-data| RESUME_API["Résumé API<br/>/api/v1/names, titles, summaries, details,<br/>links, skills, experiences, educations"]
-        RESUME_DATA_SERVICE --> RESUME_PAGE
-        API_BASE_URL["RESUME_DATA_API_BASE_URL<br/>default: current origin"] --> RESUME_DATA_SERVICE
-        PDF_URL["RESUME_PDF_DOWNLOAD_URL"] --> PDF_SERVICE
-        PDF_NAME["RESUME_PDF_FILENAME"] --> PDF_SERVICE
-        SECTIONS_TOKEN["RESUME_SECTIONS"] --> RESUME_PAGE
-        SECTIONS_TOKEN --> NAV
-        HERO_MATH["HERO_CODE_* & Kinematics Tokens"] --> HERO
-        STATUS_MATH["STATUS_LUMINANCE_* & UTC+7 Tokens"] --> HERO
-        CONTRAST_TOKENS["CLAHE, OpenCV & Color Tokens"] --> CONTRAST_SERVICE
-        OVERLAY_TOKENS["VIEWPORT_MARGIN, ORIGIN_GAP Tokens"] --> ZOOM_SERVICE
+    subgraph External["External Services & CDN Runtimes"]
+        RESUME_API["Résumé API<br/>/api/v1/names, titles, summaries, details,<br/>links, skills, experiences, educations"]
+        PROJECT_ASSETS["https://ohm-mho.space/assets<br/>Configurable project asset host"]
+        OPENCV_CDN["jsDelivr CDN<br/>@techstark/opencv-js 4.13.0"]
+        IMAGETRACER_CDN["jsDelivr CDN<br/>imagetracerjs (+esm, unpinned)"]
     end
 
-    subgraph External["External Assets & CDN Runtimes"]
-        PDF_SERVICE -.->|HEAD check & GET stream| PROJECT_ASSETS["https://ohm-mho.space/assets<br/>Configurable project asset host"]
-        CONTRAST_SERVICE -.->|lazy ESM import| OPENCV_CDN["jsDelivr CDN<br/>@techstark/opencv-js 4.13.0"]
-        TRACER_LOAD -.->|lazy ESM import| IMAGETRACER_CDN["jsDelivr CDN<br/>imagetracerjs (+esm, unpinned)"]
-        EXPERIENCE -.->|remote images| PROJECT_ASSETS
-        EDUCATION -.->|remote images| PROJECT_ASSETS
-        PROFILE -.->|remote images| PROJECT_ASSETS
-        TECHNOLOGY_ICON -.->|remote icons| PROJECT_ASSETS
-        HERO -.->|dynamic favicon with encoded status JSON| PROJECT_ASSETS
-    end
+    %% Bootstrap & routing
+    MAIN --> APP
+    MAIN --> APP_CONFIG
+    APP_CONFIG --> ROUTES
+    ROUTES --> PARENT_ROUTE
+    PARENT_ROUTE -->|child path: ''| RESUME_PAGE
+    PARENT_ROUTE -->|child path: '**'| VIDEO_PAGE
+
+    %% Page composition
+    RESUME_PAGE --> NAV
+    NAV --> ONLINE_ICON
+    NAV -.->|themeToggled| RESUME_PAGE
+    NAV -.->|downloadRequested| RESUME_PAGE
+    RESUME_PAGE -.->|confirm on unavailable| PDF_DIALOG
+    RESUME_PAGE --> HERO
+    RESUME_PAGE --> SUMMARY
+    RESUME_PAGE --> EXPERIENCE
+    RESUME_PAGE --> EDUCATION
+    RESUME_PAGE --> PROFILE
+    RESUME_PAGE --> PDF_SERVICE
+    RESUME_PAGE --> CDK_SCROLL
+    EXPERIENCE --> TECHNOLOGY_ICON
+
+    %% Image zoom
+    EXPERIENCE -.->|appImageZoom| ZOOM_DIRECTIVE
+    EDUCATION -.->|appImageZoom| ZOOM_DIRECTIVE
+    PROFILE -.->|appImageZoom| ZOOM_DIRECTIVE
+    TECHNOLOGY_ICON -.->|appImageZoom| ZOOM_DIRECTIVE
+    ZOOM_DIRECTIVE --> ZOOM_SERVICE
+    ZOOM_SERVICE -->|CDK Overlay| ZOOM_PREVIEW
+
+    %% Icon pipeline
+    TECHNOLOGY_ICON --> CONTRAST_SERVICE
+    ONLINE_ICON --> CONTRAST_SERVICE
+    CONTRAST_SERVICE -->|optimized PNG| PNG_DECODE
+    ONLINE_ICON --> TRACER_LOAD
+    PNG_DECODE --> TRACE_IMAGE
+    TRACER_LOAD --> TRACE_IMAGE
+    TRACE_IMAGE --> SVG_SAFETY
+    SVG_SAFETY --> ICON_REGISTRY
+    ICON_REGISTRY --> ENHANCED_OVERLAY
+
+    %% Data & tokens
+    RESUME_DATA_SERVICE -->|8 httpResource GET requests| RETRY_INTERCEPTOR
+    RETRY_INTERCEPTOR -->|X-Api-Type: resume-data| RESUME_API
+    RESUME_DATA_SERVICE --> RESUME_PAGE
+    API_BASE_URL --> RESUME_DATA_SERVICE
+    PDF_URL --> PDF_SERVICE
+    PDF_NAME --> PDF_SERVICE
+    SECTIONS_TOKEN --> RESUME_PAGE
+    SECTIONS_TOKEN --> NAV
+    HERO_MATH --> HERO
+    STATUS_MATH --> HERO
+    CONTRAST_TOKENS --> CONTRAST_SERVICE
+    OVERLAY_TOKENS --> ZOOM_SERVICE
+
+    %% External assets & CDNs
+    PDF_SERVICE -.->|HEAD check & GET stream| PROJECT_ASSETS
+    CONTRAST_SERVICE -.->|lazy ESM import| OPENCV_CDN
+    TRACER_LOAD -.->|lazy ESM import| IMAGETRACER_CDN
+    EXPERIENCE -.->|remote images| PROJECT_ASSETS
+    EDUCATION -.->|remote images| PROJECT_ASSETS
+    PROFILE -.->|remote images| PROJECT_ASSETS
+    TECHNOLOGY_ICON -.->|remote icons| PROJECT_ASSETS
+    HERO -.->|dynamic favicon with encoded status JSON| PROJECT_ASSETS
 ```
 
 ### 1. Modern Angular 22 Architecture & Reactivity Principles
