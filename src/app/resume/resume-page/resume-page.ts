@@ -22,7 +22,7 @@ import { HeroSection } from '../hero-section/hero-section';
 import { ProfileSidebar } from '../profile-sidebar/profile-sidebar';
 import { ResumeNavigation } from '../resume-navigation/resume-navigation';
 import type { ResumeSectionId } from '../../helper/type/resume-section-id.type.ts';
-import { RESUME_SECTIONS } from '../../helper/injection-token/resume-sections.variable.ts';
+import { RESUME_SECTIONS } from '../../helper/injection-token/prefix/resume/resume-sections.variable.ts';
 import { SummarySection } from '../summary-section/summary-section';
 import { ResumeDataService } from '../../helper/core/resume-data.service.ts';
 import { ResumePdfConfirmDialog } from './dialog/resume-pdf-confirm-dialog/resume-pdf-confirm-dialog.ts';

@@ -6,7 +6,7 @@ import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { RESUME_THEME_STORAGE_KEY } from '../injection-token/resume-theme-storage-key.variable.ts';
+import { RESUME_THEME_STORAGE_KEY } from '../injection-token/prefix/resume/resume-theme-storage-key.variable.ts';
 import { ThemeService } from './theme.service.ts';
 
 describe('ThemeService', () => {

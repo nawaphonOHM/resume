@@ -17,10 +17,10 @@ import { TechnologyIconContrastService } from '../../experience-timeline/technol
 import type { ResumeLink } from '../../../helper/interface/ressume-link/resume-link.interface.ts';
 import type { OnlineLinkArtwork } from '../../../helper/interface/online-link-artwork/online-link-artwork.interface.ts';
 import { SURFACE_BACKGROUND } from '../../../helper/injection-token/surface-background.ts';
-import { ONLINE_LINK_IMAGE_TRACER_LOADER } from '../../../helper/injection-token/online-link-image-tracer-loader.function.ts';
+import { ONLINE_LINK_IMAGE_TRACER_LOADER } from '../../../helper/injection-token/prefix/online-link-image-tracer/online-link-image-tracer-loader.function.ts';
 import { LOAD_ONLINE_LINK_IMAGE_TRACER } from '../../../helper/injection-token/load-online-link-image-tracer.function.ts';
 import type { OptimizedOnlineLinkArtwork } from '../../../helper/interface/optimized-online-link-artwork/optimized-online-link-artwork.interface.ts';
-import { IS_SAFE_TRACED_SVG } from '../../../helper/injection-token/is-safe-traced-svg.function.ts';
+import { IS_SAFE_TRACED_SVG } from '../../../helper/injection-token/prefix/is/is-safe-traced-svg.function.ts';
 import { DECODE_PNG_TO_IMAGE_DATA } from '../../../helper/injection-token/decode-png-to-image-data.function.ts';
 import { TRACE_IMAGE_DATA } from '../../../helper/injection-token/trace-image-data.function.ts';
 

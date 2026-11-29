@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { PROJECT_LOGO_FILE_NAME_FROM_SOURCE } from './project_logo_file_name_from_source.function.ts';
+import { PROJECT_LOGO_FILE_NAME_FROM_SOURCE } from './project-logo-file-name-from-source.function.ts';
 import { PROJECT_LOGO_FILE_NAMES_BY_PATH } from './project-logo-file-names-by-path.variable.ts';
 import { PROJECT_LOGO_ORIGIN } from './project-logo-origin.variable.ts';
 

@@ -8,10 +8,10 @@ import {
 import { inject } from '@angular/core';
 import { Observable, catchError, switchMap, throwError, timer } from 'rxjs';
 
-import { RESUME_API_RETRY_COUNT } from '../injection-token/resume-api-retry-count.variable.ts';
-import { RESUME_API_RETRY_DELAY_MS } from '../injection-token/resume-api-retry-delay-ms.variable.ts';
-import { RESUME_API_RETRY_DELAY_MULTIPLIER } from '../injection-token/resume-api-retry-delay-multiplier.variable.ts';
-import { RESUME_API_RETRY_JITTER_MS } from '../injection-token/resume-api-retry-jitter-ms.variable.ts';
+import { RESUME_API_RETRY_COUNT } from '../injection-token/prefix/resume/resume-api-retry-count.variable.ts';
+import { RESUME_API_RETRY_DELAY_MS } from '../injection-token/prefix/resume/resume-api-retry-delay-ms.variable.ts';
+import { RESUME_API_RETRY_DELAY_MULTIPLIER } from '../injection-token/prefix/resume/resume-api-retry-delay-multiplier.variable.ts';
+import { RESUME_API_RETRY_JITTER_MS } from '../injection-token/prefix/resume/resume-api-retry-jitter-ms.variable.ts';
 
 /**
  * Checks whether an error is transient and eligible for retry.

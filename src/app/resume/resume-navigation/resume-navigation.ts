@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
 import type { ResumeLink } from '../../helper/interface/ressume-link/resume-link.interface.ts';
 import type { ResumeTheme } from '../../helper/type/resume-theme.type.ts';
 import type { ResumeSectionId } from '../../helper/type/resume-section-id.type.ts';
-import { RESUME_SECTIONS } from '../../helper/injection-token/resume-sections.variable.ts';
+import { RESUME_SECTIONS } from '../../helper/injection-token/prefix/resume/resume-sections.variable.ts';
 import { OnlineLinkIcon } from './online-link-icon/online-link-icon.ts';
 /**
  * Renders responsive section links and résumé-level theme and download controls.

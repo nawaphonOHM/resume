@@ -192,7 +192,7 @@ The YouTube player is rendered only when its host is at least `MINIMUM_PLAYER_WI
 
 ### Résumé API Data Layer
 
-`ResumeDataService` issues eight independent `httpResource` GETs for names, titles, summaries, details, links, skills, experiences, and educations. Each request sends `X-Api-Type: resume-data`; `unwrapApiResponse` unwraps a full `{ data, success, timestamp }` envelope and otherwise leaves raw input unchanged for backward compatibility. The helper does not validate the shape of the inner domain data.
+`ResumeDataService` issues eight independent `httpResource` GETs for names, titles, summaries, details, links, skills, experiences, and educations. Each request sends `X-Api-Type: resume-data`; the `UNWRAP_API_RESPONSE` token unwraps a full `{ data, success, timestamp }` envelope and otherwise leaves raw input unchanged for backward compatibility. The token does not validate the shape of the inner domain data.
 
 The service's derived signals report whether any resource is loading or has failed, expose the first error in resource declaration order, and calculate `progress` as the percentage of the eight resources that have resolved. `profile` remains undefined until all eight have values, and `reloadAll()` reloads every resource. Recognized legacy project-logo URLs are normalized to the shared asset origin during profile aggregation, while unchanged logo objects retain their identity.
 
@@ -655,8 +655,6 @@ resume/
 │   ├── app/
 │   │   ├── helper/               # Fine-grained DI tokens, services, directives, types, and pure functions
 │   │   │   ├── core/             # Core services and API-backed résumé data
-│   │   │   │   ├── api-response.helper.ts    # Unwraps résumé API response envelopes
-│   │   │   │   ├── api-response.helper.spec.ts
 │   │   │   │   ├── favicon.service.ts         # Dynamic browser tab favicon management
 │   │   │   │   ├── favicon.service.spec.ts
 │   │   │   │   ├── resume-data.service.ts     # Aggregates the eight résumé API resources
@@ -668,21 +666,26 @@ resume/
 │   │   │   │       ├── image-zoom.directive.ts
 │   │   │   │       └── image-zoom.directive.spec.ts
 │   │   │   ├── injection-token/  # 100 exported token/helper declarations
-│   │   │   │   ├── clahe-*.variable.ts    # CLAHE parameters (clip limit, tile target)
-│   │   │   │   ├── downscale-tolerance.variable.ts
-│   │   │   │   ├── initial-image-state.variable.ts
-│   │   │   │   ├── hero-code-*.variable.ts # Kinematic orbit parameters (radii, phase, omega)
-│   │   │   │   ├── hero-code-position.function.ts
-│   │   │   │   ├── resume-theme-storage-key.variable.ts
-│   │   │   │   ├── theme-classes.variable.ts
-│   │   │   │   ├── theme-transition-class.variable.ts
-│   │   │   │   ├── theme-transition-duration-ms.variable.ts
-│   │   │   │   ├── status-*.variable.ts   # Availability scheduling & luminance constants
-│   │   │   │   ├── status-luminance.function.ts
-│   │   │   │   ├── status-color-for-utc-plus-seven.function.ts
-│   │   │   │   ├── status-favicon-for-status-color.function.ts
-│   │   │   │   ├── resume-data-api-base-url.variable.ts # Configurable résumé API base URL
-│   │   │   │   └── ...
+│   │   │   │   ├── prefix/                 # Grouped token families
+│   │   │   │   │   ├── clahe/
+│   │   │   │   │   ├── hero-clock/
+│   │   │   │   │   ├── hero-code/          # Kinematic orbit parameters and position helpers
+│   │   │   │   │   ├── image/
+│   │   │   │   │   ├── image-asset/
+│   │   │   │   │   ├── is/
+│   │   │   │   │   │   ├── is-api-response.function.ts
+│   │   │   │   │   │   └── is-api-response.function.spec.ts
+│   │   │   │   │   ├── online-link-image-tracer/
+│   │   │   │   │   ├── open-cv/
+│   │   │   │   │   ├── project-logo/
+│   │   │   │   │   ├── resume/
+│   │   │   │   │   ├── status/             # Availability scheduling and luminance
+│   │   │   │   │   ├── technology/
+│   │   │   │   │   ├── theme/
+│   │   │   │   │   └── utc-plus-seven/
+│   │   │   │   ├── unwrap-api-response.function.ts
+│   │   │   │   ├── unwrap-api-response.function.spec.ts
+│   │   │   │   └── ...                     # Other root-level tokens and helpers
 │   │   │   ├── interceptor/      # HTTP interceptors
 │   │   │   │   ├── resume-api-retry.interceptor.ts
 │   │   │   │   └── resume-api-retry.interceptor.spec.ts
@@ -912,7 +915,7 @@ The `scripts/test-runner.mjs` script acts as a resilient process supervisor and 
 
 ### Test Suite Structure & Coverage Map
 
-The test suite contains **31 spec files** and **363 unit tests** validating key architectural invariants (count from `npm run test:ci`):
+The test suite contains **32 spec files** and **358 unit tests** validating key architectural invariants (count from `npm run test:ci`):
 
 | Test Suite File                                                                                                                | Scope & Invariants Verified                                                                                                                                                                                                                                         |
 | :----------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -922,8 +925,8 @@ The test suite contains **31 spec files** and **363 unit tests** validating key 
 | `src/app/helper/core/favicon.service.spec.ts`                                                                                  | Dynamic SVG favicon element selection, creation, and reactive URL synchronization.                                                                                                                                                                                  |
 | `src/app/helper/core/theme.service.spec.ts`                                                                                    | Theme resolution hierarchy (localStorage $\to$ media query $\to$ light default), transition classes, and persistence.                                                                                                                                               |
 | `src/app/helper/directive/image-zome/image-zoom.directive.spec.ts`                                                             | Image downscale threshold detection ($< 1 - \text{tolerance}$), mouse hover triggers, and touch tap interactions.                                                                                                                                                   |
-| `src/app/helper/injection-token/hero-code-position.function.spec.ts`                                                           | Cartesian orbit coordinates in percentage units, dynamic calendar frequency scaling, and parametric circular trajectory calculations.                                                                                                                               |
-| `src/app/helper/injection-token/status-favicon-for-status-color.function.spec.ts`                                              | Availability status colors to encoded asset favicon URLs, including unavailable fallback behavior.                                                                                                                                                                  |
+| `src/app/helper/injection-token/prefix/hero-code/hero-code-position.function.spec.ts`                                          | Cartesian orbit coordinates in percentage units, dynamic calendar frequency scaling, and parametric circular trajectory calculations.                                                                                                                               |
+| `src/app/helper/injection-token/prefix/status/status-favicon-for-status-color.function.spec.ts`                                | Availability status colors to encoded asset favicon URLs, including unavailable fallback behavior.                                                                                                                                                                  |
 | `src/app/resume/experience-timeline/technology-icon/service/technology-icon-contrast/technology-icon-contrast.service.spec.ts` | OpenCV.js lazy loader, LAB color conversion, CLAHE tile sizing, WCAG relative luminance scoring, and WASM memory cleanup.                                                                                                                                           |
 | `src/app/resume/experience-timeline/technology-icon/technology-icon.spec.ts`                                                   | Technology icon component rendering, reactive surface contrast score binding, and fallback image states.                                                                                                                                                            |
 | `src/app/resume/experience-timeline/technology-icon/technology-icons.spec.ts`                                                  | SVG icon mappings and contrast evaluation across light and dark candidate surfaces.                                                                                                                                                                                 |
@@ -934,11 +937,12 @@ The test suite contains **31 spec files** and **363 unit tests** validating key 
 | `src/app/resume/resume-page/dialog/resume-pdf-confirm-dialog/resume-pdf-confirm-dialog.spec.ts`                                | Accessible confirmation dialog (`role="alertdialog"`), keyboard focus trapping, and modal dismissal actions.                                                                                                                                                        |
 | `src/app/resume/resume-page/service/resume-pdf/resume-pdf.service.spec.ts`                                                     | HTTP `HEAD` pre-flight verification, chunked `DownloadProgress` byte streaming, and `URL.revokeObjectURL` cleanup.                                                                                                                                                  |
 | `src/app/resume/resume-page/resume-page.spec.ts`                                                                               | CDK `ScrollDispatcher` scanline collision detection, Euclidean distance sorting, and single-flight PDF download locking.                                                                                                                                            |
-| `src/app/helper/core/api-response.helper.spec.ts`                                                                              | Full API envelope detection, `data` extraction, and raw-payload fallback.                                                                                                                                                                                           |
 | `src/app/helper/core/resume-data.service.spec.ts`                                                                              | Eight-resource aggregation, profile/logo normalization, loading and error state, progress, and reload behavior.                                                                                                                                                     |
 | `src/app/helper/interceptor/resume-api-retry.interceptor.spec.ts`                                                              | Tagged request filtering, transient error classification, retry limits, backoff, and cache-busting parameters.                                                                                                                                                      |
 | `src/app/helper/injection-token/asset-url-builder.function.spec.ts`                                                            | Configured asset URL construction for files and directories.                                                                                                                                                                                                        |
-| `src/app/helper/injection-token/project_logo_file_name_from_source.function.spec.ts`                                           | Root-relative and trusted-origin project-logo resolution, including rejected URL forms.                                                                                                                                                                             |
+| `src/app/helper/injection-token/unwrap-api-response.function.spec.ts`                                                          | API envelope `data` extraction, falsy payloads, raw-payload fallback, and injected predicate behavior.                                                                                                                                                              |
+| `src/app/helper/injection-token/prefix/is/is-api-response.function.spec.ts`                                                    | Full API envelope detection and rejection of incomplete or invalid payloads.                                                                                                                                                                                        |
+| `src/app/helper/injection-token/prefix/project-logo/project-logo-file-name-from-source.function.spec.ts`                       | Root-relative and trusted-origin project-logo resolution, including rejected URL forms.                                                                                                                                                                             |
 | `src/app/resume/experience-timeline/experience-timeline.spec.ts`                                                               | Experience record rendering, date/location content, and the technology icon list.                                                                                                                                                                                   |
 | `src/app/resume/resume-navigation/online-link-icon/online-link-icon.spec.ts`                                                   | Original/enhanced logo presentation, jsDelivr CDN boundary, malformed-module rejection, ImageTracer tracing, SVG safety, stale-request guards, accessibility, and fallback behavior.                                                                                |
 | `src/app/resume/summary-section/summary-section.spec.ts`                                                                       | Summary section content rendering and accessible presentation.                                                                                                                                                                                                      |

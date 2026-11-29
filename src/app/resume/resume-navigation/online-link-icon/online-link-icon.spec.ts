@@ -10,10 +10,10 @@ import { TechnologyIconContrastService } from '../../experience-timeline/technol
 import type { BrandLogo } from '../../../helper/interface/brand-logo/brand-logo.interface.ts';
 import type { ResumeLink } from '../../../helper/interface/ressume-link/resume-link.interface.ts';
 import type { TechnologyIconPresentation } from '../../../helper/interface/technology-icon-presentation/technology-icon-presentation.interface.ts';
-import { IS_SAFE_TRACED_SVG } from '../../../helper/injection-token/is-safe-traced-svg.function.ts';
+import { IS_SAFE_TRACED_SVG } from '../../../helper/injection-token/prefix/is/is-safe-traced-svg.function.ts';
 import { LOAD_ONLINE_LINK_IMAGE_TRACER } from '../../../helper/injection-token/load-online-link-image-tracer.function.ts';
-import { ONLINE_LINK_IMAGE_TRACER_LOADER } from '../../../helper/injection-token/online-link-image-tracer-loader.function.ts';
-import { ONLINE_LINK_IMAGE_TRACER_URL } from '../../../helper/injection-token/online-link-image-tracer-url.variable.ts';
+import { ONLINE_LINK_IMAGE_TRACER_LOADER } from '../../../helper/injection-token/prefix/online-link-image-tracer/online-link-image-tracer-loader.function.ts';
+import { ONLINE_LINK_IMAGE_TRACER_URL } from '../../../helper/injection-token/prefix/online-link-image-tracer/online-link-image-tracer-url.variable.ts';
 import type { OnlineLinkImageTracerLoader } from '../../../helper/type/online-link-image-tracer-loader.type.ts';
 import { resumeProfileFixture } from '../../../../../test/fixtures/resume-profile.ts';
 import { OnlineLinkIcon } from './online-link-icon';

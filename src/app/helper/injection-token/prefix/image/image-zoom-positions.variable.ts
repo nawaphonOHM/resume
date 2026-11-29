@@ -1,6 +1,6 @@
 import type { ConnectedPosition } from '@angular/cdk/overlay';
 import { inject, InjectionToken } from '@angular/core';
-import { ORIGIN_GAP } from './origin-gap.variable.ts';
+import { ORIGIN_GAP } from '../../origin-gap.variable.ts';
 
 /** Connected placement fallbacks tried in right, left, below, then above order. */
 export const IMAGE_ZOOM_POSITIONS = new InjectionToken<readonly ConnectedPosition[]>(

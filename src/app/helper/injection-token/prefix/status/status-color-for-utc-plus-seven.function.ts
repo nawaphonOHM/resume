@@ -1,9 +1,9 @@
 import { inject, InjectionToken } from '@angular/core';
-import { utcPlusSevenDateTimeParts } from './utc-plus-seven-date-time-parts.function.ts';
-import type { UtcPlusSevenDateTimeParts } from '../interface/utc-plus-seven-date-time-parts/utc-plus-seven-date-time-parts.ts';
-import { SECONDS_PER_HOUR } from './seconds-per-hour.variable.ts';
-import type { StatusColor } from '../type/status-color.type.ts';
-import type { STATUS_COLORS } from './status_colors.type.ts';
+import { utcPlusSevenDateTimeParts } from '../utc-plus-seven/utc-plus-seven-date-time-parts.function.ts';
+import type { UtcPlusSevenDateTimeParts } from '../../../interface/utc-plus-seven-date-time-parts/utc-plus-seven-date-time-parts.ts';
+import { SECONDS_PER_HOUR } from '../../seconds-per-hour.variable.ts';
+import type { StatusColor } from '../../../type/status-color.type.ts';
+import type { STATUS_COLORS } from './status-colors.type.ts';
 import { statusColor } from './status-colors.variable.ts';
 
 /**

@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import type { STATUS_COLORS } from './status_colors.type.ts';
+import type { STATUS_COLORS } from './status-colors.type.ts';
 
 /** Confirmed colors for available, limited, and unavailable UTC+7 periods. */
 export const statusColor = new InjectionToken<STATUS_COLORS>('StatusColor', {

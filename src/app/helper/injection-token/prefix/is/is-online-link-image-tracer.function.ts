@@ -1,5 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
-import type { OnlineLinkImageTracer } from '../interface/online-link-image-tracer/online-link-image-tracer.interface.ts';
+import type { OnlineLinkImageTracer } from '../../../interface/online-link-image-tracer/online-link-image-tracer.interface.ts';
 import { IS_RECORD } from './is-record.function.ts';
 
 export const IS_ONLINE_LINK_IMAGE_TRACER = new InjectionToken<

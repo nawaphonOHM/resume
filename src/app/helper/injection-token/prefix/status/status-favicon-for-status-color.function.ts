@@ -1,7 +1,7 @@
 import { inject, InjectionToken } from '@angular/core';
-import { assetUrlBuilder } from './asset-url-builder.function.ts';
+import { assetUrlBuilder } from '../../asset-url-builder.function.ts';
 import { statusColor } from './status-colors.variable.ts';
-import type { StatusColor } from '../type/status-color.type.ts';
+import type { StatusColor } from '../../../type/status-color.type.ts';
 
 /** Resolves the asset favicon URL corresponding to an availability status color. */
 export const statusFaviconForStatusColor = new InjectionToken<(color: StatusColor) => string>(

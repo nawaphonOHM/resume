@@ -1,7 +1,7 @@
 import { inject, InjectionToken } from '@angular/core';
-import type { TechnologyIconMetadata } from '../interface/brand-logo/technology-icon-meta-data/technology-icon-meta-data.interface.ts';
-import { assetUrlBuilder } from './asset-url-builder.function.ts';
-import { SPRING_ICON } from './spring-icon.variable.ts';
+import type { TechnologyIconMetadata } from '../../../interface/brand-logo/technology-icon-meta-data/technology-icon-meta-data.interface.ts';
+import { assetUrlBuilder } from '../../asset-url-builder.function.ts';
+import { SPRING_ICON } from '../../spring-icon.variable.ts';
 
 /**
  * Validated remote icon registry keyed by exact résumé technology labels.

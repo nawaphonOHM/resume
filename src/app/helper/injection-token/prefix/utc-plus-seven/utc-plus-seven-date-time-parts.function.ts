@@ -1,5 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
-import type { UtcPlusSevenDateTimeParts } from '../interface/utc-plus-seven-date-time-parts/utc-plus-seven-date-time-parts.ts';
+import type { UtcPlusSevenDateTimeParts } from '../../../interface/utc-plus-seven-date-time-parts/utc-plus-seven-date-time-parts.ts';
 import { UTC_PLUS_SEVEN_OFFSET_MS } from './utc-plus-seven-offset-ms.variable.ts';
 
 /**

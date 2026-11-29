@@ -1,23 +1,6 @@
+import { inject, InjectionToken } from '@angular/core';
 import type { ApiResponse } from '../interface/api-response/api-response.interface.ts';
-
-/**
- * Checks whether an unknown payload is a full backend envelope.
- *
- * @remarks
- * Requires `data`, a boolean `success`, and a string `timestamp`, so that a raw
- * domain object which merely contains `data` or `success` is not unwrapped.
- */
-function isApiResponse(value: unknown): value is ApiResponse<unknown> {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'data' in value &&
-    'success' in value &&
-    'timestamp' in value &&
-    typeof value.success === 'boolean' &&
-    typeof value.timestamp === 'string'
-  );
-}
+import { IS_API_RESPONSE } from './prefix/is/is-api-response.function.ts';
 
 /**
  * Defensive parser function to extract domain data from an API envelope or raw input.
@@ -30,9 +13,21 @@ function isApiResponse(value: unknown): value is ApiResponse<unknown> {
  * @param response - Payload received from the network or static fallback, typed as `unknown`.
  * @returns The inner `data` payload if wrapped in an `ApiResponse`, or the input as-is, typed as `unknown`.
  */
-export function unwrapApiResponse(response: unknown): unknown {
-  if (isApiResponse(response)) {
-    return response.data;
-  }
-  return response;
-}
+export const UNWRAP_API_RESPONSE = new InjectionToken<(response: unknown) => unknown>(
+  'UNWRAP_API_RESPONSE',
+  {
+    providedIn: 'root',
+    factory: () => {
+      const fn = (isApiResponse: (value: unknown) => value is ApiResponse<unknown>) => {
+        return (response: unknown): unknown => {
+          if (isApiResponse(response)) {
+            return response.data;
+          }
+          return response;
+        };
+      };
+
+      return fn(inject(IS_API_RESPONSE));
+    },
+  },
+);

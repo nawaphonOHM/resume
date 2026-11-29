@@ -3,8 +3,8 @@ import { HttpClient, HttpEventType } from '@angular/common/http';
 import { PLATFORM_ID, inject, Service, signal, type Signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import { RESUME_PDF_DOWNLOAD_URL } from '../../../../helper/injection-token/resume-pdf-download-url.variable.ts';
-import { RESUME_PDF_FILENAME } from '../../../../helper/injection-token/resume-pdf-filename.variable.ts';
+import { RESUME_PDF_DOWNLOAD_URL } from '../../../../helper/injection-token/prefix/resume/resume-pdf-download-url.variable.ts';
+import { RESUME_PDF_FILENAME } from '../../../../helper/injection-token/prefix/resume/resume-pdf-filename.variable.ts';
 import type { DownloadProgressCallback } from '../../../../helper/type/download-progress-callback.type.ts';
 
 /**

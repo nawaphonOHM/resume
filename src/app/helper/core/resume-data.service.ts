@@ -7,9 +7,9 @@ import type { ResumeEducation } from '../interface/resume-education/resume-educa
 import type { ResumeLink } from '../interface/ressume-link/resume-link.interface.ts';
 import type { ResumeProfile } from '../interface/resume-profile/resume-profile.interface.ts';
 import { assetUrlBuilder } from '../injection-token/asset-url-builder.function.ts';
-import { RESUME_DATA_API_BASE_URL } from '../injection-token/resume-data-api-base-url.variable.ts';
-import { unwrapApiResponse } from './api-response.helper.ts';
-import { PROJECT_LOGO_FILE_NAME_FROM_SOURCE } from '../injection-token/project_logo_file_name_from_source.function.ts';
+import { RESUME_DATA_API_BASE_URL } from '../injection-token/prefix/resume/resume-data-api-base-url.variable.ts';
+import { PROJECT_LOGO_FILE_NAME_FROM_SOURCE } from '../injection-token/prefix/project-logo/project-logo-file-name-from-source.function.ts';
+import { UNWRAP_API_RESPONSE } from '../injection-token/unwrap-api-response.function.ts';
 
 /**
  * Fetches and aggregates individual résumé sections from REST API endpoints.
@@ -25,13 +25,15 @@ export class ResumeDataService {
   private readonly urlBuilder = inject(assetUrlBuilder);
   private readonly projectLogoFileNameFromSource = inject(PROJECT_LOGO_FILE_NAME_FROM_SOURCE);
 
+  private readonly unwrapResponse = inject(UNWRAP_API_RESPONSE);
+
   /** Resource for candidate display name. */
   readonly names = httpResource<string>(
     () => ({
       url: `${this.baseUrl}/api/v1/names`,
       headers: { 'X-Api-Type': 'resume-data' },
     }),
-    { parse: (raw) => unwrapApiResponse(raw) as string },
+    { parse: (raw) => this.unwrapResponse(raw) as string },
   );
 
   /** Resource for candidate professional headline. */
@@ -40,7 +42,7 @@ export class ResumeDataService {
       url: `${this.baseUrl}/api/v1/titles`,
       headers: { 'X-Api-Type': 'resume-data' },
     }),
-    { parse: (raw) => unwrapApiResponse(raw) as string },
+    { parse: (raw) => this.unwrapResponse(raw) as string },
   );
 
   /** Resource for candidate summary paragraphs. */
@@ -49,7 +51,7 @@ export class ResumeDataService {
       url: `${this.baseUrl}/api/v1/summaries`,
       headers: { 'X-Api-Type': 'resume-data' },
     }),
-    { parse: (raw) => unwrapApiResponse(raw) as readonly string[] },
+    { parse: (raw) => this.unwrapResponse(raw) as readonly string[] },
   );
 
   /** Resource for candidate contact and personal details. */
@@ -58,7 +60,7 @@ export class ResumeDataService {
       url: `${this.baseUrl}/api/v1/details`,
       headers: { 'X-Api-Type': 'resume-data' },
     }),
-    { parse: (raw) => unwrapApiResponse(raw) as ResumeDetails },
+    { parse: (raw) => this.unwrapResponse(raw) as ResumeDetails },
   );
 
   /** Resource for candidate external links and brand metadata. */
@@ -67,7 +69,7 @@ export class ResumeDataService {
       url: `${this.baseUrl}/api/v1/links`,
       headers: { 'X-Api-Type': 'resume-data' },
     }),
-    { parse: (raw) => unwrapApiResponse(raw) as readonly ResumeLink[] },
+    { parse: (raw) => this.unwrapResponse(raw) as readonly ResumeLink[] },
   );
 
   /** Resource for candidate curated skill tags. */
@@ -76,7 +78,7 @@ export class ResumeDataService {
       url: `${this.baseUrl}/api/v1/skills`,
       headers: { 'X-Api-Type': 'resume-data' },
     }),
-    { parse: (raw) => unwrapApiResponse(raw) as readonly string[] },
+    { parse: (raw) => this.unwrapResponse(raw) as readonly string[] },
   );
 
   /** Resource for candidate employment experiences. */
@@ -85,7 +87,7 @@ export class ResumeDataService {
       url: `${this.baseUrl}/api/v1/experiences`,
       headers: { 'X-Api-Type': 'resume-data' },
     }),
-    { parse: (raw) => unwrapApiResponse(raw) as readonly Experience[] },
+    { parse: (raw) => this.unwrapResponse(raw) as readonly Experience[] },
   );
 
   /** Resource for candidate highest education record. */
@@ -94,7 +96,7 @@ export class ResumeDataService {
       url: `${this.baseUrl}/api/v1/educations`,
       headers: { 'X-Api-Type': 'resume-data' },
     }),
-    { parse: (raw) => unwrapApiResponse(raw) as ResumeEducation },
+    { parse: (raw) => this.unwrapResponse(raw) as ResumeEducation },
   );
 
   /** Whether any resource is currently loading. */
