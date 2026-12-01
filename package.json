@@ -1,6 +1,6 @@
 {
   "name": "resume",
-  "version": "5.3.4",
+  "version": "5.3.5",
   "type": "module",
   "scripts": {
     "ng": "ng",
