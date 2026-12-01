@@ -26,6 +26,14 @@
   color: var(--resume-brand);
 }
 
+.online-link-icon.online-link-icon--github {
+  border-color: var(--resume-surface);
+}
+
+.online-link-icon.online-link-icon--github:hover {
+  border-color: var(--resume-brand-soft);
+}
+
 .online-link-icon:focus-visible {
   outline: 3px solid var(--resume-brand);
   outline-offset: 3px;

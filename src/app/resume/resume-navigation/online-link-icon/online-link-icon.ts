@@ -35,6 +35,7 @@ import { TRACE_IMAGE_DATA } from '../../../helper/injection-token/trace-image-da
 export class OnlineLinkIcon {
   /** Destination and optional decorative logo displayed by this icon link. */
   readonly link = input.required<ResumeLink>();
+  readonly isGitHubLink = computed(() => this.link().label.trim().toLowerCase() === 'github');
 
   private readonly surfaceBackground = inject(SURFACE_BACKGROUND);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));

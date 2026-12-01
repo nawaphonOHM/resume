@@ -210,6 +210,41 @@ describe('OnlineLinkIcon', () => {
     );
   });
 
+  it.each(['GitHub', ' github ', 'GITHUB'])('marks the %s link as GitHub', (label) => {
+    const fixture = createFixture({ label, url: 'https://code.example.com/profile' });
+    const anchor = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a');
+
+    expect(anchor?.classList.contains('online-link-icon--github')).toBe(true);
+  });
+
+  it('does not mark other links as GitHub', () => {
+    const fixture = createFixture({ label: 'Portfolio', url: 'https://portfolio.example.com' });
+    const anchor = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a');
+
+    expect(anchor?.classList.contains('online-link-icon--github')).toBe(false);
+  });
+
+  it('updates GitHub classification when the link input changes', () => {
+    const fixture = createFixture({ label: 'GitHub', url: 'https://code.example.com/profile' });
+    const anchor = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a');
+
+    expect(anchor?.classList.contains('online-link-icon--github')).toBe(true);
+
+    fixture.componentRef.setInput('link', {
+      label: 'Portfolio',
+      url: 'https://portfolio.example.com',
+    });
+    TestBed.tick();
+    expect(anchor?.classList.contains('online-link-icon--github')).toBe(false);
+
+    fixture.componentRef.setInput('link', {
+      label: ' GitHub ',
+      url: 'https://code.example.com/profile',
+    });
+    TestBed.tick();
+    expect(anchor?.classList.contains('online-link-icon--github')).toBe(true);
+  });
+
   it('passes axe checks with the traced decorative icon', async () => {
     const fixture = createFixture(LINK_WITH_LOGO);
     pendingOptimizations[0].resolve({ logo: ENHANCED_LOGO, backgroundColor: '#0d1b2d' });
