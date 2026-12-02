@@ -4,6 +4,7 @@
 }
 
 .online-link-icon {
+  position: relative;
   display: grid;
   width: 2.75rem;
   height: 2.75rem;
@@ -83,6 +84,28 @@
 .online-link-icon:hover .online-link-artwork--enhanced,
 .online-link-icon:focus-visible .online-link-artwork--enhanced {
   opacity: 1;
+}
+
+.online-link-artwork-frame--enhanced {
+  background-color: var(--online-link-enhanced-surface);
+}
+
+.online-link-artwork-frame--enhanced .online-link-artwork--original {
+  opacity: 0;
+}
+
+.online-link-artwork-frame--enhanced .online-link-artwork--enhanced {
+  opacity: 1;
+}
+
+.online-link-progress {
+  --mat-progress-spinner-active-indicator-color: var(--resume-brand);
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .online-link-icon mat-icon {
