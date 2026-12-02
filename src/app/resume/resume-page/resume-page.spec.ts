@@ -335,7 +335,11 @@ describe('ResumePage', () => {
     expect(anchors.every((anchor) => anchor.querySelector('mat-progress-spinner') !== null)).toBe(
       true,
     );
-    const spinners = fixture.debugElement.queryAll(By.directive(MatProgressSpinner));
+    const spinners = fixture.debugElement
+      .queryAll(By.directive(MatProgressSpinner))
+      .filter((spinnerDebug) =>
+        (spinnerDebug.nativeElement as HTMLElement).closest('[data-resume-section]'),
+      );
     expect(spinners).toHaveLength(5);
     for (const spinnerDebug of spinners) {
       const spinner = spinnerDebug.componentInstance as MatProgressSpinner;

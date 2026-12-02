@@ -40,6 +40,8 @@ const LINK_WITH_LOGO: ResumeLink = {
 const VALID_TRACED_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 2"><path fill="rgb(0,0,0)" stroke="rgb(0,0,0)" stroke-width="0" opacity="1" d="M 0 0 L 1 1 Z" /></svg>';
 
+let decodedImageData: ImageData;
+
 describe('online-link ImageTracer CDN boundary', () => {
   beforeEach(() => TestBed.configureTestingModule({}));
 
@@ -110,6 +112,11 @@ describe('OnlineLinkIcon', () => {
   let tracerLoader: OnlineLinkImageTracerLoader;
 
   beforeEach(async () => {
+    decodedImageData = {
+      width: 2,
+      height: 2,
+      data: new Uint8ClampedArray([7, 26, 46, 255, 7, 26, 46, 255, 7, 26, 46, 255, 7, 26, 46, 255]),
+    } as ImageData;
     pendingOptimizations = [];
     optimizedLogos = [];
     requestedTracerUrls = [];
@@ -205,9 +212,29 @@ describe('OnlineLinkIcon', () => {
     expect(tracedSvg?.getAttribute('viewBox')).toBe('0 0 2 2');
     expect(tracedSvg?.querySelector('path')?.getAttribute('opacity')).toBeTruthy();
     expect(fixture.componentInstance.artwork()?.svgIcon).toBe('online-link-enhanced-a');
+    expect(fixture.componentInstance.artwork()?.enhancedSurface).toBe('#071a2e');
+    expect(
+      anchor
+        ?.querySelector('.online-link-artwork-frame')
+        ?.classList.contains('online-link-artwork-frame--enhanced'),
+    ).toBe(true);
     expect(anchor?.querySelector('.online-link-artwork-frame')?.getAttribute('style')).toContain(
-      '--online-link-enhanced-surface: #0d1b2d',
+      '--online-link-enhanced-surface: #071a2e',
     );
+  });
+
+  it('falls back to the presentation background when no opaque corner can be sampled', async () => {
+    decodedImageData.data.fill(0);
+    const fixture = createFixture(LINK_WITH_LOGO);
+    pendingOptimizations[0].resolve({ logo: ENHANCED_LOGO, backgroundColor: '#0d1b2d' });
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.artwork()?.enhancedSurface).toBe('#0d1b2d');
+    expect(
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('.online-link-artwork-frame')
+        ?.getAttribute('style'),
+    ).toContain('--online-link-enhanced-surface: #0d1b2d');
   });
 
   it.each(['GitHub', ' github ', 'GITHUB'])('marks the %s link as GitHub', (label) => {
@@ -259,6 +286,62 @@ describe('OnlineLinkIcon', () => {
     expect(violations).toEqual([]);
   });
 
+  it('rings the link with a decorative progress spinner while enhancement is processing', async () => {
+    const fixture = createFixture(LINK_WITH_LOGO);
+    const anchor = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a');
+    const spinner = anchor?.querySelector('mat-progress-spinner.online-link-progress');
+
+    expect(spinner).not.toBeNull();
+    expect(spinner?.getAttribute('mode')).toBe('indeterminate');
+    expect(spinner?.getAttribute('aria-hidden')).toBe('true');
+    expect(anchor?.getAttribute('aria-busy')).toBe('true');
+    expect(anchor?.querySelector('.online-link-artwork--original')).not.toBeNull();
+
+    pendingOptimizations[0].resolve({ logo: ENHANCED_LOGO, backgroundColor: '#0d1b2d' });
+    await fixture.whenStable();
+
+    expect(anchor?.querySelector('mat-progress-spinner')).toBeNull();
+    expect(anchor?.hasAttribute('aria-busy')).toBe(false);
+  });
+
+  it('removes the progress spinner when enhancement fails', async () => {
+    const fixture = createFixture(LINK_WITH_LOGO);
+    pendingOptimizations[0].reject(new Error('Enhancement failed'));
+    await fixture.whenStable();
+
+    const anchor = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a');
+    expect(anchor?.querySelector('mat-progress-spinner')).toBeNull();
+    expect(anchor?.hasAttribute('aria-busy')).toBe(false);
+  });
+
+  it('does not show a progress spinner for links without a logo', () => {
+    const fixture = createFixture({ label: 'Portfolio', url: 'https://portfolio.example.com' });
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('mat-progress-spinner')).toBeNull();
+  });
+
+  it('does not show a progress spinner during server rendering', () => {
+    TestBed.overrideProvider(PLATFORM_ID, { useValue: 'server' });
+    const fixture = createFixture(LINK_WITH_LOGO);
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('mat-progress-spinner')).toBeNull();
+
+    pendingOptimizations[0].resolve({ logo: ORIGINAL_LOGO, backgroundColor: '#ffffff' });
+  });
+
+  it('passes axe checks while the progress spinner is visible', async () => {
+    const fixture = createFixture(LINK_WITH_LOGO);
+
+    const main = document.createElement('main');
+    main.append(fixture.nativeElement as HTMLElement);
+    document.body.append(main);
+    const { violations } = await axe.run(main);
+    main.remove();
+
+    expect(violations).toEqual([]);
+    pendingOptimizations[0].resolve({ logo: ORIGINAL_LOGO, backgroundColor: '#ffffff' });
+  });
+
   it('keeps the original image and declared surface available while enhancement is pending', () => {
     const fixture = createFixture(LINK_WITH_LOGO);
     const element = fixture.nativeElement as HTMLElement;
@@ -268,6 +351,7 @@ describe('OnlineLinkIcon', () => {
 
     expect(anchor?.querySelector('.online-link-artwork--original')).not.toBeNull();
     expect(anchor?.querySelector('.online-link-artwork--enhanced')).toBeNull();
+    expect(frame?.classList.contains('online-link-artwork-frame--enhanced')).toBe(false);
     expect(frame?.style.getPropertyValue('--online-link-original-surface')).toBe('#0d1b2d');
 
     pendingOptimizations[0].resolve({
@@ -305,6 +389,7 @@ describe('OnlineLinkIcon', () => {
 
     expect(element.querySelector('.online-link-artwork--original')).not.toBeNull();
     expect(element.querySelector('.online-link-artwork--enhanced')).toBeNull();
+    expect(frame?.classList.contains('online-link-artwork-frame--enhanced')).toBe(false);
     expect(frame?.style.getPropertyValue('--online-link-original-surface')).toBe('#0d1b2d');
   });
 
@@ -578,12 +663,6 @@ class MockImage {
 function createImageContext() {
   return {
     drawImage: vi.fn(),
-    getImageData: vi.fn(() => ({
-      width: 2,
-      height: 2,
-      data: new Uint8ClampedArray([
-        255, 0, 0, 255, 255, 255, 255, 0, 0, 0, 255, 255, 255, 255, 255, 255,
-      ]),
-    })),
+    getImageData: vi.fn(() => decodedImageData),
   };
 }

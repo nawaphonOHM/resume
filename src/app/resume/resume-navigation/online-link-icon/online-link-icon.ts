@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { DomSanitizer } from '@angular/platform-browser';
 
@@ -23,11 +24,12 @@ import type { OptimizedOnlineLinkArtwork } from '../../../helper/interface/optim
 import { IS_SAFE_TRACED_SVG } from '../../../helper/injection-token/prefix/is/is-safe-traced-svg.function.ts';
 import { DECODE_PNG_TO_IMAGE_DATA } from '../../../helper/injection-token/decode-png-to-image-data.function.ts';
 import { TRACE_IMAGE_DATA } from '../../../helper/injection-token/trace-image-data.function.ts';
+import { SAMPLE_IMAGE_BACKGROUND } from '../../../helper/injection-token/sample-image-background.function.ts';
 
 /** Renders one accessible external destination with its logo or a generic link mark. */
 @Component({
   selector: 'app-online-link-icon',
-  imports: [NgOptimizedImage, MatIconModule, MatTooltipModule],
+  imports: [NgOptimizedImage, MatIconModule, MatProgressSpinnerModule, MatTooltipModule],
   providers: [MatIconRegistry],
   templateUrl: './online-link-icon.html',
   styleUrl: './online-link-icon.scss',
@@ -45,6 +47,7 @@ export class OnlineLinkIcon {
   private readonly decodePngToImageData = inject(DECODE_PNG_TO_IMAGE_DATA);
   private readonly loadImageTracer = inject(LOAD_ONLINE_LINK_IMAGE_TRACER);
   private readonly traceImageData = inject(TRACE_IMAGE_DATA);
+  private readonly sampleImageBackground = inject(SAMPLE_IMAGE_BACKGROUND);
   private readonly nextIconNameIndex = signal(0);
   private readonly isSafeTracedSvg = inject(IS_SAFE_TRACED_SVG);
 
@@ -82,8 +85,9 @@ export class OnlineLinkIcon {
           return { presentation };
         }
 
+        const enhancedSurface = this.sampleImageBackground(imageData);
         const svgIcon = this.registerSvgIcon(svg);
-        return svgIcon ? { presentation, svgIcon } : { presentation };
+        return svgIcon ? { presentation, svgIcon, enhancedSurface } : { presentation };
       } catch {
         return { presentation };
       }
@@ -130,9 +134,18 @@ export class OnlineLinkIcon {
     return {
       ...fallback,
       svgIcon: optimized.svgIcon,
-      enhancedSurface: optimized.presentation.backgroundColor,
+      enhancedSurface: optimized.enhancedSurface ?? optimized.presentation.backgroundColor,
     };
   });
+
+  /** True while a visible original logo is still being enhanced in the browser. */
+  readonly isEnhancing = computed(
+    () =>
+      this.isBrowser &&
+      !!this.link().logo &&
+      !this.originalArtworkFailed() &&
+      this.optimizedPresentation.isLoading(),
+  );
 
   private onOriginalArtworkError(): void {
     this.originalArtworkFailed.set(true);

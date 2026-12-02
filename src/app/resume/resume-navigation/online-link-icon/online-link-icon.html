@@ -5,12 +5,14 @@
   target="_blank"
   rel="noopener noreferrer"
   [attr.aria-label]="link().label"
+  [attr.aria-busy]="isEnhancing() || null"
   [matTooltip]="'Open ' + link().label + ' in a new tab'"
   matTooltipPosition="below"
 >
   @if (artwork(); as resolved) {
     <span
       class="online-link-artwork-frame"
+      [class.online-link-artwork-frame--enhanced]="!!resolved.svgIcon"
       [style.--online-link-original-surface]="resolved.originalSurface"
       [style.--online-link-enhanced-surface]="resolved.enhancedSurface"
     >
@@ -35,5 +37,14 @@
     </span>
   } @else {
     <mat-icon aria-hidden="true">link</mat-icon>
+  }
+  @if (isEnhancing()) {
+    <mat-progress-spinner
+      class="online-link-progress"
+      mode="indeterminate"
+      [diameter]="44"
+      [strokeWidth]="2"
+      aria-hidden="true"
+    />
   }
 </a>
