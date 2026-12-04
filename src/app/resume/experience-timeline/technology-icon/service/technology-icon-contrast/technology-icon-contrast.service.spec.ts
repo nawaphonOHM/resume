@@ -356,6 +356,73 @@ describe('TechnologyIconContrastService', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it('uses the requested dark surface even when the light surface has higher contrast', async () => {
+    sourcePixels = createSourcePixels([0, 0, 0, 255]);
+    const fake = createFakeOpenCv();
+    const service = createService(vi.fn(() => Promise.resolve({ default: fake.cv })));
+    const pending = service.optimize(ICON, 'dark');
+
+    runIdleTasks();
+    const presentation = await pending;
+
+    expect(fake.matInputs).toHaveLength(1);
+    expect([...fake.matInputs[0].slice(4, 7)]).toEqual(DARK_BACKGROUND);
+    expect(presentation.logo.surface).toBe('dark');
+    expect(presentation.backgroundColor).toBe('#0d1b2d');
+  });
+
+  it('uses only the requested light surface', async () => {
+    const fake = createFakeOpenCv();
+    const service = createService(vi.fn(() => Promise.resolve({ default: fake.cv })));
+    const pending = service.optimize(ICON, 'light');
+
+    runIdleTasks();
+    const presentation = await pending;
+
+    expect(fake.matInputs).toHaveLength(1);
+    expect([...fake.matInputs[0].slice(4, 7)]).toEqual(LIGHT_BACKGROUND);
+    expect(presentation.logo.surface).toBe('light');
+    expect(presentation.backgroundColor).toBe('#ffffff');
+  });
+
+  it('keeps automatic best-contrast surface selection when no tone is requested', async () => {
+    sourcePixels = createSourcePixels([0, 0, 0, 255]);
+    const fake = createFakeOpenCv();
+    const service = createService(vi.fn(() => Promise.resolve({ default: fake.cv })));
+    const pending = service.optimize(ICON);
+
+    runIdleTasks();
+    const presentation = await pending;
+
+    expect(fake.matInputs).toHaveLength(2);
+    expect(presentation.logo.surface).toBe('light');
+    expect(presentation.backgroundColor).toBe('#ffffff');
+  });
+
+  it('caches each requested tone independently and reuses the same-tone promise', async () => {
+    const fake = createFakeOpenCv();
+    const service = createService(vi.fn(() => Promise.resolve({ default: fake.cv })));
+    const dark = service.optimize(ICON, 'dark');
+    const light = service.optimize(ICON, 'light');
+    const automatic = service.optimize(ICON);
+
+    expect(service.optimize(ICON, 'dark')).toBe(dark);
+    expect(service.optimize(ICON, 'light')).toBe(light);
+    expect(service.optimize(ICON)).toBe(automatic);
+    expect(new Set([dark, light, automatic]).size).toBe(3);
+
+    runIdleTasks();
+    const [darkPresentation, lightPresentation, automaticPresentation] = await Promise.all([
+      dark,
+      light,
+      automatic,
+    ]);
+
+    expect(darkPresentation.logo.surface).toBe('dark');
+    expect(lightPresentation.logo.surface).toBe('light');
+    expect(automaticPresentation.logo.surface).toBe('dark');
+  });
+
   it('retries loading and normalization at fixed one-second intervals before recovering', async () => {
     vi.useFakeTimers({ toNotFake: ['requestIdleCallback', 'cancelIdleCallback'] });
     vi.setSystemTime(0);

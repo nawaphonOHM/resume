@@ -15,6 +15,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { DomSanitizer } from '@angular/platform-browser';
 
 import { TechnologyIconContrastService } from '../../experience-timeline/technology-icon/service/technology-icon-contrast/technology-icon-contrast.service.ts';
+import { ThemeService } from '../../../helper/core/theme.service.ts';
 import type { ResumeLink } from '../../../helper/interface/ressume-link/resume-link.interface.ts';
 import type { OnlineLinkArtwork } from '../../../helper/interface/online-link-artwork/online-link-artwork.interface.ts';
 import { SURFACE_BACKGROUND } from '../../../helper/injection-token/surface-background.ts';
@@ -52,15 +53,26 @@ export class OnlineLinkIcon {
   private readonly isSafeTracedSvg = inject(IS_SAFE_TRACED_SVG);
 
   private readonly contrastService = inject(TechnologyIconContrastService);
+  private readonly theme = inject(ThemeService, { optional: true });
+  private readonly surfaceTone = computed<'light' | 'dark' | undefined>(() =>
+    this.theme ? (this.theme.isDark() ? 'dark' : 'light') : undefined,
+  );
   /**
    * Builds enhanced artwork in order: optimize, decode, load the tracer, trace, then register.
    * Failed or stale enhancements leave the SVG unset so `artwork` can retain its original-logo fallback.
    */
   private readonly optimizedPresentation = resource({
-    params: () => this.link().logo ?? undefined,
-    loader: async ({ params: logo, abortSignal }): Promise<OptimizedOnlineLinkArtwork> => {
-      const presentation = await this.contrastService.optimize(logo);
-      const isCurrentRequest = () => !abortSignal.aborted && this.link().logo === logo;
+    params: () => {
+      const logo = this.link().logo;
+      return logo ? { logo, tone: this.surfaceTone() } : undefined;
+    },
+    loader: async ({
+      params: { logo, tone },
+      abortSignal,
+    }): Promise<OptimizedOnlineLinkArtwork> => {
+      const presentation = await this.contrastService.optimize(logo, tone);
+      const isCurrentRequest = () =>
+        !abortSignal.aborted && this.link().logo === logo && this.surfaceTone() === tone;
       // Optimization can finish after the selected logo changes; stop stale work before loading the CDN module.
       if (!this.isBrowser || presentation.logo.src === logo.src || !isCurrentRequest()) {
         return { presentation };

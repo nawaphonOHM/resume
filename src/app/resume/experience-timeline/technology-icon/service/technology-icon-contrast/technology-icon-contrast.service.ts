@@ -45,20 +45,20 @@ import type { TechnologyIconMetadata } from '../../../../../helper/interface/bra
  *         ▼
  *    rasterize() ──► Render SVG into 2D canvas with { willReadFrequently: true }
  *         │
- *         ├──► evaluateCandidate(LightSurface)
- *         │       ├── 1. composite(): Alpha blend original SVG over light card RGB
+ *         ├──► evaluateCandidate(requested surface, or LightSurface)
+ *         │       ├── 1. composite(): Alpha blend original SVG over candidate card RGB
  *         │       ├── 2. applyClahe(): RGBA -> RGB -> CIE Lab -> CLAHE on L* -> RGB
  *         │       ├── 3. blendWithSurface(): Re-blend enhanced RGB with source alpha
  *         │       └── 4. scoreContrast(): Alpha-weighted WCAG 2.1 contrast scoring
  *         │
- *         └──► evaluateCandidate(DarkSurface)
+ *         └──► evaluateCandidate(DarkSurface when selecting automatically)
  *                 ├── 1. composite(): Alpha blend original SVG over dark card RGB
  *                 ├── 2. applyClahe(): RGBA -> RGB -> CIE Lab -> CLAHE on L* -> RGB
  *                 ├── 3. blendWithSurface(): Re-blend enhanced RGB with source alpha
  *                 └── 4. scoreContrast(): Alpha-weighted WCAG 2.1 contrast scoring
  *         │
  *         ▼
- *   Winner Selection: Choose surface and pixel buffer with highest WCAG contrast score
+ *   Winner Selection: Choose the requested surface or the highest WCAG contrast score
  *         │
  *         ▼
  *   Serialize: Export winner canvas to PNG Data URL and memoize in presentations Map
@@ -93,11 +93,15 @@ export class TechnologyIconContrastService {
    * light card whenever browser, image, canvas, or OpenCV processing fails.
    *
    * @param icon Metadata containing source URL and dimensions of the icon.
+   * @param tone Optional surface tone; omitted to select the best-contrast surface.
    * @returns A Promise resolving to the optimal presentation configuration.
    */
-  optimize(icon: TechnologyIconMetadata): Promise<TechnologyIconPresentation> {
+  optimize(
+    icon: TechnologyIconMetadata,
+    tone?: CardSurface['tone'],
+  ): Promise<TechnologyIconPresentation> {
     // Null byte separator prevents ambiguity across variable-length URL strings and dimensions
-    const cacheKey = `${icon.src}\u0000${String(icon.width)}x${String(icon.height)}`;
+    const cacheKey = `${icon.src}\u0000${String(icon.width)}x${String(icon.height)}\u0000${tone ?? 'auto'}`;
     const cached = this.presentations.get(cacheKey);
     if (cached) {
       return cached;
@@ -106,7 +110,7 @@ export class TechnologyIconContrastService {
     const fallback = this.createFallback(icon);
     const pending = this.view
       ? this.waitForIdle()
-          .then(() => this.enhance(icon))
+          .then(() => this.enhance(icon, tone))
           .catch(() => fallback)
       : Promise.resolve(fallback);
     this.presentations.set(cacheKey, pending);
@@ -209,9 +213,13 @@ export class TechnologyIconContrastService {
    * surfaces, selects the optimal presentation, and serializes the result to a PNG data URL.
    *
    * @param icon Metadata containing image source URL and dimensions.
+   * @param tone Optional surface tone that restricts candidate evaluation.
    * @returns A Promise resolving to the selected presentation and surface styling.
    */
-  private async enhance(icon: TechnologyIconMetadata): Promise<TechnologyIconPresentation> {
+  private async enhance(
+    icon: TechnologyIconMetadata,
+    tone?: CardSurface['tone'],
+  ): Promise<TechnologyIconPresentation> {
     if (
       !Number.isInteger(icon.width) ||
       !Number.isInteger(icon.height) ||
@@ -227,13 +235,18 @@ export class TechnologyIconContrastService {
     // Step 2: Rasterize remote SVG into raw RGBA pixel buffer on a 2D canvas
     const rasterized = await this.rasterize(icon);
 
-    // Step 3: Evaluate contrast enhancement independently on light and dark surfaces
-    const candidates = [this.lightSurface, this.darkSurface].map((surface) =>
+    // Step 3: Evaluate the requested surface or compare light and dark automatically
+    const surfaces = tone
+      ? [tone === this.darkSurface.tone ? this.darkSurface : this.lightSurface]
+      : [this.lightSurface, this.darkSurface];
+    const candidates = surfaces.map((surface) =>
       this.evaluateCandidate(cv, rasterized.context, rasterized.pixels, icon, surface),
     );
 
-    // Step 4: Pick the surface/pixel candidate that maximizes the alpha-weighted WCAG contrast score
-    const winner = candidates[1].score > candidates[0].score ? candidates[1] : candidates[0];
+    // Step 4: Pick the sole requested surface or the candidate with the highest contrast score
+    const winner = candidates.reduce((best, candidate) =>
+      candidate.score > best.score ? candidate : best,
+    );
 
     // Step 5: Draw the winning pixel buffer back onto the canvas and serialize as PNG data URL
     const imageData = rasterized.context.createImageData(icon.width, icon.height);
