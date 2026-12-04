@@ -1,4 +1,4 @@
-import { PLATFORM_ID } from '@angular/core';
+import { PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import axe from 'axe-core';
@@ -7,6 +7,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TechnologyIconContrastService } from '../../experience-timeline/technology-icon/service/technology-icon-contrast/technology-icon-contrast.service.ts';
+import { ThemeService } from '../../../helper/core/theme.service.ts';
 import type { BrandLogo } from '../../../helper/interface/brand-logo/brand-logo.interface.ts';
 import type { ResumeLink } from '../../../helper/interface/ressume-link/resume-link.interface.ts';
 import type { TechnologyIconPresentation } from '../../../helper/interface/technology-icon-presentation/technology-icon-presentation.interface.ts';
@@ -101,6 +102,7 @@ interface PendingTracerLoad {
 describe('OnlineLinkIcon', () => {
   let pendingOptimizations: PendingOptimization[];
   let optimizedLogos: BrandLogo[];
+  let optimizedTones: ('light' | 'dark' | undefined)[];
   let requestedTracerUrls: string[];
   let pendingTracerLoads: PendingTracerLoad[];
   let tracerOutput: string;
@@ -119,6 +121,7 @@ describe('OnlineLinkIcon', () => {
     } as ImageData;
     pendingOptimizations = [];
     optimizedLogos = [];
+    optimizedTones = [];
     requestedTracerUrls = [];
     pendingTracerLoads = [];
     tracerOutput = VALID_TRACED_SVG;
@@ -161,8 +164,9 @@ describe('OnlineLinkIcon', () => {
         {
           provide: TechnologyIconContrastService,
           useValue: {
-            optimize: (logo: BrandLogo) => {
+            optimize: (logo: BrandLogo, tone?: 'light' | 'dark') => {
               optimizedLogos.push(logo);
+              optimizedTones.push(tone);
               return new Promise<TechnologyIconPresentation>((resolve, reject) => {
                 pendingOptimizations.push({ logo, resolve, reject });
               });
@@ -196,6 +200,7 @@ describe('OnlineLinkIcon', () => {
     expect(original?.getAttribute('height')).toBe(String(ORIGINAL_LOGO.height));
     expect(anchor?.querySelector('.online-link-artwork--enhanced')).toBeNull();
     expect(optimizedLogos).toEqual([ORIGINAL_LOGO]);
+    expect(optimizedTones).toEqual([undefined]);
 
     pendingOptimizations[0].resolve({
       logo: ENHANCED_LOGO,
@@ -221,6 +226,55 @@ describe('OnlineLinkIcon', () => {
     expect(anchor?.querySelector('.online-link-artwork-frame')?.getAttribute('style')).toContain(
       '--online-link-enhanced-surface: #071a2e',
     );
+  });
+
+  it('enhances on the active theme surface and re-enhances when the theme changes', async () => {
+    const isDark = signal(true);
+    TestBed.overrideProvider(ThemeService, { useValue: { isDark } });
+    const fixture = createFixture(LINK_WITH_LOGO);
+
+    expect(optimizedTones).toEqual(['dark']);
+    pendingOptimizations[0].resolve({ logo: ENHANCED_LOGO, backgroundColor: '#0d1b2d' });
+    await fixture.whenStable();
+    expect(fixture.componentInstance.artwork()?.enhancedSurface).toBe('#071a2e');
+
+    isDark.set(false);
+    TestBed.tick();
+
+    expect(optimizedTones).toEqual(['dark', 'light']);
+    decodedImageData.data.fill(255);
+    pendingOptimizations[1].resolve({ logo: ENHANCED_LOGO, backgroundColor: '#ffffff' });
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.artwork()?.enhancedSurface).toBe('#ffffff');
+  });
+
+  it('discards enhancement work started for a stale theme tone', async () => {
+    const isDark = signal(true);
+    TestBed.overrideProvider(ThemeService, { useValue: { isDark } });
+    const fixture = createFixture(LINK_WITH_LOGO);
+
+    isDark.set(false);
+    TestBed.tick();
+    expect(optimizedTones).toEqual(['dark', 'light']);
+
+    decodedImageData.data.fill(255);
+    pendingOptimizations[1].resolve({ logo: ENHANCED_LOGO, backgroundColor: '#ffffff' });
+    await fixture.whenStable();
+    expect(tracerCalls).toBe(1);
+    expect(fixture.componentInstance.artwork()?.enhancedSurface).toBe('#ffffff');
+
+    pendingOptimizations[0].resolve({ logo: ENHANCED_LOGO, backgroundColor: '#0d1b2d' });
+    await fixture.whenStable();
+
+    expect(tracerCalls).toBe(1);
+    expect(fixture.componentInstance.artwork()?.enhancedSurface).toBe('#ffffff');
+  });
+
+  it('uses automatic surface selection when ThemeService is not available', () => {
+    createFixture(LINK_WITH_LOGO);
+
+    expect(optimizedTones).toEqual([undefined]);
   });
 
   it('falls back to the presentation background when no opaque corner can be sampled', async () => {
