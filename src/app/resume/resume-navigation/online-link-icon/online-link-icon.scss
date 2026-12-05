@@ -9,7 +9,7 @@
   width: 2.75rem;
   height: 2.75rem;
   place-items: center;
-  border: 1px solid var(--resume-muted);
+  border: 1px solid var(--resume-surface);
   border-radius: 50%;
   background: var(--resume-surface);
   color: var(--resume-text);
@@ -22,17 +22,9 @@
 }
 
 .online-link-icon:hover {
-  border-color: var(--resume-brand);
+  border-color: var(--resume-brand-soft);
   background: var(--resume-brand-soft);
   color: var(--resume-brand);
-}
-
-.online-link-icon.online-link-icon--github {
-  border-color: var(--resume-surface);
-}
-
-.online-link-icon.online-link-icon--github:hover {
-  border-color: var(--resume-brand-soft);
 }
 
 .online-link-icon:focus-visible {

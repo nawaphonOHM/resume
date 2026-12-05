@@ -117,6 +117,8 @@ describe('ResumeNavigation', () => {
     });
     expect(onlineLinks[0].querySelector('img[alt=""]')).not.toBeNull();
     expect(onlineLinks[1].querySelector('mat-icon')?.textContent.trim()).toBe('link');
+    expect(onlineLinks.every((link) => link.classList.contains('online-link-icon'))).toBe(true);
+    expect(new Set(onlineLinks.map(({ className }) => className)).size).toBe(1);
   });
 
   it('places the online links inside the toolbar immediately before the controls', () => {

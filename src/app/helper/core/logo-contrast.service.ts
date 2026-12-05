@@ -1,32 +1,32 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { PLATFORM_ID, inject, Service } from '@angular/core';
 
-import type { OpenCvRuntime } from '../../../../../helper/interface/open-cv-runtime/open-cv-runtime.interface.ts';
-import { OPEN_CV_RETRY_COUNT } from '../../../../../helper/injection-token/prefix/open-cv/open-cv-retry-count.variable.ts';
-import { OPEN_CV_CDN_URL } from '../../../../../helper/injection-token/prefix/open-cv/open-cv-cdn-url.variable.ts';
-import { TECHNOLOGY_ICON_OPEN_CV_LOADER } from '../../../../../helper/injection-token/prefix/technology/technology-icon-open-cv-loader.function.ts';
-import type { TechnologyIconPresentation } from '../../../../../helper/interface/technology-icon-presentation/technology-icon-presentation.interface.ts';
-import { LightSurface } from '../../../../../helper/interface/card-surface/light-surface/light-surface.ts';
-import { IDLE_TIMEOUT_MS } from '../../../../../helper/injection-token/idle-timeout-ms.variable.ts';
-import { normalizeOpenCvExport } from '../../../../../helper/injection-token/normalize-open-cv-export.function.ts';
-import { OPEN_CV_RETRY_DELAY_MS } from '../../../../../helper/injection-token/prefix/open-cv/open-cv-retry-delay-ms.variable.ts';
-import { OPEN_CV_RETRY_DELAY_MULTIPLIER } from '../../../../../helper/injection-token/prefix/open-cv/open-cv-retry-delay-multiplier.variable.ts';
-import { OPEN_CV_RETRY_JITTER_MS } from '../../../../../helper/injection-token/prefix/open-cv/open-cv-retry-jitter-ms.variable.ts';
-import type { RasterizedIcon } from '../../../../../helper/interface/rasterized-icon/rasterized-icon.interface.ts';
-import type { CardSurface } from '../../../../../helper/interface/card-surface/card-surface.interface.ts';
-import type { Candidate } from '../../../../../helper/interface/candidate/candidate.interface.ts';
-import { DarkSurface } from '../../../../../helper/interface/card-surface/dark-surface/dark-surface.ts';
-import type { OpenCvMat } from '../../../../../helper/interface/disposable/deletable/open-cv-mat/open-cv-mat.interface.ts';
-import type { OpenCvMatVector } from '../../../../../helper/interface/disposable/deletable/open-cv-mat-vector/open-cv-mat-vector.interface.ts';
-import type { OpenCvSize } from '../../../../../helper/interface/disposable/open-cv-size/open-cv-size.interface.ts';
-import type { OpenCvClahe } from '../../../../../helper/interface/disposable/deletable/open-cv-clahe/open-cv-clahe.interface.ts';
-import { CLAHE_CLIP_LIMIT } from '../../../../../helper/injection-token/prefix/clahe/clahe-clip-limit.variable.ts';
-import { dispose } from '../../../../../helper/injection-token/dispose.function.ts';
-import { MIN_CLAHE_TILES } from '../../../../../helper/injection-token/min-clahe-tiles.variable.ts';
-import { MAX_CLAHE_TILES } from '../../../../../helper/injection-token/max-clahe-titles.variable.ts';
-import { CLAHE_TILE_PIXEL_TARGET } from '../../../../../helper/injection-token/prefix/clahe/clahe-tile-pixel-target.variable.ts';
-import { relativeLuminance } from '../../../../../helper/injection-token/relative-luminance.function.ts';
-import type { TechnologyIconMetadata } from '../../../../../helper/interface/brand-logo/technology-icon-meta-data/technology-icon-meta-data.interface.ts';
+import type { OpenCvRuntime } from '../interface/open-cv-runtime/open-cv-runtime.interface.ts';
+import { OPEN_CV_RETRY_COUNT } from '../injection-token/prefix/open-cv/open-cv-retry-count.variable.ts';
+import { OPEN_CV_CDN_URL } from '../injection-token/prefix/open-cv/open-cv-cdn-url.variable.ts';
+import { OPEN_CV_LOADER } from '../injection-token/prefix/open-cv/open-cv-loader.function.ts';
+import type { LogoPresentation } from '../interface/logo-presentation/logo-presentation.interface.ts';
+import { LightSurface } from '../interface/card-surface/light-surface/light-surface.ts';
+import { IDLE_TIMEOUT_MS } from '../injection-token/idle-timeout-ms.variable.ts';
+import { normalizeOpenCvExport } from '../injection-token/normalize-open-cv-export.function.ts';
+import { OPEN_CV_RETRY_DELAY_MS } from '../injection-token/prefix/open-cv/open-cv-retry-delay-ms.variable.ts';
+import { OPEN_CV_RETRY_DELAY_MULTIPLIER } from '../injection-token/prefix/open-cv/open-cv-retry-delay-multiplier.variable.ts';
+import { OPEN_CV_RETRY_JITTER_MS } from '../injection-token/prefix/open-cv/open-cv-retry-jitter-ms.variable.ts';
+import type { RasterizedIcon } from '../interface/rasterized-icon/rasterized-icon.interface.ts';
+import type { CardSurface } from '../interface/card-surface/card-surface.interface.ts';
+import type { Candidate } from '../interface/candidate/candidate.interface.ts';
+import { DarkSurface } from '../interface/card-surface/dark-surface/dark-surface.ts';
+import type { OpenCvMat } from '../interface/disposable/deletable/open-cv-mat/open-cv-mat.interface.ts';
+import type { OpenCvMatVector } from '../interface/disposable/deletable/open-cv-mat-vector/open-cv-mat-vector.interface.ts';
+import type { OpenCvSize } from '../interface/disposable/open-cv-size/open-cv-size.interface.ts';
+import type { OpenCvClahe } from '../interface/disposable/deletable/open-cv-clahe/open-cv-clahe.interface.ts';
+import { CLAHE_CLIP_LIMIT } from '../injection-token/prefix/clahe/clahe-clip-limit.variable.ts';
+import { dispose } from '../injection-token/dispose.function.ts';
+import { MIN_CLAHE_TILES } from '../injection-token/min-clahe-tiles.variable.ts';
+import { MAX_CLAHE_TILES } from '../injection-token/max-clahe-titles.variable.ts';
+import { CLAHE_TILE_PIXEL_TARGET } from '../injection-token/prefix/clahe/clahe-tile-pixel-target.variable.ts';
+import { relativeLuminance } from '../injection-token/relative-luminance.function.ts';
+import type { BrandLogo } from '../interface/brand-logo/brand-logo.interface.ts';
 
 /**
  * Lazily rasterizes and contrast-optimizes brand SVG artwork using OpenCV WebAssembly,
@@ -34,7 +34,7 @@ import type { TechnologyIconMetadata } from '../../../../../helper/interface/bra
  *
  * ### Architectural Pipeline
  * ```
- * Raw SVG Metadata (icon: { src, width, height })
+ * Raw SVG metadata (logo: { src, width, height })
  *         │
  *         ▼
  *    waitForIdle() ──► Schedule during browser idle time via requestIdleCallback
@@ -65,12 +65,12 @@ import type { TechnologyIconMetadata } from '../../../../../helper/interface/bra
  * ```
  */
 @Service()
-export class TechnologyIconContrastService {
+export class LogoContrastService {
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
-  private readonly openCvLoader = inject(TECHNOLOGY_ICON_OPEN_CV_LOADER);
+  private readonly openCvLoader = inject(OPEN_CV_LOADER);
   private readonly view = isPlatformBrowser(this.platformId) ? this.document.defaultView : null;
-  private readonly presentations = new Map<string, Promise<TechnologyIconPresentation>>();
+  private readonly presentations = new Map<string, Promise<LogoPresentation>>();
   private openCvRuntime: Promise<OpenCvRuntime> | undefined;
   private readonly openCvCdnUrl = inject(OPEN_CV_CDN_URL);
   private readonly lightSurface = inject(LightSurface);
@@ -96,10 +96,7 @@ export class TechnologyIconContrastService {
    * @param tone Optional surface tone; omitted to select the best-contrast surface.
    * @returns A Promise resolving to the optimal presentation configuration.
    */
-  optimize(
-    icon: TechnologyIconMetadata,
-    tone?: CardSurface['tone'],
-  ): Promise<TechnologyIconPresentation> {
+  optimize(icon: BrandLogo, tone?: CardSurface['tone']): Promise<LogoPresentation> {
     // Null byte separator prevents ambiguity across variable-length URL strings and dimensions
     const cacheKey = `${icon.src}\u0000${String(icon.width)}x${String(icon.height)}\u0000${tone ?? 'auto'}`;
     const cached = this.presentations.get(cacheKey);
@@ -121,7 +118,7 @@ export class TechnologyIconContrastService {
    * Preserves the original usable SVG and default light frame when enhancement
    * is unavailable (e.g., SSR, network error, or WebAssembly failure).
    */
-  private createFallback(icon: TechnologyIconMetadata): TechnologyIconPresentation {
+  private createFallback(icon: BrandLogo): LogoPresentation {
     return { logo: icon, backgroundColor: this.lightSurface.backgroundColor };
   }
 
@@ -183,7 +180,7 @@ export class TechnologyIconContrastService {
         ? finalError
         : new Error(typeof finalError === 'string' ? finalError : 'OpenCV initialization failed');
     this.view?.console.warn(
-      `OpenCV initialization failed after ${String(this.openCvRetryCount + 1)} attempts; using original technology icons.`,
+      `OpenCV initialization failed after ${String(this.openCvRetryCount + 1)} attempts; using original logo artwork.`,
       exhaustedError,
     );
     throw exhaustedError;
@@ -216,17 +213,14 @@ export class TechnologyIconContrastService {
    * @param tone Optional surface tone that restricts candidate evaluation.
    * @returns A Promise resolving to the selected presentation and surface styling.
    */
-  private async enhance(
-    icon: TechnologyIconMetadata,
-    tone?: CardSurface['tone'],
-  ): Promise<TechnologyIconPresentation> {
+  private async enhance(icon: BrandLogo, tone?: CardSurface['tone']): Promise<LogoPresentation> {
     if (
       !Number.isInteger(icon.width) ||
       !Number.isInteger(icon.height) ||
       icon.width <= 0 ||
       icon.height <= 0
     ) {
-      throw new Error('Technology icon dimensions must be positive integers');
+      throw new Error('Logo dimensions must be positive integers');
     }
 
     // Step 1: Ensure OpenCV WebAssembly runtime is loaded and ready
@@ -276,9 +270,9 @@ export class TechnologyIconContrastService {
    * @param icon Metadata containing source URL and dimensions.
    * @returns The canvas, rendering context, and raw RGBA pixel buffer.
    */
-  private async rasterize(icon: TechnologyIconMetadata): Promise<RasterizedIcon> {
+  private async rasterize(icon: BrandLogo): Promise<RasterizedIcon> {
     if (!this.view) {
-      throw new Error('Technology icon rasterization requires a browser');
+      throw new Error('Logo rasterization requires a browser');
     }
 
     // Load and decode SVG asynchronously without blocking UI
@@ -290,7 +284,7 @@ export class TechnologyIconContrastService {
         resolve();
       };
       image.onerror = () => {
-        reject(new Error('Technology icon could not be loaded'));
+        reject(new Error('Logo could not be loaded'));
       };
       image.src = icon.src;
     });
@@ -301,12 +295,12 @@ export class TechnologyIconContrastService {
     canvas.height = icon.height;
     const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) {
-      throw new Error('Technology icon canvas is unavailable');
+      throw new Error('Logo canvas is unavailable');
     }
     context.drawImage(image, 0, 0, icon.width, icon.height);
     const imageData = context.getImageData(0, 0, icon.width, icon.height);
     if (imageData.data.length !== icon.width * icon.height * 4) {
-      throw new Error('Technology icon rasterization returned invalid pixels');
+      throw new Error('Logo rasterization returned invalid pixels');
     }
 
     return {
@@ -330,7 +324,7 @@ export class TechnologyIconContrastService {
     cv: OpenCvRuntime,
     context: CanvasRenderingContext2D,
     source: Uint8ClampedArray,
-    icon: TechnologyIconMetadata,
+    icon: BrandLogo,
     surface: CardSurface,
   ): Candidate {
     const original = this.composite(source, surface.rgb);

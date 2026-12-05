@@ -9,10 +9,10 @@ import { By } from '@angular/platform-browser';
 import { vi } from 'vitest';
 
 import { ImageZoomDirective } from '../../../helper/directive/image-zome/image-zoom.directive.ts';
-import { TechnologyIconContrastService } from './service/technology-icon-contrast/technology-icon-contrast.service.ts';
+import { LogoContrastService } from '../../../helper/core/logo-contrast.service.ts';
 import { TechnologyIconComponent } from './technology-icon.ts';
 import type { TechnologyIconMetadata } from '../../../helper/interface/brand-logo/technology-icon-meta-data/technology-icon-meta-data.interface.ts';
-import type { TechnologyIconPresentation } from '../../../helper/interface/technology-icon-presentation/technology-icon-presentation.interface.ts';
+import type { LogoPresentation } from '../../../helper/interface/logo-presentation/logo-presentation.interface.ts';
 
 const ICON: TechnologyIconMetadata = {
   src: '/images/technology-icons/oracle.svg',
@@ -28,7 +28,7 @@ const REPLACEMENT_ICON: TechnologyIconMetadata = {
   surface: 'dark',
 };
 
-const OPTIMIZED_PRESENTATION: TechnologyIconPresentation = {
+const OPTIMIZED_PRESENTATION: LogoPresentation = {
   logo: {
     src: 'data:image/png;base64,optimized',
     width: 64,
@@ -38,7 +38,7 @@ const OPTIMIZED_PRESENTATION: TechnologyIconPresentation = {
   backgroundColor: '#0d1b2d',
 };
 
-const REPLACEMENT_PRESENTATION: TechnologyIconPresentation = {
+const REPLACEMENT_PRESENTATION: LogoPresentation = {
   logo: {
     src: 'data:image/png;base64,replacement',
     width: 64,
@@ -49,27 +49,27 @@ const REPLACEMENT_PRESENTATION: TechnologyIconPresentation = {
 };
 
 interface PendingOptimization {
-  resolve: (presentation: TechnologyIconPresentation) => void;
+  resolve: (presentation: LogoPresentation) => void;
   reject: (reason: unknown) => void;
 }
 
 describe('TechnologyIconComponent', () => {
   let fixture: ComponentFixture<TechnologyIconComponent> | undefined;
   let pendingOptimizations: PendingOptimization[];
-  let optimize: ReturnType<typeof vi.fn<TechnologyIconContrastService['optimize']>>;
+  let optimize: ReturnType<typeof vi.fn<LogoContrastService['optimize']>>;
 
   beforeEach(async () => {
     pendingOptimizations = [];
-    optimize = vi.fn<TechnologyIconContrastService['optimize']>(
+    optimize = vi.fn<LogoContrastService['optimize']>(
       () =>
-        new Promise<TechnologyIconPresentation>((resolve, reject) => {
+        new Promise<LogoPresentation>((resolve, reject) => {
           pendingOptimizations.push({ resolve, reject });
         }),
     );
 
     await TestBed.configureTestingModule({
       imports: [TechnologyIconComponent],
-      providers: [{ provide: TechnologyIconContrastService, useValue: { optimize } }],
+      providers: [{ provide: LogoContrastService, useValue: { optimize } }],
     }).compileComponents();
   });
 
