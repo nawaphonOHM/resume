@@ -11,7 +11,7 @@ import { routes } from './app.routes';
 import { ResumeDataService } from './helper/core/resume-data.service.ts';
 import { ThemeService } from './helper/core/theme.service.ts';
 import { resumeProfileFixture } from '../../test/fixtures/resume-profile.ts';
-import { TechnologyIconContrastService } from './resume/experience-timeline/technology-icon/service/technology-icon-contrast/technology-icon-contrast.service.ts';
+import { LogoContrastService } from './helper/core/logo-contrast.service.ts';
 import ResumePage from './resume/resume-page/resume-page.ts';
 import VideoPage from './video-page/video-page';
 import { installYouTubeIframeApiTestDouble } from './video-page/testing/youtube-iframe-api.test-double.ts';
@@ -50,9 +50,9 @@ describe('application routes', () => {
         appConfig.providers,
         { provide: ViewportScroller, useValue: viewportScroller },
         {
-          provide: TechnologyIconContrastService,
+          provide: LogoContrastService,
           useValue: {
-            optimize: vi.fn<TechnologyIconContrastService['optimize']>((icon) =>
+            optimize: vi.fn<LogoContrastService['optimize']>((icon) =>
               Promise.resolve({ logo: icon, backgroundColor: '#ffffff' }),
             ),
           },
@@ -158,7 +158,21 @@ describe('application routes', () => {
     const harness = await bootstrapHarnessAt('/');
 
     expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(ResumePage);
-    expect(harness.routeNativeElement?.querySelector('main#main-content')).not.toBeNull();
+    const root = harness.routeNativeElement;
+    expect(root?.querySelector('main#main-content')).not.toBeNull();
+    const onlineLinks = Array.from(
+      root?.querySelectorAll<HTMLAnchorElement>('.online-links a') ?? [],
+    );
+    expect(onlineLinks.map((link) => link.getAttribute('href'))).toEqual(
+      resumeProfileFixture.links.map(({ url }) => url),
+    );
+    expect(onlineLinks.map((link) => link.getAttribute('aria-label'))).toEqual(
+      resumeProfileFixture.links.map(({ label }) => label),
+    );
+    expect(onlineLinks.every((link) => link.classList.contains('online-link-icon'))).toBe(true);
+    expect(new Set(onlineLinks.map(({ className }) => className)).size).toBe(1);
+    expect(onlineLinks[0].querySelector('img[alt=""]')).not.toBeNull();
+    expect(onlineLinks[1].querySelector('mat-icon')?.textContent.trim()).toBe('link');
     expect(router.url).toBe('/');
     expect(setHistoryScrollRestoration).toHaveBeenCalledWith('manual');
   });

@@ -1,9 +1,9 @@
 import { InjectionToken } from '@angular/core';
-import type { TechnologyIconBackgroundColor } from '../type/technology-icon-background-color.type.ts';
+import type { LogoBackgroundColor } from '../type/logo-background-color.type.ts';
 import type { BrandLogo } from '../interface/brand-logo/brand-logo.interface.ts';
 
 export const SURFACE_BACKGROUND = new InjectionToken<
-  Readonly<Record<BrandLogo['surface'], TechnologyIconBackgroundColor>>
+  Readonly<Record<BrandLogo['surface'], LogoBackgroundColor>>
 >('SURFACE_BACKGROUND', {
   providedIn: 'root',
   factory: () => ({

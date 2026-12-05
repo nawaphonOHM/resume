@@ -2,8 +2,8 @@ import { Component, computed, inject, input, linkedSignal, resource } from '@ang
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 import { ImageZoomDirective } from '../../../helper/directive/image-zome/image-zoom.directive.ts';
-import { TechnologyIconContrastService } from './service/technology-icon-contrast/technology-icon-contrast.service.ts';
-import type { TechnologyIconPresentation } from '../../../helper/interface/technology-icon-presentation/technology-icon-presentation.interface.ts';
+import { LogoContrastService } from '../../../helper/core/logo-contrast.service.ts';
+import type { LogoPresentation } from '../../../helper/interface/logo-presentation/logo-presentation.interface.ts';
 import { NgOptimizedImage } from '@angular/common';
 import type { TechnologyIconMetadata } from '../../../helper/interface/brand-logo/technology-icon-meta-data/technology-icon-meta-data.interface.ts';
 
@@ -28,18 +28,18 @@ export class TechnologyIconComponent {
   /** Technology name retained for the enlarged visual preview. */
   readonly label = input.required<string>();
 
-  private readonly fallbackPresentation = computed<TechnologyIconPresentation>(() => ({
+  private readonly fallbackPresentation = computed<LogoPresentation>(() => ({
     logo: this.icon(),
     backgroundColor: '#ffffff',
   }));
-  private readonly contrastService = inject(TechnologyIconContrastService);
+  private readonly contrastService = inject(LogoContrastService);
   private readonly optimizedPresentation = resource({
     params: () => this.icon(),
     loader: ({ params: icon }) => this.contrastService.optimize(icon),
   });
 
   /** Atomic artwork-and-surface state consumed by both the chip frame and zoom directive. */
-  private readonly presentation = computed<TechnologyIconPresentation>(() =>
+  private readonly presentation = computed<LogoPresentation>(() =>
     this.optimizedPresentation.hasValue()
       ? this.optimizedPresentation.value()
       : this.fallbackPresentation(),

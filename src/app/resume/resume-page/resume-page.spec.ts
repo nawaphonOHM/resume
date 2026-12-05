@@ -38,7 +38,7 @@ import { RESUME_DATA_API_BASE_URL } from '../../helper/injection-token/prefix/re
 import type { ApiResponse } from '../../helper/interface/api-response/api-response.interface.ts';
 import { IMAGE_ASSET_ORIGIN as IMAGE_ASSET_ORIGIN_TOKEN } from '../../helper/injection-token/prefix/image-asset/image-asset-origin.variable.ts';
 import { resolveTechnologyIcon as resolveTechnologyIconToken } from '../../helper/injection-token/resolve-technology-icon.function.ts';
-import { TechnologyIconContrastService } from '../experience-timeline/technology-icon/service/technology-icon-contrast/technology-icon-contrast.service.ts';
+import { LogoContrastService } from '../../helper/core/logo-contrast.service.ts';
 import { TechnologyIconComponent } from '../experience-timeline/technology-icon/technology-icon.ts';
 import type { TechnologyIconMetadata } from '../../helper/interface/brand-logo/technology-icon-meta-data/technology-icon-meta-data.interface.ts';
 import type { ResumeProfile } from '../../helper/interface/resume-profile/resume-profile.interface.ts';
@@ -46,7 +46,7 @@ import { ImageZoomDirective } from '../../helper/directive/image-zome/image-zoom
 import { ResumeNavigation } from '../resume-navigation/resume-navigation';
 import type { ResumeSectionId } from '../../helper/type/resume-section-id.type.ts';
 import ResumePage from './resume-page';
-import type { TechnologyIconPresentation } from '../../helper/interface/technology-icon-presentation/technology-icon-presentation.interface.ts';
+import type { LogoPresentation } from '../../helper/interface/logo-presentation/logo-presentation.interface.ts';
 import type { BrandLogo } from '../../helper/interface/brand-logo/brand-logo.interface.ts';
 import { ResumePdfConfirmDialog } from './dialog/resume-pdf-confirm-dialog/resume-pdf-confirm-dialog.ts';
 import { ResumePdfService } from './service/resume-pdf/resume-pdf.service.ts';
@@ -72,7 +72,7 @@ function deferred<T = void>(): {
 }
 
 /** Deterministic presentation fixture that keeps composed page tests independent of OpenCV. */
-function optimizedPresentation(icon: TechnologyIconMetadata): TechnologyIconPresentation {
+function optimizedPresentation(icon: BrandLogo): LogoPresentation {
   return {
     logo: {
       ...icon,
@@ -84,7 +84,7 @@ function optimizedPresentation(icon: TechnologyIconMetadata): TechnologyIconPres
 }
 
 /** Preserves source artwork for online links while keeping technology icons optimized. */
-function fixturePresentation(icon: TechnologyIconMetadata): TechnologyIconPresentation {
+function fixturePresentation(icon: BrandLogo): LogoPresentation {
   if (resumeProfileFixture.links.some((link) => link.logo?.src === icon.src)) {
     return { logo: icon, backgroundColor: OPTIMIZED_ICON_BACKGROUND };
   }
@@ -175,7 +175,7 @@ describe('ResumePage', () => {
   let getViewportRect: ReturnType<typeof vi.fn<ViewportRuler['getViewportRect']>>;
 
   /** Deterministic optimizer fixture used by every composed technology-icon presenter. */
-  let optimize: ReturnType<typeof vi.fn<TechnologyIconContrastService['optimize']>>;
+  let optimize: ReturnType<typeof vi.fn<LogoContrastService['optimize']>>;
 
   /** PDF download fixture used to isolate page orchestration from the lazy runtime. */
   let download: ReturnType<typeof vi.fn<ResumePdfService['download']>>;
@@ -214,7 +214,7 @@ describe('ResumePage', () => {
       'resume-theme-transitioning',
     );
 
-    optimize = vi.fn<TechnologyIconContrastService['optimize']>((icon) =>
+    optimize = vi.fn<LogoContrastService['optimize']>((icon) =>
       Promise.resolve(fixturePresentation(icon)),
     );
     download = vi.fn<ResumePdfService['download']>(() => Promise.resolve());
@@ -247,7 +247,7 @@ describe('ResumePage', () => {
             return config;
           },
         },
-        { provide: TechnologyIconContrastService, useValue: { optimize } },
+        { provide: LogoContrastService, useValue: { optimize } },
         { provide: ResumePdfService, useValue: { download, isAvailable } },
         { provide: ErrorHandler, useValue: { handleError } },
         {
@@ -1519,7 +1519,7 @@ describe('ResumePage', () => {
 
 describe('ResumePage live HTTP envelope integration', () => {
   let httpMock: HttpTestingController;
-  let optimize: ReturnType<typeof vi.fn<TechnologyIconContrastService['optimize']>>;
+  let optimize: ReturnType<typeof vi.fn<LogoContrastService['optimize']>>;
   let download: ReturnType<typeof vi.fn<ResumePdfService['download']>>;
   let isAvailable: WritableSignal<boolean | null>;
   let handleError: ReturnType<typeof vi.fn<ErrorHandler['handleError']>>;
@@ -1550,7 +1550,7 @@ describe('ResumePage live HTTP envelope integration', () => {
       'resume-theme-transitioning',
     );
 
-    optimize = vi.fn<TechnologyIconContrastService['optimize']>((icon) =>
+    optimize = vi.fn<LogoContrastService['optimize']>((icon) =>
       Promise.resolve(fixturePresentation(icon)),
     );
     download = vi.fn<ResumePdfService['download']>(() => Promise.resolve());
@@ -1572,7 +1572,7 @@ describe('ResumePage live HTTP envelope integration', () => {
           withRouterConfig({ onSameUrlNavigation: 'reload' }),
         ),
         ThemeService,
-        { provide: TechnologyIconContrastService, useValue: { optimize } },
+        { provide: LogoContrastService, useValue: { optimize } },
         { provide: ResumePdfService, useValue: { download, isAvailable } },
         { provide: ErrorHandler, useValue: { handleError } },
         { provide: RESUME_DATA_API_BASE_URL, useValue: '' },
@@ -1647,6 +1647,10 @@ describe('ResumePage live HTTP envelope integration', () => {
       expect(onlineLink.getAttribute('target')).toBe('_blank');
       expect(onlineLink.getAttribute('rel')).toBe('noopener noreferrer');
     });
+    expect(onlineLinks.every((link) => link.classList.contains('online-link-icon'))).toBe(true);
+    expect(new Set(onlineLinks.map(({ className }) => className)).size).toBe(1);
+    expect(onlineLinks[0].querySelector('img[alt=""]')).not.toBeNull();
+    expect(onlineLinks[1].querySelector('mat-icon')?.textContent.trim()).toBe('link');
 
     // Render deferred sections
     await renderDeferredSections(fixture);

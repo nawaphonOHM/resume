@@ -1,17 +1,17 @@
-/** Verifies deferred, cached, contrast-safe technology-icon enhancement. */
+/** Verifies deferred, cached, contrast-safe brand-logo enhancement. */
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import type { TechnologyIconMetadata } from '../../../../../helper/interface/brand-logo/technology-icon-meta-data/technology-icon-meta-data.interface.ts';
-import { TechnologyIconContrastService } from './technology-icon-contrast.service.ts';
-import type { TechnologyIconOpenCvLoader } from '../../../../../helper/type/technology-icon-open-cv-loader.type.ts';
-import { TECHNOLOGY_ICON_OPEN_CV_LOADER } from '../../../../../helper/injection-token/prefix/technology/technology-icon-open-cv-loader.function.ts';
+import type { BrandLogo } from '../interface/brand-logo/brand-logo.interface.ts';
+import { LogoContrastService } from './logo-contrast.service.ts';
+import type { OpenCvLoader } from '../type/open-cv-loader.type.ts';
+import { OPEN_CV_LOADER } from '../injection-token/prefix/open-cv/open-cv-loader.function.ts';
 
 const OPEN_CV_CDN_URL = 'https://cdn.jsdelivr.net/npm/@techstark/opencv-js/+esm';
 const REMOTE_ICON_URL = 'https://ohm-mho.space/assets/test.svg';
 const SECOND_REMOTE_ICON_URL = 'https://ohm-mho.space/assets/second.svg';
-const ICON: TechnologyIconMetadata = {
+const ICON: BrandLogo = {
   src: REMOTE_ICON_URL,
   width: 24,
   height: 24,
@@ -202,7 +202,7 @@ function createSourcePixels(
   return pixels;
 }
 
-describe('TechnologyIconContrastService', () => {
+describe('LogoContrastService', () => {
   let idleCallbacks: IdleRequestCallback[];
   let sourcePixels: Uint8ClampedArray;
   let serializedPixels: Uint8ClampedArray[];
@@ -287,16 +287,16 @@ describe('TechnologyIconContrastService', () => {
 
   /** Configures the singleton with a controlled dynamic-import replacement. */
   function createService(
-    loader: TechnologyIconOpenCvLoader,
+    loader: OpenCvLoader,
     platformId: 'browser' | 'server' = 'browser',
-  ): TechnologyIconContrastService {
+  ): LogoContrastService {
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: platformId },
-        { provide: TECHNOLOGY_ICON_OPEN_CV_LOADER, useValue: loader },
+        { provide: OPEN_CV_LOADER, useValue: loader },
       ],
     });
-    return TestBed.inject(TechnologyIconContrastService);
+    return TestBed.inject(LogoContrastService);
   }
 
   /** Runs every currently queued idle task with deterministic available time. */
@@ -429,7 +429,7 @@ describe('TechnologyIconContrastService', () => {
     sourcePixels = createSourcePixels([0, 0, 0, 0]);
     const fake = createFakeOpenCv();
     const attemptTimes: number[] = [];
-    const loader = vi.fn<TechnologyIconOpenCvLoader>(() => {
+    const loader = vi.fn<OpenCvLoader>(() => {
       attemptTimes.push(Date.now());
       const attempt = attemptTimes.length;
       if (attempt === 1 || attempt === 3) {
@@ -466,7 +466,7 @@ describe('TechnologyIconContrastService', () => {
 
   it('shares exhausted retries and warns once across concurrent and later icons', async () => {
     vi.useFakeTimers({ toNotFake: ['requestIdleCallback', 'cancelIdleCallback'] });
-    const loader = vi.fn<TechnologyIconOpenCvLoader>(() => {
+    const loader = vi.fn<OpenCvLoader>(() => {
       return Promise.reject(new Error('Synthetic persistent CDN failure'));
     });
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);

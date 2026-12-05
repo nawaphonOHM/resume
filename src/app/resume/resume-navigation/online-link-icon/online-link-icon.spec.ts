@@ -6,11 +6,11 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { TechnologyIconContrastService } from '../../experience-timeline/technology-icon/service/technology-icon-contrast/technology-icon-contrast.service.ts';
+import { LogoContrastService } from '../../../helper/core/logo-contrast.service.ts';
 import { ThemeService } from '../../../helper/core/theme.service.ts';
 import type { BrandLogo } from '../../../helper/interface/brand-logo/brand-logo.interface.ts';
 import type { ResumeLink } from '../../../helper/interface/ressume-link/resume-link.interface.ts';
-import type { TechnologyIconPresentation } from '../../../helper/interface/technology-icon-presentation/technology-icon-presentation.interface.ts';
+import type { LogoPresentation } from '../../../helper/interface/logo-presentation/logo-presentation.interface.ts';
 import { IS_SAFE_TRACED_SVG } from '../../../helper/injection-token/prefix/is/is-safe-traced-svg.function.ts';
 import { LOAD_ONLINE_LINK_IMAGE_TRACER } from '../../../helper/injection-token/load-online-link-image-tracer.function.ts';
 import { ONLINE_LINK_IMAGE_TRACER_LOADER } from '../../../helper/injection-token/prefix/online-link-image-tracer/online-link-image-tracer-loader.function.ts';
@@ -90,7 +90,7 @@ describe('online-link ImageTracer CDN boundary', () => {
 
 interface PendingOptimization {
   readonly logo: BrandLogo;
-  readonly resolve: (presentation: TechnologyIconPresentation) => void;
+  readonly resolve: (presentation: LogoPresentation) => void;
   readonly reject: (reason: unknown) => void;
 }
 
@@ -162,12 +162,12 @@ describe('OnlineLinkIcon', () => {
       imports: [OnlineLinkIcon],
       providers: [
         {
-          provide: TechnologyIconContrastService,
+          provide: LogoContrastService,
           useValue: {
             optimize: (logo: BrandLogo, tone?: 'light' | 'dark') => {
               optimizedLogos.push(logo);
               optimizedTones.push(tone);
-              return new Promise<TechnologyIconPresentation>((resolve, reject) => {
+              return new Promise<LogoPresentation>((resolve, reject) => {
                 pendingOptimizations.push({ logo, resolve, reject });
               });
             },
@@ -291,39 +291,18 @@ describe('OnlineLinkIcon', () => {
     ).toContain('--online-link-enhanced-surface: #0d1b2d');
   });
 
-  it.each(['GitHub', ' github ', 'GITHUB'])('marks the %s link as GitHub', (label) => {
-    const fixture = createFixture({ label, url: 'https://code.example.com/profile' });
-    const anchor = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a');
+  it('uses the same base style class for GitHub and unrelated links', () => {
+    const github = createFixture({ label: 'GitHub', url: 'https://code.example.com/profile' });
+    const portfolio = createFixture({ label: 'Portfolio', url: 'https://portfolio.example.com' });
+    const githubAnchor = (github.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>(
+      'a',
+    );
+    const portfolioAnchor = (
+      portfolio.nativeElement as HTMLElement
+    ).querySelector<HTMLAnchorElement>('a');
 
-    expect(anchor?.classList.contains('online-link-icon--github')).toBe(true);
-  });
-
-  it('does not mark other links as GitHub', () => {
-    const fixture = createFixture({ label: 'Portfolio', url: 'https://portfolio.example.com' });
-    const anchor = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a');
-
-    expect(anchor?.classList.contains('online-link-icon--github')).toBe(false);
-  });
-
-  it('updates GitHub classification when the link input changes', () => {
-    const fixture = createFixture({ label: 'GitHub', url: 'https://code.example.com/profile' });
-    const anchor = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a');
-
-    expect(anchor?.classList.contains('online-link-icon--github')).toBe(true);
-
-    fixture.componentRef.setInput('link', {
-      label: 'Portfolio',
-      url: 'https://portfolio.example.com',
-    });
-    TestBed.tick();
-    expect(anchor?.classList.contains('online-link-icon--github')).toBe(false);
-
-    fixture.componentRef.setInput('link', {
-      label: ' GitHub ',
-      url: 'https://code.example.com/profile',
-    });
-    TestBed.tick();
-    expect(anchor?.classList.contains('online-link-icon--github')).toBe(true);
+    expect(githubAnchor?.classList.contains('online-link-icon')).toBe(true);
+    expect(portfolioAnchor?.className).toBe(githubAnchor?.className);
   });
 
   it('passes axe checks with the traced decorative icon', async () => {
