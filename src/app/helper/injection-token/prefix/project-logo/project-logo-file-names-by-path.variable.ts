@@ -7,6 +7,7 @@ export const PROJECT_LOGO_FILE_NAMES_BY_PATH = new InjectionToken<Map<string, st
     factory: () =>
       new Map<string, string>([
         ['/link-logos/github.svg', 'github.svg'],
+        ['/link-logos/linkedin.svg', 'linkedin.svg'],
         ['/company-logos/accord-innovations.png', 'accord-innovations.png'],
         ['/company-logos/innovestx.png', 'innovestx.png'],
         ['/company-logos/saitech-solution.png', 'saitech-solution.png'],
