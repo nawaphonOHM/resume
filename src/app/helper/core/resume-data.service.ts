@@ -9,6 +9,7 @@ import type { ResumeProfile } from '../interface/resume-profile/resume-profile.i
 import { assetUrlBuilder } from '../injection-token/asset-url-builder.function.ts';
 import { RESUME_DATA_API_BASE_URL } from '../injection-token/prefix/resume/resume-data-api-base-url.variable.ts';
 import { PROJECT_LOGO_FILE_NAME_FROM_SOURCE } from '../injection-token/prefix/project-logo/project-logo-file-name-from-source.function.ts';
+import { LINK_LOGO_FILE_NAME_FROM_SOURCE } from '../injection-token/prefix/project-logo/link-logo-file-name-from-source.function.ts';
 import { UNWRAP_API_RESPONSE } from '../injection-token/prefix/unwrap/unwrap-api-response.function.ts';
 
 /**
@@ -24,6 +25,7 @@ export class ResumeDataService {
   private readonly baseUrl = inject(RESUME_DATA_API_BASE_URL);
   private readonly urlBuilder = inject(assetUrlBuilder);
   private readonly projectLogoFileNameFromSource = inject(PROJECT_LOGO_FILE_NAME_FROM_SOURCE);
+  private readonly linkLogoFileNameFromSource = inject(LINK_LOGO_FILE_NAME_FROM_SOURCE);
 
   private readonly unwrapResponse = inject(UNWRAP_API_RESPONSE);
 
@@ -187,7 +189,7 @@ export class ResumeDataService {
         return link;
       }
 
-      const logo = this.normalizeProjectLogo(link.logo);
+      const logo = this.normalizeLinkLogo(link.logo);
       return logo === link.logo ? link : { ...link, logo };
     });
     const experience = this.experiences.value().map((record) => {
@@ -234,6 +236,11 @@ export class ResumeDataService {
 
   private normalizeProjectLogo<T extends BrandLogo>(logo: T): T {
     const fileName = this.projectLogoFileNameFromSource(logo.src);
+    return fileName ? { ...logo, src: this.urlBuilder.file(fileName) } : logo;
+  }
+
+  private normalizeLinkLogo<T extends BrandLogo>(logo: T): T {
+    const fileName = this.linkLogoFileNameFromSource(logo.src);
     return fileName ? { ...logo, src: this.urlBuilder.file(fileName) } : logo;
   }
 

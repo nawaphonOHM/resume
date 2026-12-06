@@ -193,6 +193,19 @@ describe('ResumeDataService', () => {
     setupService();
     TestBed.tick();
 
+    const apiLinks: readonly ResumeLink[] = [
+      {
+        label: 'GitHub',
+        url: 'https://github.com/janedoe',
+        logo: { src: 'github.svg', width: 100, height: 100, surface: 'dark' },
+      },
+      {
+        label: 'LinkedIn',
+        url: 'https://www.linkedin.com/in/janedoe',
+        logo: { src: 'linkedin.svg', width: 80, height: 80, surface: 'light' },
+      },
+    ];
+
     const reqNames = httpMock.expectOne('/api/v1/names');
     const reqTitles = httpMock.expectOne('/api/v1/titles');
     const reqSummaries = httpMock.expectOne('/api/v1/summaries');
@@ -206,7 +219,7 @@ describe('ResumeDataService', () => {
     reqTitles.flush(createEnvelope(mockTitle));
     reqSummaries.flush(createEnvelope(mockSummaries));
     reqDetails.flush(createEnvelope(mockDetails));
-    reqLinks.flush(createEnvelope(mockLinks));
+    reqLinks.flush(createEnvelope(apiLinks));
     reqSkills.flush(createEnvelope(mockSkills));
     reqExperiences.flush(createEnvelope(mockExperiences));
     reqEducations.flush(createEnvelope(mockEducation));
@@ -225,7 +238,28 @@ describe('ResumeDataService', () => {
       title: mockTitle,
       summary: mockSummaries,
       details: mockDetails,
-      links: mockLinks,
+      links: [
+        {
+          label: 'GitHub',
+          url: 'https://github.com/janedoe',
+          logo: {
+            src: 'https://ohm-mho.space/assets/github.svg',
+            width: 100,
+            height: 100,
+            surface: 'dark',
+          },
+        },
+        {
+          label: 'LinkedIn',
+          url: 'https://www.linkedin.com/in/janedoe',
+          logo: {
+            src: 'https://ohm-mho.space/assets/linkedin.svg',
+            width: 80,
+            height: 80,
+            surface: 'light',
+          },
+        },
+      ],
       skills: mockSkills,
       experience: mockExperiences,
       education: mockEducation,
@@ -236,7 +270,7 @@ describe('ResumeDataService', () => {
     expect(service.titles.value()).toBe(mockTitle);
     expect(service.summaries.value()).toEqual(mockSummaries);
     expect(service.details.value()).toEqual(mockDetails);
-    expect(service.links.value()).toEqual(mockLinks);
+    expect(service.links.value()).toEqual(apiLinks);
     expect(service.skills.value()).toEqual(mockSkills);
     expect(service.experiences.value()).toEqual(mockExperiences);
     expect(service.educations.value()).toEqual(mockEducation);
@@ -257,9 +291,16 @@ describe('ResumeDataService', () => {
     const logo = (src: string) => ({ src, width: 100, height: 100, surface: 'light' as const });
     const malformedLogo = logo(42 as unknown as string);
     const recognizedLogoMappings = [
+      { source: 'github.svg', fileName: 'github.svg' },
+      { source: 'linkedin.svg', fileName: 'linkedin.svg' },
+      { source: 'custom-mark.webp', fileName: 'custom-mark.webp' },
       {
         source: 'https://ohm-mho.space/link-logos/github.svg',
         fileName: 'github.svg',
+      },
+      {
+        source: '/link-logos/linkedin.svg',
+        fileName: 'linkedin.svg',
       },
       {
         source: '/company-logos/accord-innovations.png',
@@ -323,6 +364,11 @@ describe('ResumeDataService', () => {
         url: 'https://example.com/credentialed' as const,
         logo: logo('https://user:password@ohm-mho.space/link-logos/github.svg'),
       },
+      {
+        label: 'Path traversal',
+        url: 'https://example.com/traversal' as const,
+        logo: logo('../github.svg'),
+      },
     ];
     const apiExperiences: readonly Experience[] = [
       {
@@ -376,7 +422,14 @@ describe('ResumeDataService', () => {
       'https://[invalid',
       42,
       'https://user:password@ohm-mho.space/link-logos/github.svg',
+      '../github.svg',
     ]);
+    expect(profile?.links[0].logo).toEqual({
+      src: 'https://assets.example.com/assets/github.svg',
+      width: 100,
+      height: 100,
+      surface: 'light',
+    });
     expect(profile?.experience.map(({ companyLogo }) => companyLogo.src)).toEqual([
       'https://assets.example.com/assets/accord-innovations.png',
       'https://third-party.example.com/company-logos/saitech-solution.png',
@@ -393,9 +446,7 @@ describe('ResumeDataService', () => {
     expect(service.links.value()).toBe(apiLinks);
     expect(service.experiences.value()).toBe(apiExperiences);
     expect(service.educations.value()).toBe(apiEducation);
-    expect(service.links.value()?.[0].logo?.src).toBe(
-      'https://ohm-mho.space/link-logos/github.svg',
-    );
+    expect(service.links.value()?.[0].logo?.src).toBe('github.svg');
     expect(service.experiences.value()?.[0].companyLogo.src).toBe(
       '/company-logos/accord-innovations.png',
     );
