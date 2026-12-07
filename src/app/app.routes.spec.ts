@@ -185,7 +185,7 @@ describe('application routes', () => {
     }
     const element = harness.routeNativeElement;
     const fragmentTarget = element.querySelector<HTMLElement>('#experience');
-    const placeholderTargets = ['about', 'experience', 'education', 'skills', 'profile'].map((id) =>
+    const placeholderTargets = ['about', 'experience', 'education', 'skills'].map((id) =>
       element.querySelector<HTMLElement>(`#${id}`),
     );
 
@@ -194,6 +194,7 @@ describe('application routes', () => {
     expect(fragmentTarget?.hasAttribute('data-resume-defer-placeholder')).toBe(true);
     expect(fragmentTarget?.getAttribute('role')).toBe('status');
     expect(placeholderTargets.every((target) => target !== null)).toBe(true);
+    expect(element.querySelector('#profile')).toBeNull();
     expect(
       placeholderTargets.every((target) => target?.closest('[data-resume-defer-placeholder]')),
     ).toBe(true);

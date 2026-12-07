@@ -125,8 +125,8 @@ graph TD
             subgraph EducationMod["education-section/"]
                 EDUCATION["EducationSection"]
             end
-            subgraph ProfileMod["profile-sidebar/"]
-                PROFILE["ProfileSidebar"]
+            subgraph SkillsMod["Skills (profile-sidebar/)"]
+                SKILLS["ProfileSidebar · Core Skills"]
             end
             subgraph ZoomPreviewMod["image-zoom-preview/"]
                 ZOOM_PREVIEW["ImageZoomPreview"]
@@ -203,7 +203,7 @@ graph TD
     RESUME_PAGE --> SUMMARY
     RESUME_PAGE --> EXPERIENCE
     RESUME_PAGE --> EDUCATION
-    RESUME_PAGE --> PROFILE
+    RESUME_PAGE --> SKILLS
     RESUME_PAGE --> PDF_SERVICE
     RESUME_PAGE --> CDK_SCROLL
     EXPERIENCE --> TECHNOLOGY_ICON
@@ -211,7 +211,6 @@ graph TD
     %% Image zoom
     EXPERIENCE -.->|appImageZoom| ZOOM_DIRECTIVE
     EDUCATION -.->|appImageZoom| ZOOM_DIRECTIVE
-    PROFILE -.->|appImageZoom| ZOOM_DIRECTIVE
     TECHNOLOGY_ICON -.->|appImageZoom| ZOOM_DIRECTIVE
     ZOOM_DIRECTIVE --> ZOOM_SERVICE
     ZOOM_SERVICE -->|CDK Overlay| ZOOM_PREVIEW
@@ -252,7 +251,6 @@ graph TD
     TRACER_LOAD -.->|lazy ESM import| IMAGETRACER_CDN
     EXPERIENCE -.->|remote images| PROJECT_ASSETS
     EDUCATION -.->|remote images| PROJECT_ASSETS
-    PROFILE -.->|remote images| PROJECT_ASSETS
     TECHNOLOGY_ICON -.->|remote icons| PROJECT_ASSETS
     HERO -.->|dynamic favicon with encoded status JSON| PROJECT_ASSETS
 ```
@@ -283,7 +281,7 @@ The application fully embraces modern Angular 22 standalone architecture, fine-g
 - **Component Host Properties**: Component and directive host classes, style bindings, accessibility attributes, and window event listeners (such as `'(window:beforeprint)': 'prepareForNativePrint()'`) are declared directly in the `host` metadata object of the `@Component` and `@Directive` decorators instead of deprecated `@HostBinding` or `@HostListener` decorators.
 - **Native Control Flow & Progressive Deferral (`@defer`)**:
   - All Angular HTML templates use native `@if`, `@else`, `@for (item of items; track item.id)`, and `@switch` blocks, avoiding legacy structural directives (`*ngIf`, `*ngFor`).
-  - Section components (`SummarySection`, `ExperienceTimeline`, `EducationSection`, `ProfileSidebar`) utilize viewport-driven template deferral via `@defer (on viewport; when renderAllSections())` with accessible `@placeholder` skeleton spinners and graceful `@error` fallback UI blocks.
+  - Section components (`SummarySection`, `ExperienceTimeline`, `EducationSection`, `ProfileSidebar` for Skills) utilize viewport-driven template deferral via `@defer (on viewport; when renderAllSections())` with accessible `@placeholder` skeleton spinners and graceful `@error` fallback UI blocks.
 - **Angular CDK Primitives**:
   - `@angular/cdk/scrolling`: `ScrollDispatcher` and `ViewportRuler` power the scanline collision and distance model for real-time viewport tracking.
   - `@angular/cdk/overlay` & `@angular/cdk/portal`: `Overlay`, `OverlayRef`, and `ComponentPortal` power the smart image zoom preview popover with connected positioning strategies.
@@ -547,7 +545,7 @@ flowchart TD
   ```
 
 - **Frustum Culling & Document-Space Bounding Evaluation**:
-  Extracts document-space bounding rectangles for all registered sections (`RESUME_SECTIONS`: `about`, `experience`, `education`, `skills`, `profile`). Sections outside the viewport frustum ($\text{bottom} \le \text{viewport.top} \lor \text{top} \ge \text{viewport.bottom}$) are culled immediately.
+  Extracts document-space bounding rectangles for all registered sections (`RESUME_SECTIONS`: `about`, `experience`, `education`, `skills`). Sections outside the viewport frustum ($\text{bottom} \le \text{viewport.top} \lor \text{top} \ge \text{viewport.bottom}$) are culled immediately.
 - **Collision Detection & Nearest-Neighbor Euclidean Distance Fallback**:
   1. **Direct Collision**: Checks if any visible section bounding box spans the virtual scanline ($\text{top} \le \text{activationLine} \land \text{bottom} \ge \text{activationLine}$).
   2. **Nearest-Neighbor Fallback**: If the scanline falls within inter-section margins or during rapid scrolling momentum, visible sections are sorted by Euclidean distance $|\text{top} - \text{activationLine}|$, selecting the closest section to guarantee continuous, jitter-free navigation highlighting.
@@ -878,7 +876,7 @@ resume/
 │   │   │   │   ├── image-zoom-preview.html
 │   │   │   │   ├── image-zoom-preview.scss
 │   │   │   │   └── image-zoom-preview.spec.ts
-│   │   │   ├── profile-sidebar/           # Skills and profile details sidebar
+│   │   │   ├── profile-sidebar/           # Skills section
 │   │   │   │   ├── profile-sidebar.ts
 │   │   │   │   ├── profile-sidebar.html
 │   │   │   │   └── profile-sidebar.scss
