@@ -66,14 +66,12 @@ describe('ResumeNavigation', () => {
       '/#experience',
       '/#education',
       '/#skills',
-      '/#profile',
     ]);
     expect(navigationLinks.map((link) => link.textContent.trim())).toEqual([
       'About',
       'Experience',
       'Education',
       'Skills',
-      'Profile',
     ]);
     expect(
       navigationLinks
@@ -83,14 +81,14 @@ describe('ResumeNavigation', () => {
     expect(navigationLinks.every((link) => link.getAttribute('aria-busy') === null)).toBe(true);
     expect(element.querySelector('nav mat-progress-spinner')).toBeNull();
     expect(element.querySelector('.brand-mark')?.getAttribute('href')).toBe('/#about');
-    expect(fixture.debugElement.queryAll(By.directive(RouterLink))).toHaveLength(6);
+    expect(fixture.debugElement.queryAll(By.directive(RouterLink))).toHaveLength(5);
 
     const menu = await openMobileMenu(fixture);
     expect(
       Array.from(menu.querySelectorAll<HTMLAnchorElement>('a')).map((link) =>
         link.getAttribute('href'),
       ),
-    ).toEqual(['/#about', '/#experience', '/#education', '/#skills', '/#profile']);
+    ).toEqual(['/#about', '/#experience', '/#education', '/#skills']);
   });
 
   it('renders ordered online links with accessible names and secure new-tab behavior', () => {

@@ -1,8 +1,8 @@
 ////
-/// Styles the skills banner and profile details card.
+/// Styles the skills banner.
 ///
-/// Angular Material card, chip, divider, and button tokens bridge global theme semantics into
-/// encapsulated components; responsive and print layouts preserve contrast and readable metadata.
+/// Angular Material card and chip tokens bridge global theme semantics into the encapsulated
+/// component; responsive and print layouts preserve contrast and readability.
 ////
 
 :host,
@@ -71,114 +71,13 @@ h2 {
   --mat-chip-outline-color: rgb(255 255 255 / 28%);
 }
 
-.section-heading {
-  display: grid;
-  gap: 1.5rem;
-  align-items: end;
-}
-
-.section-lead {
-  max-width: 34rem;
-  margin: 0;
-  color: var(--resume-muted);
-  font-size: 1.03rem;
-  line-height: 1.75;
-}
-
-.profile-card {
-  --mat-card-outlined-container-color: var(--resume-surface);
-  --mat-card-outlined-outline-color: var(--resume-border);
-  border-radius: 1.4rem;
-  color: var(--resume-text);
-}
-
-.profile-card mat-card-header {
-  padding: clamp(1.35rem, 3vw, 2rem);
-}
-
-.profile-card mat-icon[mat-card-avatar] {
-  display: grid;
-  place-items: center;
-  background: var(--resume-brand-soft);
-  color: var(--resume-brand);
-}
-
-.profile-card mat-card-title {
-  color: var(--resume-text);
-  font-weight: 750;
-}
-
-.profile-card mat-card-subtitle {
-  color: var(--resume-muted);
-}
-
-mat-divider {
-  --mat-divider-color: var(--resume-border);
-}
-
-.profile-card mat-card-content {
-  padding: clamp(1.35rem, 3vw, 2rem);
-}
-
-// Definition rows reserve label width on larger screens but permit long values to wrap safely.
-dl {
-  display: grid;
-  gap: 0;
-  margin: 0;
-}
-
-dl > div {
-  display: grid;
-  grid-template-columns: minmax(7rem, 0.45fr) minmax(0, 1fr);
-  gap: 1rem;
-  padding-block: 0.9rem;
-  border-bottom: 1px solid var(--resume-border);
-}
-
-dl > div:first-child {
-  padding-top: 0;
-}
-
-dl > div:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-dt {
-  color: var(--resume-muted);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-dd {
-  min-width: 0;
-  margin: 0;
-  color: var(--resume-text);
-  overflow-wrap: anywhere;
-}
-
-dd a {
-  color: var(--resume-accent);
-  text-underline-offset: 0.2em;
-}
-
 @media (min-width: 48rem) {
-  .skills-panel mat-card-content,
-  .section-heading {
+  .skills-panel mat-card-content {
     grid-template-columns: minmax(0, 1.1fr) minmax(18rem, 0.9fr);
   }
 }
 
-@media (max-width: 30rem) {
-  dl > div {
-    grid-template-columns: 1fr;
-    gap: 0.35rem;
-  }
-}
-
-// Print the skills banner and profile details as compact, readable panels.
+// Print the skills banner as a compact, readable panel.
 @media print {
   #skills {
     padding: 0 !important;
@@ -217,55 +116,5 @@ dd a {
   .skills-panel mat-chip {
     min-height: 6mm;
     font-size: 6.5pt;
-  }
-
-  #profile {
-    padding: 7mm 0 0 !important;
-  }
-
-  .section-heading {
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: 8mm;
-  }
-
-  .section-lead {
-    font-size: 8pt;
-    line-height: 1.4;
-  }
-
-  .profile-card {
-    border-radius: 2.5mm;
-    break-inside: avoid;
-  }
-
-  .profile-card mat-card-header,
-  .profile-card mat-card-content {
-    padding: 3.5mm 4mm;
-  }
-
-  .profile-card mat-icon[mat-card-avatar] {
-    display: none;
-  }
-
-  .profile-card mat-card-title {
-    font-size: 10pt;
-  }
-
-  .profile-card mat-card-subtitle {
-    font-size: 7pt;
-  }
-
-  dl > div {
-    grid-template-columns: 28mm minmax(0, 1fr);
-    gap: 3mm;
-    padding-block: 2mm;
-  }
-
-  dt {
-    font-size: 6.5pt;
-  }
-
-  dd {
-    font-size: 7.5pt;
   }
 }

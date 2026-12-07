@@ -1,4 +1,4 @@
-<aside aria-label="Skills and profile details">
+<aside aria-label="Core skills">
   <section
     id="skills"
     class="scroll-mt-24 py-16 sm:py-20"
@@ -20,59 +20,5 @@
         </mat-chip-set>
       </mat-card-content>
     </mat-card>
-  </section>
-
-  <section
-    id="profile"
-    class="scroll-mt-24 py-16 sm:py-20"
-    data-resume-section
-    aria-labelledby="profile-title"
-  >
-    <div class="section-heading">
-      <div>
-        <p class="section-kicker">Public details</p>
-        <h2 id="profile-title">Profile details</h2>
-      </div>
-      <p class="section-lead">
-        Public contact and personal details from the résumé, with the phone number kept private.
-      </p>
-    </div>
-
-    <div class="mt-10 max-w-3xl">
-      <mat-card appearance="outlined" class="profile-card">
-        <mat-card-header>
-          <mat-icon mat-card-avatar aria-hidden="true">badge</mat-icon>
-          <mat-card-title>Profile details</mat-card-title>
-          <mat-card-subtitle>Public résumé information</mat-card-subtitle>
-        </mat-card-header>
-        <mat-divider></mat-divider>
-        <mat-card-content>
-          <dl>
-            <div>
-              <dt>Location</dt>
-              <dd>{{ profile().details.location }}</dd>
-            </div>
-            <div>
-              <dt>Phone</dt>
-              <dd>{{ profile().details.phoneLabel }}</dd>
-            </div>
-            <div>
-              <dt>Email</dt>
-              <dd>
-                <a [href]="emailHref()">{{ profile().details.email }}</a>
-              </dd>
-            </div>
-            <div>
-              <dt>Nationality</dt>
-              <dd>{{ profile().details.nationality }}</dd>
-            </div>
-            <div>
-              <dt>Date of birth</dt>
-              <dd>{{ profile().details.birthDate }}</dd>
-            </div>
-          </dl>
-        </mat-card-content>
-      </mat-card>
-    </div>
   </section>
 </aside>

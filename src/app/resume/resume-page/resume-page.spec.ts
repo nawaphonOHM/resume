@@ -304,7 +304,7 @@ describe('ResumePage', () => {
     );
     const anchors = Array.from(element.querySelectorAll<HTMLElement>('[data-resume-section]'));
     const groupedPlaceholder = element.querySelector<HTMLElement>(
-      '.resume-defer-placeholder--education-profile',
+      '.resume-defer-placeholder--education-skills',
     );
 
     expect(deferBlocks).toHaveLength(3);
@@ -323,13 +323,7 @@ describe('ResumePage', () => {
       'status',
     ]);
     expect(placeholderRoots.every((root) => root.getAttribute('aria-busy') === 'true')).toBe(true);
-    expect(anchors.map(({ id }) => id)).toEqual([
-      'about',
-      'experience',
-      'education',
-      'skills',
-      'profile',
-    ]);
+    expect(anchors.map(({ id }) => id)).toEqual(['about', 'experience', 'education', 'skills']);
     expect(anchors.every((anchor) => anchor.getAttribute('tabindex') === '-1')).toBe(true);
     expect(anchors.every((anchor) => anchor.hasAttribute('aria-labelledby'))).toBe(true);
     expect(anchors.every((anchor) => anchor.querySelector('mat-progress-spinner') !== null)).toBe(
@@ -340,7 +334,7 @@ describe('ResumePage', () => {
       .filter((spinnerDebug) =>
         (spinnerDebug.nativeElement as HTMLElement).closest('[data-resume-section]'),
       );
-    expect(spinners).toHaveLength(5);
+    expect(spinners).toHaveLength(4);
     for (const spinnerDebug of spinners) {
       const spinner = spinnerDebug.componentInstance as MatProgressSpinner;
       const spinnerEl = spinnerDebug.nativeElement as HTMLElement;
@@ -350,7 +344,10 @@ describe('ResumePage', () => {
       expect(spinnerEl.getAttribute('aria-hidden')).toBe('true');
       expect(spinnerEl.classList.contains('resume-defer-spinner')).toBe(true);
     }
-    expect(groupedPlaceholder?.querySelectorAll(':scope > section')).toHaveLength(3);
+    expect(groupedPlaceholder?.getAttribute('aria-label')).toBe(
+      'Loading education and skills sections',
+    );
+    expect(groupedPlaceholder?.querySelectorAll(':scope > section')).toHaveLength(2);
   });
 
   it('renders every deferred boundary once when complete', async () => {
@@ -370,11 +367,11 @@ describe('ResumePage', () => {
       'app-profile-sidebar',
     ]);
     expect(element.querySelectorAll('[data-resume-defer-placeholder]')).toHaveLength(0);
-    expect(element.querySelectorAll('[data-resume-section]')).toHaveLength(5);
+    expect(element.querySelectorAll('[data-resume-section]')).toHaveLength(4);
     expect(element.querySelectorAll('.resume-defer-spinner')).toHaveLength(0);
   });
 
-  it('preserves every fragment target in deferred error states', async () => {
+  it('preserves the remaining fragment targets in deferred error states', async () => {
     const fixture = TestBed.createComponent(ResumePage);
     fixture.detectChanges();
     const deferBlocks = await fixture.getDeferBlocks();
@@ -396,20 +393,17 @@ describe('ResumePage', () => {
       'alert',
       'alert',
     ]);
-    expect(anchors.map(({ id }) => id)).toEqual([
-      'about',
-      'experience',
-      'education',
-      'skills',
-      'profile',
-    ]);
+    expect(anchors.map(({ id }) => id)).toEqual(['about', 'experience', 'education', 'skills']);
     expect(anchors.every((anchor) => anchor.getAttribute('tabindex') === '-1')).toBe(true);
     expect(anchors.every((anchor) => anchor.textContent.includes('unavailable'))).toBe(true);
     expect(
+      element.querySelector('.resume-defer-error--education-skills')?.getAttribute('aria-label'),
+    ).toBe('Education and skills sections are unavailable');
+    expect(
       element
-        .querySelector('.resume-defer-error--education-profile')
+        .querySelector('.resume-defer-error--education-skills')
         ?.querySelectorAll(':scope > section'),
-    ).toHaveLength(3);
+    ).toHaveLength(2);
     expect(element.querySelector('app-summary-section')).toBeNull();
     expect(element.querySelector('app-experience-timeline')).toBeNull();
     expect(element.querySelector('app-education-section')).toBeNull();
@@ -442,7 +436,7 @@ describe('ResumePage', () => {
     );
   });
 
-  it('renders every résumé section and keeps public links safe', async () => {
+  it('renders the remaining résumé sections and keeps public links safe', async () => {
     const fixture = TestBed.createComponent(ResumePage);
     await renderDeferredSections(fixture);
     const element = fixture.nativeElement as HTMLElement;
@@ -469,12 +463,13 @@ describe('ResumePage', () => {
       .find((term) => term.textContent.trim() === 'GPAX')
       ?.nextElementSibling?.textContent.trim();
 
-    expect(sectionIds).toEqual(['about', 'experience', 'education', 'skills', 'profile']);
+    expect(sectionIds).toEqual(['about', 'experience', 'education', 'skills']);
     expect(heroExperienceAction).not.toBeNull();
     expect(heroExperienceAction?.getAttribute('href')).toBe('/#experience');
     expect(experienceSection).not.toBeNull();
-    expect(routerManagedLinks).toHaveLength(8);
-    expect(fixture.debugElement.queryAll(By.directive(RouterLink))).toHaveLength(8);
+    expect(routerManagedLinks).toHaveLength(7);
+    expect(fixture.debugElement.queryAll(By.directive(RouterLink))).toHaveLength(7);
+    expect(element.querySelector('nav a[href="/#profile"]')).toBeNull();
     for (const link of routerManagedLinks) {
       const href = link.getAttribute('href') ?? '';
       const targetId = href.slice(2);
@@ -501,9 +496,13 @@ describe('ResumePage', () => {
     expect(projectLink?.getAttribute('target')).toBe('_blank');
     expect(projectLink?.getAttribute('rel')).toBe('noopener noreferrer');
     expect(element.querySelectorAll('.skills-panel mat-chip')).toHaveLength(RESUME.skills.length);
-    expect(element.textContent).toContain(RESUME.details.phoneLabel);
+    expect(element.querySelector('#profile')).toBeNull();
+    expect(element.querySelector('.profile-card')).toBeNull();
+    expect(element.textContent).not.toContain(RESUME.details.phoneLabel);
     expect(element.querySelector('a[href^="tel:"]')).toBeNull();
-    expect(element.querySelector(`a[href="mailto:${RESUME.details.email}"]`)).not.toBeNull();
+    expect(
+      element.querySelector(`.hero-primary-action[href="mailto:${RESUME.details.email}"]`),
+    ).not.toBeNull();
     expect(externalLinks).toHaveLength(3);
     expect(externalLinks.every((link) => link.getAttribute('rel') === 'noopener noreferrer')).toBe(
       true,
@@ -858,7 +857,7 @@ describe('ResumePage', () => {
     expect(element.querySelectorAll('.company-identities a')).toHaveLength(0);
   });
 
-  it('renders the profile and summary cards', async () => {
+  it('renders the hero and summary cards', async () => {
     const fixture = TestBed.createComponent(ResumePage);
     await renderDeferredSections(fixture);
     const element = fixture.nativeElement as HTMLElement;
@@ -1274,6 +1273,11 @@ describe('ResumePage', () => {
     await harness.navigateByUrl('/#unknown-section', ResumePage);
     harness.detectChanges();
     expect(educationLink?.getAttribute('aria-current')).toBe('location');
+
+    await harness.navigateByUrl('/#profile', ResumePage);
+    harness.detectChanges();
+    expect(TestBed.inject(Router).url).toBe('/#profile');
+    expect(educationLink?.getAttribute('aria-current')).toBe('location');
   });
 
   it('renders responsive active navigation from viewport signals without manual change detection', async () => {
@@ -1492,7 +1496,7 @@ describe('ResumePage', () => {
     expect(element.querySelector('footer')).not.toBeNull();
   });
 
-  it('renders all sections and profile data when complete profile is resolved', async () => {
+  it('renders remaining sections when complete profile data is resolved', async () => {
     mockIsLoading.set(false);
     mockHasError.set(false);
     mockResumeProfile.set(RESUME);
@@ -1508,6 +1512,8 @@ describe('ResumePage', () => {
     expect(element.querySelector('app-experience-timeline')).not.toBeNull();
     expect(element.querySelector('app-education-section')).not.toBeNull();
     expect(element.querySelector('app-profile-sidebar')).not.toBeNull();
+    expect(element.querySelector('#profile')).toBeNull();
+    expect(element.querySelector('#skills')).not.toBeNull();
 
     // Verify key domain text rendered accurately
     const textContent = element.textContent;
