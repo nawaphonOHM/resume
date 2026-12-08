@@ -26,6 +26,9 @@ export interface ResumeProfile {
   /** Employment records ordered from newest to oldest. */
   readonly experience: readonly Experience[];
 
+  /** Lead text shown above the experience timeline. */
+  readonly experienceSummary: string;
+
   /** Highest-education record shown in the résumé. */
   readonly education: ResumeEducation;
 }

@@ -28,6 +28,7 @@ describe('ResumeDataService', () => {
 
   const mockName = 'Jane Doe';
   const mockTitle = 'Staff Engineer';
+  const mockExperienceSummary = 'An experienced engineer building reliable financial systems.';
   const mockSummaries: readonly string[] = [
     'Experienced engineer with backend and frontend expertise.',
   ];
@@ -111,7 +112,7 @@ describe('ResumeDataService', () => {
     TestBed.resetTestingModule();
   });
 
-  it('dispatches GET requests to all 8 plural endpoints with X-Api-Type header', () => {
+  it('dispatches GET requests to all 9 résumé endpoints with X-Api-Type header', () => {
     setupService();
     TestBed.tick();
 
@@ -123,6 +124,7 @@ describe('ResumeDataService', () => {
     const reqSkills = httpMock.expectOne('/api/v1/skills');
     const reqExperiences = httpMock.expectOne('/api/v1/experiences');
     const reqEducations = httpMock.expectOne('/api/v1/educations');
+    const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
 
     const requests = [
       reqNames,
@@ -133,6 +135,7 @@ describe('ResumeDataService', () => {
       reqSkills,
       reqExperiences,
       reqEducations,
+      reqExperienceSummary,
     ];
 
     for (const req of requests) {
@@ -155,6 +158,7 @@ describe('ResumeDataService', () => {
     reqSkills.flush(createEnvelope(mockSkills));
     reqExperiences.flush(createEnvelope(mockExperiences));
     reqEducations.flush(createEnvelope(mockEducation));
+    reqExperienceSummary.flush(createEnvelope(mockExperienceSummary));
   });
 
   it('prepends configured RESUME_DATA_API_BASE_URL to endpoint paths', () => {
@@ -187,6 +191,9 @@ describe('ResumeDataService', () => {
     httpMock
       .expectOne('https://api.resume.example.com/api/v1/educations')
       .flush(createEnvelope(mockEducation));
+    httpMock
+      .expectOne('https://api.resume.example.com/api/v1/experiences/summary')
+      .flush(createEnvelope(mockExperienceSummary));
   });
 
   it('aggregates all resolved resources into a canonical ResumeProfile signal from wrapped API envelopes', async () => {
@@ -214,6 +221,7 @@ describe('ResumeDataService', () => {
     const reqSkills = httpMock.expectOne('/api/v1/skills');
     const reqExperiences = httpMock.expectOne('/api/v1/experiences');
     const reqEducations = httpMock.expectOne('/api/v1/educations');
+    const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
 
     reqNames.flush(createEnvelope(mockName));
     reqTitles.flush(createEnvelope(mockTitle));
@@ -223,6 +231,7 @@ describe('ResumeDataService', () => {
     reqSkills.flush(createEnvelope(mockSkills));
     reqExperiences.flush(createEnvelope(mockExperiences));
     reqEducations.flush(createEnvelope(mockEducation));
+    reqExperienceSummary.flush(createEnvelope(mockExperienceSummary));
 
     await Promise.resolve();
     TestBed.tick();
@@ -262,6 +271,7 @@ describe('ResumeDataService', () => {
       ],
       skills: mockSkills,
       experience: mockExperiences,
+      experienceSummary: mockExperienceSummary,
       education: mockEducation,
     };
 
@@ -274,6 +284,7 @@ describe('ResumeDataService', () => {
     expect(service.skills.value()).toEqual(mockSkills);
     expect(service.experiences.value()).toEqual(mockExperiences);
     expect(service.educations.value()).toEqual(mockEducation);
+    expect(service.experienceSummary.value()).toBe(mockExperienceSummary);
   });
 
   it('normalizes only recognized project logos in the profile and preserves raw API resources', async () => {
@@ -288,6 +299,7 @@ describe('ResumeDataService', () => {
     const reqSkills = httpMock.expectOne('/api/v1/skills');
     const reqExperiences = httpMock.expectOne('/api/v1/experiences');
     const reqEducations = httpMock.expectOne('/api/v1/educations');
+    const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
     const logo = (src: string) => ({ src, width: 100, height: 100, surface: 'light' as const });
     const malformedLogo = logo(42 as unknown as string);
     const recognizedLogoMappings = [
@@ -404,6 +416,7 @@ describe('ResumeDataService', () => {
     reqSkills.flush(createEnvelope(mockSkills));
     reqExperiences.flush(createEnvelope(apiExperiences));
     reqEducations.flush(createEnvelope(apiEducation));
+    reqExperienceSummary.flush(mockExperienceSummary);
 
     await Promise.resolve();
     TestBed.tick();
@@ -468,7 +481,7 @@ describe('ResumeDataService', () => {
     );
   });
 
-  it('updates progress incrementally and keeps profile undefined until all resources resolve', async () => {
+  it('updates nine-resource progress incrementally and keeps profile undefined until all resolve', async () => {
     setupService();
     TestBed.tick();
 
@@ -480,31 +493,33 @@ describe('ResumeDataService', () => {
     const reqSkills = httpMock.expectOne('/api/v1/skills');
     const reqExperiences = httpMock.expectOne('/api/v1/experiences');
     const reqEducations = httpMock.expectOne('/api/v1/educations');
+    const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
 
     expect(service.progress()).toBe(0);
 
-    // Flush 2 of 8
+    // Flush 3 of 9
     reqNames.flush(createEnvelope(mockName));
     reqTitles.flush(createEnvelope(mockTitle));
+    reqExperienceSummary.flush(createEnvelope(mockExperienceSummary));
     await Promise.resolve();
     TestBed.tick();
 
-    expect(service.progress()).toBe(25);
+    expect(service.progress()).toBeCloseTo((3 / 9) * 100);
     expect(service.isLoading()).toBe(true);
     expect(service.profile()).toBeUndefined();
 
-    // Flush next 2 (4 of 8)
+    // Flush next 3 (6 of 9)
     reqSummaries.flush(createEnvelope(mockSummaries));
     reqDetails.flush(createEnvelope(mockDetails));
+    reqLinks.flush(createEnvelope(mockLinks));
     await Promise.resolve();
     TestBed.tick();
 
-    expect(service.progress()).toBe(50);
+    expect(service.progress()).toBeCloseTo((6 / 9) * 100);
     expect(service.isLoading()).toBe(true);
     expect(service.profile()).toBeUndefined();
 
-    // Flush remaining 4
-    reqLinks.flush(createEnvelope(mockLinks));
+    // Flush remaining 3
     reqSkills.flush(createEnvelope(mockSkills));
     reqExperiences.flush(createEnvelope(mockExperiences));
     reqEducations.flush(createEnvelope(mockEducation));
@@ -529,6 +544,7 @@ describe('ResumeDataService', () => {
     const reqSkills = httpMock.expectOne('/api/v1/skills');
     const reqExperiences = httpMock.expectOne('/api/v1/experiences');
     const reqEducations = httpMock.expectOne('/api/v1/educations');
+    const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
 
     reqNames.flush(createEnvelope(mockName));
     reqTitles.flush('Internal Server Error', { status: 500, statusText: 'Server Error' });
@@ -538,6 +554,7 @@ describe('ResumeDataService', () => {
     reqSkills.flush(createEnvelope(mockSkills));
     reqExperiences.flush(createEnvelope(mockExperiences));
     reqEducations.flush(createEnvelope(mockEducation));
+    reqExperienceSummary.flush(createEnvelope(mockExperienceSummary));
     await Promise.resolve();
     TestBed.tick();
     await appRef.whenStable();
@@ -547,7 +564,45 @@ describe('ResumeDataService', () => {
     expect(service.profile()).toBeUndefined();
   });
 
-  it('reloads all 8 resources when reloadAll() is invoked', async () => {
+  it.each([
+    ['number', 42],
+    ['null', null],
+    ['object', { summary: mockExperienceSummary }],
+  ])('rejects a non-string experience summary payload (%s)', async (_type, payload: unknown) => {
+    setupService();
+    TestBed.tick();
+
+    const reqNames = httpMock.expectOne('/api/v1/names');
+    const reqTitles = httpMock.expectOne('/api/v1/titles');
+    const reqSummaries = httpMock.expectOne('/api/v1/summaries');
+    const reqDetails = httpMock.expectOne('/api/v1/details');
+    const reqLinks = httpMock.expectOne('/api/v1/links');
+    const reqSkills = httpMock.expectOne('/api/v1/skills');
+    const reqExperiences = httpMock.expectOne('/api/v1/experiences');
+    const reqEducations = httpMock.expectOne('/api/v1/educations');
+    const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
+
+    reqNames.flush(createEnvelope(mockName));
+    reqTitles.flush(createEnvelope(mockTitle));
+    reqSummaries.flush(createEnvelope(mockSummaries));
+    reqDetails.flush(createEnvelope(mockDetails));
+    reqLinks.flush(createEnvelope(mockLinks));
+    reqSkills.flush(createEnvelope(mockSkills));
+    reqExperiences.flush(createEnvelope(mockExperiences));
+    reqEducations.flush(createEnvelope(mockEducation));
+    reqExperienceSummary.flush(createEnvelope(payload));
+
+    await Promise.resolve();
+    TestBed.tick();
+    await appRef.whenStable();
+
+    expect(service.experienceSummary.error()).toBeInstanceOf(TypeError);
+    expect(service.hasError()).toBe(true);
+    expect(service.progress()).toBeCloseTo((8 / 9) * 100);
+    expect(service.profile()).toBeUndefined();
+  });
+
+  it('reloads all 9 resources when reloadAll() is invoked', async () => {
     setupService();
     TestBed.tick();
 
@@ -560,6 +615,7 @@ describe('ResumeDataService', () => {
       httpMock.expectOne('/api/v1/skills'),
       httpMock.expectOne('/api/v1/experiences'),
       httpMock.expectOne('/api/v1/educations'),
+      httpMock.expectOne('/api/v1/experiences/summary'),
     ];
 
     initialRequests[0].flush(createEnvelope(mockName));
@@ -570,6 +626,7 @@ describe('ResumeDataService', () => {
     initialRequests[5].flush(createEnvelope(mockSkills));
     initialRequests[6].flush(createEnvelope(mockExperiences));
     initialRequests[7].flush(createEnvelope(mockEducation));
+    initialRequests[8].flush(createEnvelope(mockExperienceSummary));
 
     await Promise.resolve();
     TestBed.tick();
@@ -587,9 +644,10 @@ describe('ResumeDataService', () => {
       httpMock.expectOne('/api/v1/skills'),
       httpMock.expectOne('/api/v1/experiences'),
       httpMock.expectOne('/api/v1/educations'),
+      httpMock.expectOne('/api/v1/experiences/summary'),
     ];
 
-    expect(reloadRequests.length).toBe(8);
+    expect(reloadRequests.length).toBe(9);
 
     for (const req of reloadRequests) {
       expect(req.request.method).toBe('GET');
@@ -604,6 +662,7 @@ describe('ResumeDataService', () => {
     reloadRequests[5].flush(createEnvelope(mockSkills));
     reloadRequests[6].flush(createEnvelope(mockExperiences));
     reloadRequests[7].flush(createEnvelope(mockEducation));
+    reloadRequests[8].flush(createEnvelope(mockExperienceSummary));
 
     await Promise.resolve();
     TestBed.tick();
@@ -622,6 +681,7 @@ describe('ResumeDataService', () => {
     const reqSkills = httpMock.expectOne('/api/v1/skills');
     const reqExperiences = httpMock.expectOne('/api/v1/experiences');
     const reqEducations = httpMock.expectOne('/api/v1/educations');
+    const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
 
     // Flush raw data directly without ApiResponse envelope
     reqNames.flush(mockName);
@@ -632,6 +692,7 @@ describe('ResumeDataService', () => {
     reqSkills.flush(mockSkills);
     reqExperiences.flush(mockExperiences);
     reqEducations.flush(mockEducation);
+    reqExperienceSummary.flush(mockExperienceSummary);
 
     await Promise.resolve();
     TestBed.tick();
@@ -650,6 +711,7 @@ describe('ResumeDataService', () => {
       links: mockLinks,
       skills: mockSkills,
       experience: mockExperiences,
+      experienceSummary: mockExperienceSummary,
       education: mockEducation,
     };
 
@@ -662,6 +724,7 @@ describe('ResumeDataService', () => {
     expect(service.skills.value()).toEqual(mockSkills);
     expect(service.experiences.value()).toEqual(mockExperiences);
     expect(service.educations.value()).toEqual(mockEducation);
+    expect(service.experienceSummary.value()).toBe(mockExperienceSummary);
   });
 
   it('handles mixed responses where some endpoints return envelopes and others return raw payloads', async () => {
@@ -676,6 +739,7 @@ describe('ResumeDataService', () => {
     const reqSkills = httpMock.expectOne('/api/v1/skills');
     const reqExperiences = httpMock.expectOne('/api/v1/experiences');
     const reqEducations = httpMock.expectOne('/api/v1/educations');
+    const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
 
     // Alternate between wrapped and raw responses
     reqNames.flush(createEnvelope(mockName));
@@ -686,6 +750,7 @@ describe('ResumeDataService', () => {
     reqSkills.flush(mockSkills);
     reqExperiences.flush(createEnvelope(mockExperiences));
     reqEducations.flush(mockEducation);
+    reqExperienceSummary.flush(mockExperienceSummary);
 
     await Promise.resolve();
     TestBed.tick();
@@ -703,6 +768,7 @@ describe('ResumeDataService', () => {
       links: mockLinks,
       skills: mockSkills,
       experience: mockExperiences,
+      experienceSummary: mockExperienceSummary,
       education: mockEducation,
     };
 
@@ -715,6 +781,7 @@ describe('ResumeDataService', () => {
     expect(service.skills.value()).toEqual(mockSkills);
     expect(service.experiences.value()).toEqual(mockExperiences);
     expect(service.educations.value()).toEqual(mockEducation);
+    expect(service.experienceSummary.value()).toBe(mockExperienceSummary);
   });
 
   describe('integration with resumeApiRetryInterceptor', () => {
@@ -747,6 +814,7 @@ describe('ResumeDataService', () => {
       const reqSkills = httpMock.expectOne('/api/v1/skills');
       const reqExperiences = httpMock.expectOne('/api/v1/experiences');
       const reqEducations = httpMock.expectOne('/api/v1/educations');
+      const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
 
       reqTitles.flush(createEnvelope(mockTitle));
       reqSummaries.flush(createEnvelope(mockSummaries));
@@ -756,16 +824,21 @@ describe('ResumeDataService', () => {
       reqExperiences.flush(createEnvelope(mockExperiences));
       reqEducations.flush(createEnvelope(mockEducation));
 
-      // Names endpoint fails transiently with 500 error
-      reqNames.flush('Server Error', { status: 500, statusText: 'Internal Server Error' });
+      reqNames.flush(createEnvelope(mockName));
+
+      // Experience summary endpoint fails transiently with 500 error
+      reqExperienceSummary.flush('Server Error', {
+        status: 500,
+        statusText: 'Internal Server Error',
+      });
 
       // Delay passes (20ms)
       vi.advanceTimersByTime(20);
       TestBed.tick();
 
-      const retryNames = httpMock.expectOne('/api/v1/names?retry=1');
-      expect(retryNames.request.headers.get('X-Api-Type')).toBe('resume-data');
-      retryNames.flush(createEnvelope(mockName));
+      const retryExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary?retry=1');
+      expect(retryExperienceSummary.request.headers.get('X-Api-Type')).toBe('resume-data');
+      retryExperienceSummary.flush(createEnvelope(mockExperienceSummary));
 
       await Promise.resolve();
       TestBed.tick();
@@ -781,6 +854,7 @@ describe('ResumeDataService', () => {
         links: mockLinks,
         skills: mockSkills,
         experience: mockExperiences,
+        experienceSummary: mockExperienceSummary,
         education: mockEducation,
       });
     });
@@ -797,6 +871,7 @@ describe('ResumeDataService', () => {
       const reqSkills = httpMock.expectOne('/api/v1/skills');
       const reqExperiences = httpMock.expectOne('/api/v1/experiences');
       const reqEducations = httpMock.expectOne('/api/v1/educations');
+      const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
 
       reqNames.flush(createEnvelope(mockName));
       reqSummaries.flush(createEnvelope(mockSummaries));
@@ -805,6 +880,7 @@ describe('ResumeDataService', () => {
       reqSkills.flush(createEnvelope(mockSkills));
       reqExperiences.flush(createEnvelope(mockExperiences));
       reqEducations.flush(createEnvelope(mockEducation));
+      reqExperienceSummary.flush(createEnvelope(mockExperienceSummary));
 
       // Attempt 0 fails
       reqTitles.flush('500', { status: 500, statusText: 'Server Error' });

@@ -1520,6 +1520,9 @@ describe('ResumePage', () => {
     expect(textContent).toContain(RESUME.name);
     expect(textContent).toContain(RESUME.title);
     expect(textContent).toContain(RESUME.education.institution);
+    expect(element.querySelector('app-experience-timeline .section-lead')?.textContent.trim()).toBe(
+      RESUME.experienceSummary,
+    );
   });
 });
 
@@ -1615,7 +1618,7 @@ describe('ResumePage live HTTP envelope integration', () => {
     expect(element.querySelector('app-hero-section')).toBeNull();
     expect(element.querySelector('.online-links')).toBeNull();
 
-    // Flush all 8 HTTP endpoint requests with wrapped ApiResponse envelopes
+    // Flush all 9 HTTP endpoint requests with wrapped ApiResponse envelopes
     httpMock.expectOne('/api/v1/names').flush(createEnvelope(fullResume.name, envelopeTimestamp));
     httpMock.expectOne('/api/v1/titles').flush(createEnvelope(fullResume.title, envelopeTimestamp));
     httpMock
@@ -1634,6 +1637,9 @@ describe('ResumePage live HTTP envelope integration', () => {
     httpMock
       .expectOne('/api/v1/educations')
       .flush(createEnvelope(fullResume.education, envelopeTimestamp));
+    httpMock
+      .expectOne('/api/v1/experiences/summary')
+      .flush(createEnvelope(fullResume.experienceSummary, envelopeTimestamp));
 
     await Promise.resolve();
     fixture.detectChanges();
@@ -1675,6 +1681,9 @@ describe('ResumePage live HTTP envelope integration', () => {
     expect(pageText).toContain(fullResume.skills[0]);
     expect(pageText).toContain(fullResume.experience[0].role);
     expect(pageText).toContain(fullResume.experience[0].company);
+    expect(element.querySelector('app-experience-timeline .section-lead')?.textContent.trim()).toBe(
+      fullResume.experienceSummary,
+    );
     expect(pageText).toContain(fullResume.education.degree);
     expect(pageText).toContain(fullResume.education.institution);
     expect(pageText).toContain(fullResume.education.gpax);
@@ -1705,6 +1714,9 @@ describe('ResumePage live HTTP envelope integration', () => {
     httpMock.expectOne('/api/v1/skills').flush(createEnvelope(fullResume.skills));
     httpMock.expectOne('/api/v1/experiences').flush(createEnvelope(fullResume.experience));
     httpMock.expectOne('/api/v1/educations').flush(createEnvelope(fullResume.education));
+    httpMock
+      .expectOne('/api/v1/experiences/summary')
+      .flush(createEnvelope(fullResume.experienceSummary));
 
     await Promise.resolve();
     fixture.detectChanges();
@@ -1732,6 +1744,9 @@ describe('ResumePage live HTTP envelope integration', () => {
     httpMock.expectOne('/api/v1/skills').flush(createEnvelope(fullResume.skills));
     httpMock.expectOne('/api/v1/experiences').flush(createEnvelope(fullResume.experience));
     httpMock.expectOne('/api/v1/educations').flush(createEnvelope(fullResume.education));
+    httpMock
+      .expectOne('/api/v1/experiences/summary')
+      .flush(createEnvelope(fullResume.experienceSummary));
 
     await Promise.resolve();
     fixture.detectChanges();
@@ -1744,6 +1759,9 @@ describe('ResumePage live HTTP envelope integration', () => {
     // Render deferred sections
     await renderDeferredSections(fixture);
     expect(element.textContent).toContain(fullResume.name);
+    expect(element.querySelector('app-experience-timeline .section-lead')?.textContent.trim()).toBe(
+      fullResume.experienceSummary,
+    );
     expect(element.textContent).not.toContain('[object Object]');
   });
 });

@@ -29,6 +29,9 @@ export class ExperienceTimeline {
   /** Employment history to display in its supplied, typically newest-first order. */
   readonly experience = input.required<readonly Experience[]>();
 
+  /** Lead text displayed above the employment history. */
+  readonly experienceSummary = input.required<string>();
+
   /** Exact-label icon lookup exposed to the template; absence selects its generic fallback. */
   private readonly resolveTechnologyIcon = inject(resolveTechnologyIcon);
 }

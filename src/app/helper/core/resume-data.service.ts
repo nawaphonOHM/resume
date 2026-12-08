@@ -16,7 +16,7 @@ import { UNWRAP_API_RESPONSE } from '../injection-token/prefix/unwrap/unwrap-api
  * Fetches and aggregates individual résumé sections from REST API endpoints.
  *
  * @remarks
- * Dispatches concurrent HTTP GET requests to 8 pluralized REST endpoints
+ * Dispatches concurrent HTTP GET requests to 9 résumé REST endpoints
  * using Angular's `httpResource` API. Requests carry the `X-Api-Type: resume-data` header
  * and aggregate into a unified `profile` signal once all resources resolve.
  */
@@ -101,6 +101,24 @@ export class ResumeDataService {
     { parse: (raw) => this.unwrapResponse(raw) as ResumeEducation },
   );
 
+  /** Resource for the experience timeline lead. */
+  readonly experienceSummary = httpResource<string>(
+    () => ({
+      url: `${this.baseUrl}/api/v1/experiences/summary`,
+      headers: { 'X-Api-Type': 'resume-data' },
+    }),
+    {
+      parse: (raw) => {
+        const summary = this.unwrapResponse(raw);
+        if (typeof summary !== 'string') {
+          throw new TypeError('Experience summary response must be a string');
+        }
+
+        return summary;
+      },
+    },
+  );
+
   /** Whether any resource is currently loading. */
   readonly isLoading = computed<boolean>(
     () =>
@@ -111,7 +129,8 @@ export class ResumeDataService {
       this.links.isLoading() ||
       this.skills.isLoading() ||
       this.experiences.isLoading() ||
-      this.educations.isLoading(),
+      this.educations.isLoading() ||
+      this.experienceSummary.isLoading(),
   );
 
   /** Whether any resource encountered an error during fetch. */
@@ -124,7 +143,8 @@ export class ResumeDataService {
       this.links.error() !== undefined ||
       this.skills.error() !== undefined ||
       this.experiences.error() !== undefined ||
-      this.educations.error() !== undefined,
+      this.educations.error() !== undefined ||
+      this.experienceSummary.error() !== undefined,
   );
 
   /**
@@ -142,14 +162,15 @@ export class ResumeDataService {
       this.links.error() ??
       this.skills.error() ??
       this.experiences.error() ??
-      this.educations.error(),
+      this.educations.error() ??
+      this.experienceSummary.error(),
   );
 
   /**
    * Progress percentage (0..100) based on resolved resources count.
    *
    * @remarks
-   * Each resource with a value contributes one eighth of the total progress.
+   * Each resource with a value contributes one ninth of the total progress.
    */
   readonly progress = computed<number>(() => {
     const loadedCount =
@@ -160,14 +181,15 @@ export class ResumeDataService {
       Number(this.links.hasValue()) +
       Number(this.skills.hasValue()) +
       Number(this.experiences.hasValue()) +
-      Number(this.educations.hasValue());
+      Number(this.educations.hasValue()) +
+      Number(this.experienceSummary.hasValue());
 
-    return (loadedCount / 8) * 100;
+    return (loadedCount / 9) * 100;
   });
 
   /**
    * Aggregated canonical résumé profile.
-   * Emits undefined until all 8 resources have successfully resolved.
+   * Emits undefined until all 9 resources have successfully resolved.
    */
   readonly profile = computed<ResumeProfile | undefined>(() => {
     if (
@@ -178,7 +200,8 @@ export class ResumeDataService {
       !this.links.hasValue() ||
       !this.skills.hasValue() ||
       !this.experiences.hasValue() ||
-      !this.educations.hasValue()
+      !this.educations.hasValue() ||
+      !this.experienceSummary.hasValue()
     ) {
       return undefined;
     }
@@ -227,6 +250,7 @@ export class ResumeDataService {
       links,
       skills: this.skills.value(),
       experience,
+      experienceSummary: this.experienceSummary.value(),
       education:
         institutionLogo === education.institutionLogo
           ? education
@@ -245,7 +269,7 @@ export class ResumeDataService {
   }
 
   /**
-   * Triggers a reload on all 8 underlying HTTP resources.
+   * Triggers a reload on all 9 underlying HTTP resources.
    */
   reloadAll(): void {
     this.names.reload();
@@ -256,5 +280,6 @@ export class ResumeDataService {
     this.skills.reload();
     this.experiences.reload();
     this.educations.reload();
+    this.experienceSummary.reload();
   }
 }

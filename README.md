@@ -10,7 +10,7 @@
 
 - **Angular 22 Signals Architecture**: Standalone component model with default `OnPush` change detection, fine-grained Signal state (`signal`, `computed`, `effect`, `linkedSignal`, `resource`, `httpResource`), Signal inputs/outputs (`input.required`, `output`), and native control flow (`@if`, `@for`, `@switch`, `@defer`).
 - **Inverted Dependency Injection**: Strict decoupling of data tokens, utility functions, physical constants, and UI components via 100 exported token/helper declarations in `src/app/helper/injection-token/`.
-- **Resilient Résumé API Data Layer**: Eight concurrent `httpResource` requests unwrap API envelopes, aggregate into a profile signal, and retry transient failures with token-configured backoff.
+- **Resilient Résumé API Data Layer**: Nine concurrent `httpResource` requests unwrap API envelopes, aggregate into a profile signal, and retry transient failures with token-configured backoff.
 - **Fallback Video Page**: Unmatched routes lazy-load a responsive YouTube player with enforced iframe attributes, focus restoration, and a direct YouTube link.
 - **Per-Instance Hero Clock Transitions**: Each hero selects one transition style (`slide-fade`, `opacity-pulse`, or `soft-glow`); code-badge coordinates and status luminance update through signals.
 - **Project Logo Normalization**: Recognized legacy logo URLs are normalized to canonical asset URLs while preserving object identity when no change is needed.
@@ -179,7 +179,7 @@ graph TD
     end
 
     subgraph External["External Services & CDN Runtimes"]
-        RESUME_API["Résumé API<br/>/api/v1/names, titles, summaries, details,<br/>links, skills, experiences, educations"]
+        RESUME_API["Résumé API<br/>/api/v1/names, titles, summaries, details,<br/>links, skills, experiences, experiences/summary, educations"]
         PROJECT_ASSETS["https://ohm-mho.space/assets<br/>Configurable project asset host"]
         OPENCV_CDN["jsDelivr CDN<br/>@techstark/opencv-js 4.13.0"]
         IMAGETRACER_CDN["jsDelivr CDN<br/>imagetracerjs (+esm, unpinned)"]
@@ -271,7 +271,7 @@ The application fully embraces modern Angular 22 standalone architecture, fine-g
       computation: () => true,
     });
     ```
-  - **Asynchronous Data Resources (`resource`, `httpResource`)**: `TechnologyIconComponent` uses `resource()` with `params` and `loader` definitions for asynchronous OpenCV CLAHE optimization; `ResumeDataService` uses eight `httpResource`s for API-backed résumé data.
+  - **Asynchronous Data Resources (`resource`, `httpResource`)**: `TechnologyIconComponent` uses `resource()` with `params` and `loader` definitions for asynchronous OpenCV CLAHE optimization; `ResumeDataService` uses nine `httpResource`s for API-backed résumé data.
   - **Reactive Side Effects (`effect`)**: `HeroSection` uses `effect()` to synchronize the dynamic availability status color with `document.head` favicon links via `FaviconService`, and `ImageZoomDirective` uses `effect()` to cleanly tear down CDK overlay preview state on cleanup.
 - **Signal-Based Inputs & Outputs**: All components consume props via `input.required<T>()` and `input<T>()`, and emit events using `output<T>()`, eliminating legacy `@Input` and `@Output` decorators.
 - **Modern `@Service()` Decorators & Functional Injection**:
@@ -296,9 +296,9 @@ The YouTube player is rendered only when its host is at least `MINIMUM_PLAYER_WI
 
 ### Résumé API Data Layer
 
-`ResumeDataService` issues eight independent `httpResource` GETs for names, titles, summaries, details, links, skills, experiences, and educations. Each request sends `X-Api-Type: resume-data`; the `UNWRAP_API_RESPONSE` token unwraps a full `{ data, success, timestamp }` envelope and otherwise leaves raw input unchanged for backward compatibility. The token does not validate the shape of the inner domain data.
+`ResumeDataService` issues nine independent `httpResource` GETs for names, titles, summaries, details, links, skills, experiences, experience summary (`GET /api/v1/experiences/summary`), and educations. Each request sends `X-Api-Type: resume-data`; the `UNWRAP_API_RESPONSE` token unwraps a full `{ data, success, timestamp }` envelope and otherwise leaves raw input unchanged for backward compatibility. The experience-summary resource additionally requires the unwrapped value to be a string, so malformed payloads follow the standard resource error path.
 
-The service's derived signals report whether any resource is loading or has failed, expose the first error in resource declaration order, and calculate `progress` as the percentage of the eight resources that have resolved. `profile` remains undefined until all eight have values, and `reloadAll()` reloads every resource. Recognized legacy project-logo URLs are normalized to the shared asset origin during profile aggregation. Explicit path-map entries take precedence; otherwise, any single filename under `/company-logos/` is accepted when its once-decoded value contains only ASCII letters, digits, dots, underscores, or hyphens and is not `.` or `..`. Nested paths, malformed escapes, encoded separators or percent signs, query/fragment-bearing sources, and untrusted absolute origins are not normalized. Normalization affects only the derived profile, leaving raw API resources unchanged; logo objects that need no change retain their identity.
+The service's derived signals report whether any resource is loading or has failed, expose the first error in resource declaration order, and calculate `progress` as the percentage of the nine resources that have resolved. `profile` remains undefined until all nine have values, and `reloadAll()` reloads every resource. Recognized legacy project-logo URLs are normalized to the shared asset origin during profile aggregation. Explicit path-map entries take precedence; otherwise, any single filename under `/company-logos/` is accepted when its once-decoded value contains only ASCII letters, digits, dots, underscores, or hyphens and is not `.` or `..`. Nested paths, malformed escapes, encoded separators or percent signs, query/fragment-bearing sources, and untrusted absolute origins are not normalized. Normalization affects only the derived profile, leaving raw API resources unchanged; logo objects that need no change retain their identity.
 
 `resumeApiRetryInterceptor` applies only to tagged résumé API requests and retries transient failures with the configured `RESUME_API_RETRY_COUNT`, `RESUME_API_RETRY_DELAY_MS`, `RESUME_API_RETRY_DELAY_MULTIPLIER`, and `RESUME_API_RETRY_JITTER_MS` tokens. For one-based retry number `n`, the delay is `base × multiplier^(n − 1) + jitter`; retries add a `?retry=n` parameter to distinguish attempts in caches.
 
