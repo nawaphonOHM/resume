@@ -6,33 +6,44 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { DatePipe, DOCUMENT } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTabsModule } from '@angular/material/tabs';
 import { RouterLink } from '@angular/router';
 
 import type { ResumeProfile } from '../../helper/interface/resume-profile/resume-profile.interface.ts';
 import { CLOCK_UPDATE_INTERVAL_MS } from '../../helper/injection-token/clock-update-interval-ms.variable.ts';
+import {
+  HERO_CAROUSEL_AUTO_ADVANCE_MS,
+  HERO_CAROUSEL_PROGRESS_TICK_MS,
+} from '../../helper/injection-token/hero-carousel-auto-advance-ms.variable.ts';
 import { statusColorForUtcPlusSeven } from '../../helper/injection-token/prefix/status/status-color-for-utc-plus-seven.function.ts';
 import { heroClockTransitionPicker } from '../../helper/injection-token/prefix/hero-clock/hero-clock-transition-picker.variable.ts';
 import { calculateStatusLuminance } from '../../helper/injection-token/prefix/status/status-luminance.function.ts';
 import { calculateHeroCodePosition } from '../../helper/injection-token/prefix/hero-code/hero-code-position.function.ts';
 import { FaviconService } from '../../helper/core/favicon.service.ts';
 import { statusFaviconForStatusColor } from '../../helper/injection-token/prefix/status/status-favicon-for-status-color.function.ts';
+import { HeroPanelDirective } from './directive/hero-panel.directive.ts';
 
 /**
- * Hero section component introducing the candidate profile, providing animated orbital code badges,
- * displaying real-time Bangkok (UTC+7) availability status, and exposing primary contact actions.
+ * Hero section component presenting the candidate introduction and professional summary in an
+ * accessible carousel, with animated orbital code badges, live Bangkok availability, and contact actions.
  *
  * ### Dual-Rate Temporal Architecture
- * The component coordinates two asynchronous timing subsystems:
+ * The component coordinates three asynchronous timing subsystems:
  * 1. **Discrete Clock Loop (1 Hz)**: Runs on a `setInterval` timer governed by `CLOCK_UPDATE_INTERVAL_MS`
  *    (default: 1000ms). Updates `currentInstant` and flips `isTickAlternate`; one transition is randomly
  *    selected per component instance from `HERO_CLOCK_TRANSITIONS`, while the alternating classes retrigger
  *    the clock's CSS animation on each second boundary.
- * 2. **Continuous Physics Animation Loop (60/120 Hz)**: Driven by `requestAnimationFrame` and
+ * 2. **Carousel Progress Loop**: Updates the active slide progress at `HERO_CAROUSEL_PROGRESS_TICK_MS`
+ *    intervals, pauses while the visitor engages with the carousel, and advances after
+ *    `HERO_CAROUSEL_AUTO_ADVANCE_MS`.
+ * 3. **Continuous Physics Animation Loop (60/120 Hz)**: Driven by `requestAnimationFrame` and
  *    anchored against high-resolution timer baseline `performance.now()`. Initial orbital starter coordinates
  *    are established at component instantiation using current Unix time in seconds ($t_{\text{unixStart}} = \text{Date.now()} / 1000$),
  *    and subsequent continuous updates evaluate $t = t_{\text{unixStart}} + t_{\text{elapsed}}$ (where $t_{\text{elapsed}} = (t_{\text{current}} - t_{\text{start}}) / 1000$) to compute:
@@ -49,7 +60,15 @@ import { statusFaviconForStatusColor } from '../../helper/injection-token/prefix
  */
 @Component({
   selector: 'app-hero-section',
-  imports: [MatButtonModule, MatIconModule, RouterLink, DatePipe],
+  imports: [
+    MatButtonModule,
+    MatCardModule,
+    MatIconModule,
+    MatTabsModule,
+    RouterLink,
+    DatePipe,
+    HeroPanelDirective,
+  ],
   templateUrl: './hero-section.html',
   styleUrl: './hero-section.scss',
 })
@@ -57,6 +76,8 @@ export class HeroSection {
   private readonly destroyRef = inject(DestroyRef);
   private readonly currentInstant = signal(new Date());
   private readonly clockUpdateIntervalMs = inject(CLOCK_UPDATE_INTERVAL_MS);
+  private readonly carouselDurationMs = inject(HERO_CAROUSEL_AUTO_ADVANCE_MS);
+  private readonly carouselProgressTickMs = inject(HERO_CAROUSEL_PROGRESS_TICK_MS);
   private readonly statusColorForUtcPlusSeven = inject(statusColorForUtcPlusSeven);
   private readonly calculateStatusLuminanceFn = inject(calculateStatusLuminance);
   private readonly calculateHeroCodePositionFn = inject(calculateHeroCodePosition);
@@ -69,6 +90,23 @@ export class HeroSection {
 
   /** Complete profile supplying the candidate identity and public contact details. */
   readonly profile = input.required<ResumeProfile>();
+
+  protected readonly activeIndex = linkedSignal<number, number>({
+    source: () => this.profile().summary.length + 1,
+    computation: (slideCount, previous) => Math.min(previous?.value ?? 0, slideCount - 1),
+  });
+  protected readonly isPlaying = signal(true);
+  protected readonly isHovered = signal(false);
+  protected readonly hasFocusWithin = signal(false);
+  private readonly elapsedMs = signal(0);
+
+  protected readonly hasControls = computed(() => this.profile().summary.length > 0);
+  protected readonly isRunning = computed(
+    () => this.hasControls() && this.isPlaying() && !this.isHovered() && !this.hasFocusWithin(),
+  );
+  protected readonly progress = computed(() =>
+    Math.min(this.elapsedMs() / this.carouselDurationMs, 1),
+  );
 
   /** Alternates on each clock tick to re-trigger the clock's CSS update classes. */
   private readonly isTickAlternate = signal(false);
@@ -106,11 +144,39 @@ export class HeroSection {
 
     // Defer DOM/Window-dependent timers and requestAnimationFrame until after initial client render
     afterNextRender(() => {
+      const browserWindow = this.theDocument.defaultView;
+      if (!browserWindow) {
+        return;
+      }
+
+      if (
+        typeof browserWindow.matchMedia === 'function' &&
+        browserWindow.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        this.isPlaying.set(false);
+      }
+
       // 1. Discrete clock ticker: updates time instant and toggles animation state every second
-      const intervalId = this.theDocument.defaultView?.setInterval(() => {
+      const intervalId = browserWindow.setInterval(() => {
         this.currentInstant.set(new Date());
         this.isTickAlternate.update((v) => !v);
       }, this.clockUpdateIntervalMs);
+
+      const carouselIntervalId = this.hasControls()
+        ? browserWindow.setInterval(() => {
+            if (!this.isRunning()) {
+              return;
+            }
+
+            const nextElapsedMs = this.elapsedMs() + this.carouselProgressTickMs;
+            if (nextElapsedMs >= this.carouselDurationMs) {
+              this.advance();
+              return;
+            }
+
+            this.elapsedMs.set(nextElapsedMs);
+          }, this.carouselProgressTickMs)
+        : undefined;
 
       let animationFrameId: number;
       // Capture high-resolution millisecond timestamp baseline for smooth delta-time kinematics
@@ -137,16 +203,40 @@ export class HeroSection {
       };
 
       // Kick off the initial animation loop frame
-      if (this.theDocument.defaultView) {
-        animationFrameId = this.theDocument.defaultView.requestAnimationFrame(animateHeroVisuals);
-      }
+      animationFrameId = browserWindow.requestAnimationFrame(animateHeroVisuals);
 
       // Teardown lifecycle listener: clear interval and cancel pending animation frame to prevent leaks
       this.destroyRef.onDestroy(() => {
-        this.theDocument.defaultView?.clearInterval(intervalId);
-        this.theDocument.defaultView?.cancelAnimationFrame(animationFrameId);
+        browserWindow.clearInterval(intervalId);
+        if (carouselIntervalId !== undefined) {
+          browserWindow.clearInterval(carouselIntervalId);
+        }
+        browserWindow.cancelAnimationFrame(animationFrameId);
       });
     });
+  }
+
+  protected select(index: number): void {
+    this.activeIndex.set(index);
+    this.elapsedMs.set(0);
+  }
+
+  protected togglePlayback(): void {
+    this.isPlaying.update((isPlaying) => !isPlaying);
+  }
+
+  protected onFocusOut(event: FocusEvent): void {
+    const currentTarget = event.currentTarget;
+    if (
+      !(currentTarget instanceof Element) ||
+      !currentTarget.contains(event.relatedTarget as Node | null)
+    ) {
+      this.hasFocusWithin.set(false);
+    }
+  }
+
+  private advance(): void {
+    this.select((this.activeIndex() + 1) % (this.profile().summary.length + 1));
   }
 
   /** @returns A direct email URI for the profile's public address. */

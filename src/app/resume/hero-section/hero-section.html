@@ -1,65 +1,177 @@
-<section class="hero-section" aria-labelledby="hero-title">
-  <div class="hero-copy">
-    <p class="hero-kicker">
-      <span
-        class="status-dot"
-        aria-hidden="true"
-        [style.--status-dot-color]="statusColor()"
-        [style.--status-dot-luminance]="statusLuminance()"
-      ></span>
-      <span class="hero-kicker-copy">
-        {{ profile().title }} · {{ profile().details.location }}
-      </span>
-    </p>
-    <p class="hero-kicker">
-      <span class="hero-kicker-copy"
-        >UTC+7 ·
-        <time
-          class="hero-clock"
-          [class.hero-clock--slide-fade]="clockTransition === 'slide-fade'"
-          [class.hero-clock--opacity-pulse]="clockTransition === 'opacity-pulse'"
-          [class.hero-clock--soft-glow]="clockTransition === 'soft-glow'"
-          [class.hero-clock-tick-a]="isTickAlternate()"
-          [class.hero-clock-tick-b]="!isTickAlternate()"
-          >{{ currentInstant() | date: 'yyyy-MM-dd HH:mm:ss' : '+0700' }}</time
-        ></span
+<section
+  id="about"
+  class="hero-carousel scroll-mt-24"
+  data-resume-section
+  aria-labelledby="hero-title"
+  tabindex="-1"
+  aria-roledescription="carousel"
+>
+  <div
+    class="hero-carousel-content"
+    (pointerenter)="isHovered.set(true)"
+    (pointerleave)="isHovered.set(false)"
+    (focusin)="hasFocusWithin.set(true)"
+    (focusout)="onFocusOut($event)"
+  >
+    <mat-tab-nav-panel
+      appHeroPanelDirective
+      #heroPanel="appHeroPanel"
+      class="hero-viewport"
+      aria-label="Introduction and professional summary"
+    >
+      <ol
+        class="hero-track"
+        [style.--hero-active-index]="activeIndex()"
+        [attr.aria-live]="isRunning() ? 'off' : 'polite'"
       >
-    </p>
+        <li
+          class="hero-slide"
+          [attr.aria-hidden]="activeIndex() === 0 ? null : 'true'"
+          [attr.inert]="activeIndex() === 0 ? null : ''"
+        >
+          <div class="hero-section">
+            <div class="hero-copy">
+              <p class="hero-kicker">
+                <span
+                  class="status-dot"
+                  aria-hidden="true"
+                  [style.--status-dot-color]="statusColor()"
+                  [style.--status-dot-luminance]="statusLuminance()"
+                ></span>
+                <span class="hero-kicker-copy">
+                  {{ profile().title }} · {{ profile().details.location }}
+                </span>
+              </p>
+              <p class="hero-kicker">
+                <span class="hero-kicker-copy"
+                  >UTC+7 ·
+                  <time
+                    class="hero-clock"
+                    [class.hero-clock--slide-fade]="clockTransition === 'slide-fade'"
+                    [class.hero-clock--opacity-pulse]="clockTransition === 'opacity-pulse'"
+                    [class.hero-clock--soft-glow]="clockTransition === 'soft-glow'"
+                    [class.hero-clock-tick-a]="isTickAlternate()"
+                    [class.hero-clock-tick-b]="!isTickAlternate()"
+                    >{{ currentInstant() | date: 'yyyy-MM-dd HH:mm:ss' : '+0700' }}</time
+                  ></span
+                >
+              </p>
 
-    <h1 id="hero-title">{{ profile().name }}</h1>
-    <p class="hero-role">{{ profile().title }}</p>
-    <p class="hero-introduction">
-      Building reliable APIs, data integrations, event-driven workflows, and responsive interfaces
-      for financial and business systems.
-    </p>
+              <h1 id="hero-title">{{ profile().name }}</h1>
+              <p class="hero-role">{{ profile().title }}</p>
+              <p class="hero-introduction">
+                Building reliable APIs, data integrations, event-driven workflows, and responsive
+                interfaces for financial and business systems.
+              </p>
 
-    <div class="flex flex-wrap gap-3">
-      <a mat-flat-button class="hero-primary-action" [href]="emailHref()">
-        <mat-icon aria-hidden="true">mail</mat-icon>
-        Get in touch
-      </a>
-      <a mat-stroked-button class="hero-secondary-action" routerLink="/" fragment="experience">
-        View experience
-        <mat-icon aria-hidden="true">arrow_downward</mat-icon>
-      </a>
-    </div>
-  </div>
+              <div class="flex flex-wrap gap-3">
+                <a mat-flat-button class="hero-primary-action" [href]="emailHref()">
+                  <mat-icon aria-hidden="true">mail</mat-icon>
+                  Get in touch
+                </a>
+                <a
+                  mat-stroked-button
+                  class="hero-secondary-action"
+                  routerLink="/"
+                  fragment="experience"
+                >
+                  View experience
+                  <mat-icon aria-hidden="true">arrow_downward</mat-icon>
+                </a>
+              </div>
+            </div>
 
-  <div class="hero-visual" aria-hidden="true">
-    <div class="hero-orbit hero-orbit-outer"></div>
-    <div class="hero-orbit hero-orbit-inner"></div>
-    <div class="hero-monogram">NI</div>
-    <span
-      class="hero-code hero-code-left font-mono"
-      [style.--hero-code-left-x.%]="leftCodePosition().x"
-      [style.--hero-code-left-y.%]="leftCodePosition().y"
-      >&lt;/&gt;</span
-    >
-    <span
-      class="hero-code hero-code-right font-mono"
-      [style.--hero-code-right-x.%]="rightCodePosition().x"
-      [style.--hero-code-right-y.%]="rightCodePosition().y"
-      >{{ '{ }' }}</span
-    >
+            <div class="hero-visual" aria-hidden="true">
+              <div class="hero-orbit hero-orbit-outer"></div>
+              <div class="hero-orbit hero-orbit-inner"></div>
+              <div class="hero-monogram">NI</div>
+              <span
+                class="hero-code hero-code-left font-mono"
+                [style.--hero-code-left-x.%]="leftCodePosition().x"
+                [style.--hero-code-left-y.%]="leftCodePosition().y"
+                >&lt;/&gt;</span
+              >
+              <span
+                class="hero-code hero-code-right font-mono"
+                [style.--hero-code-right-x.%]="rightCodePosition().x"
+                [style.--hero-code-right-y.%]="rightCodePosition().y"
+                >{{ '{ }' }}</span
+              >
+            </div>
+          </div>
+        </li>
+
+        @for (statement of profile().summary; track statement; let index = $index) {
+          <li
+            class="hero-slide"
+            [attr.aria-hidden]="activeIndex() === index + 1 ? null : 'true'"
+            [attr.inert]="activeIndex() === index + 1 ? null : ''"
+          >
+            <mat-card appearance="outlined" class="summary-card">
+              <mat-card-content>
+                <span class="summary-kicker">Professional summary</span>
+                <span class="summary-number" aria-hidden="true">
+                  {{ (index + 1).toString().padStart(2, '0') }}
+                </span>
+                <p>{{ statement }}</p>
+              </mat-card-content>
+            </mat-card>
+          </li>
+        }
+      </ol>
+    </mat-tab-nav-panel>
+
+    @if (hasControls()) {
+      <div class="hero-carousel-controls">
+        <div
+          mat-tab-nav-bar
+          [tabPanel]="heroPanel.tabPanel"
+          [disableRipple]="true"
+          class="hero-carousel-dots"
+          aria-label="Introduction and summary slides"
+        >
+          <button
+            type="button"
+            mat-tab-link
+            [active]="activeIndex() === 0"
+            (click)="select(0)"
+            aria-label="Show introduction"
+          >
+            <span class="hero-carousel-dot" aria-hidden="true">
+              <span
+                class="hero-carousel-dot-fill"
+                [style.--hero-carousel-progress]="activeIndex() === 0 ? progress() : 0"
+              ></span>
+            </span>
+          </button>
+          @for (statement of profile().summary; track statement; let index = $index) {
+            <button
+              type="button"
+              mat-tab-link
+              [active]="activeIndex() === index + 1"
+              (click)="select(index + 1)"
+              [attr.aria-label]="'Show summary ' + (index + 1) + ' of ' + profile().summary.length"
+            >
+              <span class="hero-carousel-dot" aria-hidden="true">
+                <span
+                  class="hero-carousel-dot-fill"
+                  [style.--hero-carousel-progress]="activeIndex() === index + 1 ? progress() : 0"
+                ></span>
+              </span>
+            </button>
+          }
+        </div>
+        <button
+          mat-icon-button
+          type="button"
+          class="hero-carousel-playback"
+          (click)="togglePlayback()"
+          [attr.aria-pressed]="!isPlaying()"
+          [attr.aria-label]="isPlaying() ? 'Pause carousel' : 'Play carousel'"
+        >
+          <mat-icon aria-hidden="true">{{ isPlaying() ? 'pause' : 'play_arrow' }}</mat-icon>
+        </button>
+      </div>
+    }
   </div>
 </section>

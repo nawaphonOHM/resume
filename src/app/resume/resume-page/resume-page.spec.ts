@@ -113,7 +113,7 @@ async function renderDeferredSections(fixture: ComponentFixture<ResumePage>): Pr
   fixture.detectChanges();
   const deferBlocks = await fixture.getDeferBlocks();
 
-  expect(deferBlocks).toHaveLength(3);
+  expect(deferBlocks).toHaveLength(2);
   for (const deferBlock of deferBlocks) {
     await deferBlock.render(DeferBlockState.Complete);
   }
@@ -294,7 +294,7 @@ describe('ResumePage', () => {
     );
   });
 
-  it('keeps the shell and hero eager while exposing three accessible placeholder roots', async () => {
+  it('keeps the shell and combined hero carousel eager while exposing two placeholder roots', async () => {
     const fixture = TestBed.createComponent(ResumePage);
     fixture.detectChanges();
     const deferBlocks = await fixture.getDeferBlocks();
@@ -307,7 +307,7 @@ describe('ResumePage', () => {
       '.resume-defer-placeholder--education-skills',
     );
 
-    expect(deferBlocks).toHaveLength(3);
+    expect(deferBlocks).toHaveLength(2);
     expect(element.querySelector('app-resume-navigation')).not.toBeNull();
     expect(element.querySelector('app-hero-section')).not.toBeNull();
     expect(element.querySelector('main#main-content')).not.toBeNull();
@@ -316,25 +316,23 @@ describe('ResumePage', () => {
     expect(element.querySelector('app-experience-timeline')).toBeNull();
     expect(element.querySelector('app-education-section')).toBeNull();
     expect(element.querySelector('app-profile-sidebar')).toBeNull();
-    expect(placeholderRoots).toHaveLength(3);
-    expect(placeholderRoots.map((root) => root.getAttribute('role'))).toEqual([
-      'status',
-      'status',
-      'status',
-    ]);
+    expect(placeholderRoots).toHaveLength(2);
+    expect(placeholderRoots.map((root) => root.getAttribute('role'))).toEqual(['status', 'status']);
     expect(placeholderRoots.every((root) => root.getAttribute('aria-busy') === 'true')).toBe(true);
     expect(anchors.map(({ id }) => id)).toEqual(['about', 'experience', 'education', 'skills']);
     expect(anchors.every((anchor) => anchor.getAttribute('tabindex') === '-1')).toBe(true);
     expect(anchors.every((anchor) => anchor.hasAttribute('aria-labelledby'))).toBe(true);
-    expect(anchors.every((anchor) => anchor.querySelector('mat-progress-spinner') !== null)).toBe(
-      true,
-    );
+    expect(
+      anchors
+        .filter(({ id }) => id !== 'about')
+        .every((anchor) => anchor.querySelector('mat-progress-spinner') !== null),
+    ).toBe(true);
     const spinners = fixture.debugElement
       .queryAll(By.directive(MatProgressSpinner))
       .filter((spinnerDebug) =>
         (spinnerDebug.nativeElement as HTMLElement).closest('[data-resume-section]'),
       );
-    expect(spinners).toHaveLength(4);
+    expect(spinners).toHaveLength(3);
     for (const spinnerDebug of spinners) {
       const spinner = spinnerDebug.componentInstance as MatProgressSpinner;
       const spinnerEl = spinnerDebug.nativeElement as HTMLElement;
@@ -356,16 +354,17 @@ describe('ResumePage', () => {
     const element = fixture.nativeElement as HTMLElement;
     const hosts = Array.from(
       element.querySelectorAll<HTMLElement>(
-        'app-summary-section, app-experience-timeline, app-education-section, app-profile-sidebar',
+        'app-experience-timeline, app-education-section, app-profile-sidebar',
       ),
     );
 
     expect(hosts.map(({ tagName }) => tagName.toLowerCase())).toEqual([
-      'app-summary-section',
       'app-experience-timeline',
       'app-education-section',
       'app-profile-sidebar',
     ]);
+    expect(element.querySelector('app-summary-section')).toBeNull();
+    expect(element.querySelector('#about')).not.toBeNull();
     expect(element.querySelectorAll('[data-resume-defer-placeholder]')).toHaveLength(0);
     expect(element.querySelectorAll('[data-resume-section]')).toHaveLength(4);
     expect(element.querySelectorAll('.resume-defer-spinner')).toHaveLength(0);
@@ -380,6 +379,8 @@ describe('ResumePage', () => {
       await deferBlock.render(DeferBlockState.Error);
     }
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
     const errorRoots = Array.from(
@@ -387,15 +388,16 @@ describe('ResumePage', () => {
     );
     const anchors = Array.from(element.querySelectorAll<HTMLElement>('[data-resume-section]'));
 
-    expect(errorRoots).toHaveLength(3);
-    expect(errorRoots.map((root) => root.getAttribute('role'))).toEqual([
-      'alert',
-      'alert',
-      'alert',
-    ]);
+    expect(errorRoots).toHaveLength(2);
+    expect(errorRoots.map((root) => root.getAttribute('role'))).toEqual(['alert', 'alert']);
     expect(anchors.map(({ id }) => id)).toEqual(['about', 'experience', 'education', 'skills']);
     expect(anchors.every((anchor) => anchor.getAttribute('tabindex') === '-1')).toBe(true);
-    expect(anchors.every((anchor) => anchor.textContent.includes('unavailable'))).toBe(true);
+    expect(
+      anchors
+        .filter(({ id }) => id !== 'about')
+        .every((anchor) => anchor.textContent.includes('unavailable')),
+    ).toBe(true);
+    expect(element.querySelector('app-hero-section #about')).not.toBeNull();
     expect(
       element.querySelector('.resume-defer-error--education-skills')?.getAttribute('aria-label'),
     ).toBe('Education and skills sections are unavailable');
@@ -899,7 +901,7 @@ describe('ResumePage', () => {
 
     expect(component.renderAllSections()).toBe(true);
     expect(print).not.toHaveBeenCalled();
-    expect(element.querySelectorAll('[data-resume-defer-placeholder]')).toHaveLength(3);
+    expect(element.querySelectorAll('[data-resume-defer-placeholder]')).toHaveLength(2);
   });
 
   it('fades both theme directions and provides keyboard-named controls', () => {
@@ -1355,7 +1357,7 @@ describe('ResumePage', () => {
     );
 
     const deferBlocks = await fixture.getDeferBlocks();
-    await deferBlocks[1].render(DeferBlockState.Complete);
+    await deferBlocks[0].render(DeferBlockState.Complete);
     fixture.detectChanges();
     await fixture.whenStable();
     const renderedExperience = element.querySelector<HTMLElement>('#experience');
@@ -1508,7 +1510,9 @@ describe('ResumePage', () => {
 
     // Verify presence of all sections
     expect(element.querySelector('app-hero-section')).not.toBeNull();
-    expect(element.querySelector('app-summary-section')).not.toBeNull();
+    expect(element.querySelector('app-summary-section')).toBeNull();
+    expect(element.querySelector('#about')).not.toBeNull();
+    expect(element.querySelectorAll('#about .summary-card')).toHaveLength(RESUME.summary.length);
     expect(element.querySelector('app-experience-timeline')).not.toBeNull();
     expect(element.querySelector('app-education-section')).not.toBeNull();
     expect(element.querySelector('app-profile-sidebar')).not.toBeNull();
@@ -1668,7 +1672,10 @@ describe('ResumePage live HTTP envelope integration', () => {
     await renderDeferredSections(fixture);
 
     // Verify all composed sections are rendered
-    expect(element.querySelector('app-summary-section')).not.toBeNull();
+    expect(element.querySelector('app-summary-section')).toBeNull();
+    expect(element.querySelectorAll('#about .summary-card')).toHaveLength(
+      fullResume.summary.length,
+    );
     expect(element.querySelector('app-experience-timeline')).not.toBeNull();
     expect(element.querySelector('app-education-section')).not.toBeNull();
     expect(element.querySelector('app-profile-sidebar')).not.toBeNull();
