@@ -21,12 +21,26 @@ describe('PROJECT_LOGO_FILE_NAME_FROM_SOURCE', () => {
     );
   });
 
+  it('resolves root-relative and configured-origin company-logo filenames', () => {
+    TestBed.configureTestingModule({});
+    const fileNameFromSource = TestBed.inject(PROJECT_LOGO_FILE_NAME_FROM_SOURCE);
+
+    expect(fileNameFromSource('/company-logos/lionbridge.png')).toBe('lionbridge.png');
+    expect(fileNameFromSource('/company-logos/future-client.svg')).toBe('future-client.svg');
+    expect(fileNameFromSource('https://ohm-mho.space/company-logos/future-client.svg')).toBe(
+      'future-client.svg',
+    );
+  });
+
   it('uses overridden path mappings and logo origin', () => {
     TestBed.configureTestingModule({
       providers: [
         {
           provide: PROJECT_LOGO_FILE_NAMES_BY_PATH,
-          useValue: new Map([['/custom-logos/custom.svg', 'custom.svg']]),
+          useValue: new Map([
+            ['/custom-logos/custom.svg', 'custom.svg'],
+            ['/company-logos/lionbridge.png', 'overridden-lionbridge.svg'],
+          ]),
         },
         { provide: PROJECT_LOGO_ORIGIN, useValue: 'https://logos.example.com' },
       ],
@@ -37,6 +51,17 @@ describe('PROJECT_LOGO_FILE_NAME_FROM_SOURCE', () => {
     expect(fileNameFromSource('https://logos.example.com/custom-logos/custom.svg')).toBe(
       'custom.svg',
     );
+    expect(fileNameFromSource('/company-logos/lionbridge.png')).toBe('overridden-lionbridge.svg');
+    expect(fileNameFromSource('https://logos.example.com/company-logos/future-client.svg')).toBe(
+      'future-client.svg',
+    );
+  });
+
+  it('decodes safe encoded company-logo filenames once', () => {
+    TestBed.configureTestingModule({});
+    const fileNameFromSource = TestBed.inject(PROJECT_LOGO_FILE_NAME_FROM_SOURCE);
+
+    expect(fileNameFromSource('/company-logos/future%2Dclient%2Esvg')).toBe('future-client.svg');
   });
 
   it('rejects untrusted, malformed, and non-string sources', () => {
@@ -51,5 +76,24 @@ describe('PROJECT_LOGO_FILE_NAME_FROM_SOURCE', () => {
     ).toBeUndefined();
     expect(fileNameFromSource('https://[invalid')).toBeUndefined();
     expect(fileNameFromSource(42)).toBeUndefined();
+
+    for (const source of [
+      '/company-logos/',
+      '/company-logos/nested/logo.png',
+      '/company-logos/..',
+      '/company-logos/../logo.png',
+      '/company-logos/./logo.png',
+      '/company-logos/bad\\name.png',
+      '/company-logos/bad%2Fname.png',
+      '/company-logos/bad%5Cname.png',
+      '/company-logos/bad%252Fname.png',
+      '/company-logos/bad%ZZname.png',
+      '/company-logos/bad name.png',
+      '/company-logos/logo.png?size=large',
+      '/company-logos/logo.png#preview',
+      '/other-logos/future-client.svg',
+    ]) {
+      expect(fileNameFromSource(source)).toBeUndefined();
+    }
   });
 });

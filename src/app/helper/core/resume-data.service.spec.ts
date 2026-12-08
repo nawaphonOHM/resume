@@ -373,10 +373,10 @@ describe('ResumeDataService', () => {
     const apiExperiences: readonly Experience[] = [
       {
         ...mockExperiences[0],
-        companyLogo: logo('/company-logos/accord-innovations.png'),
+        companyLogo: logo('/company-logos/lionbridge.png'),
         client: {
           name: 'InnovestX',
-          logo: logo('https://ohm-mho.space/company-logos/innovestx.png'),
+          logo: logo('https://ohm-mho.space/company-logos/future-client-mark.svg'),
         },
       },
       {
@@ -431,13 +431,25 @@ describe('ResumeDataService', () => {
       surface: 'light',
     });
     expect(profile?.experience.map(({ companyLogo }) => companyLogo.src)).toEqual([
-      'https://assets.example.com/assets/accord-innovations.png',
+      'https://assets.example.com/assets/lionbridge.png',
       'https://third-party.example.com/company-logos/saitech-solution.png',
       'https://ohm-mho.space/company-logos/krungsri.png?size=large',
     ]);
     expect(profile?.experience[0].client?.logo.src).toBe(
-      'https://assets.example.com/assets/innovestx.png',
+      'https://assets.example.com/assets/future-client-mark.svg',
     );
+    expect(profile?.experience[0].companyLogo).toEqual({
+      src: 'https://assets.example.com/assets/lionbridge.png',
+      width: 100,
+      height: 100,
+      surface: 'light',
+    });
+    expect(profile?.experience[0].client?.logo).toEqual({
+      src: 'https://assets.example.com/assets/future-client-mark.svg',
+      width: 100,
+      height: 100,
+      surface: 'light',
+    });
     expect(profile?.experience[1].client?.name).toBe('Client without logo');
     expect(profile?.education.institutionLogo.src).toBe(
       'https://assets.example.com/assets/prince-of-songkla-university.webp',
@@ -447,8 +459,9 @@ describe('ResumeDataService', () => {
     expect(service.experiences.value()).toBe(apiExperiences);
     expect(service.educations.value()).toBe(apiEducation);
     expect(service.links.value()?.[0].logo?.src).toBe('github.svg');
-    expect(service.experiences.value()?.[0].companyLogo.src).toBe(
-      '/company-logos/accord-innovations.png',
+    expect(service.experiences.value()?.[0].companyLogo.src).toBe('/company-logos/lionbridge.png');
+    expect(service.experiences.value()?.[0].client?.logo.src).toBe(
+      'https://ohm-mho.space/company-logos/future-client-mark.svg',
     );
     expect(service.educations.value()?.institutionLogo.src).toBe(
       '/university-logos/prince-of-songkla-university.webp',
