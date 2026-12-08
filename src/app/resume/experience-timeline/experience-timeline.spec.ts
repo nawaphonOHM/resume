@@ -13,6 +13,7 @@ describe('ExperienceTimeline', () => {
     const fullData = resumeProfileFixture;
     const fixture = TestBed.createComponent(ExperienceTimeline);
     fixture.componentRef.setInput('experience', fullData.experience);
+    fixture.componentRef.setInput('experienceSummary', fullData.experienceSummary);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -33,10 +34,41 @@ describe('ExperienceTimeline', () => {
     }
   });
 
+  it('updates the lead text without changing experience cards or section associations', () => {
+    const fullData = resumeProfileFixture;
+    const fixture = TestBed.createComponent(ExperienceTimeline);
+    fixture.componentRef.setInput('experience', fullData.experience);
+    fixture.componentRef.setInput('experienceSummary', fullData.experienceSummary);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    const section = element.querySelector('section#experience');
+    const heading = element.querySelector('#experience-title');
+    const cards = Array.from(element.querySelectorAll('.experience-card'));
+    const updatedSummary = 'Updated API-provided experience summary text.';
+
+    expect(element.querySelector('.section-lead')?.textContent.trim()).toBe(
+      fullData.experienceSummary,
+    );
+
+    fixture.componentRef.setInput('experienceSummary', updatedSummary);
+    fixture.detectChanges();
+
+    expect(element.querySelector('.section-lead')?.textContent.trim()).toBe(updatedSummary);
+    const updatedCards = Array.from(element.querySelectorAll('.experience-card'));
+    expect(updatedCards).toHaveLength(fullData.experience.length);
+    updatedCards.forEach((card, index) => {
+      expect(card).toBe(cards[index]);
+    });
+    expect(section?.getAttribute('aria-labelledby')).toBe('experience-title');
+    expect(heading?.textContent.trim()).toBe('Experience timeline');
+  });
+
   it('renders employment types and client company information when present', () => {
     const fullData = resumeProfileFixture;
     const fixture = TestBed.createComponent(ExperienceTimeline);
     fixture.componentRef.setInput('experience', fullData.experience);
+    fixture.componentRef.setInput('experienceSummary', fullData.experienceSummary);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -62,6 +94,7 @@ describe('ExperienceTimeline', () => {
     const fullData = resumeProfileFixture;
     const fixture = TestBed.createComponent(ExperienceTimeline);
     fixture.componentRef.setInput('experience', fullData.experience);
+    fixture.componentRef.setInput('experienceSummary', fullData.experienceSummary);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -83,6 +116,7 @@ describe('ExperienceTimeline', () => {
     const fullData = resumeProfileFixture;
     const fixture = TestBed.createComponent(ExperienceTimeline);
     fixture.componentRef.setInput('experience', fullData.experience);
+    fixture.componentRef.setInput('experienceSummary', fullData.experienceSummary);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;

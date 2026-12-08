@@ -129,7 +129,11 @@
       }
 
       @defer (on viewport; when renderAllSections()) {
-        <app-experience-timeline class="resume-defer-target" [experience]="profile.experience" />
+        <app-experience-timeline
+          class="resume-defer-target"
+          [experience]="profile.experience"
+          [experienceSummary]="profile.experienceSummary"
+        />
       } @placeholder {
         <section
           id="experience"

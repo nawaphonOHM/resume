@@ -33,6 +33,7 @@ export const resumeProfileFixture = {
     },
   ],
   skills: ['Angular', 'TypeScript', 'Node.js', 'PostgreSQL', 'Accessibility', 'Testing'],
+  experienceSummary: 'A sample lead for the fictional experience timeline.',
   experience: [
     {
       role: 'Test Engineer',
