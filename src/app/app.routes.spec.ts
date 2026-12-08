@@ -185,7 +185,7 @@ describe('application routes', () => {
     }
     const element = harness.routeNativeElement;
     const fragmentTarget = element.querySelector<HTMLElement>('#experience');
-    const placeholderTargets = ['about', 'experience', 'education', 'skills'].map((id) =>
+    const sectionTargets = ['about', 'experience', 'education', 'skills'].map((id) =>
       element.querySelector<HTMLElement>(`#${id}`),
     );
 
@@ -193,12 +193,14 @@ describe('application routes', () => {
     expect(fragmentTarget).not.toBeNull();
     expect(fragmentTarget?.hasAttribute('data-resume-defer-placeholder')).toBe(true);
     expect(fragmentTarget?.getAttribute('role')).toBe('status');
-    expect(placeholderTargets.every((target) => target !== null)).toBe(true);
+    expect(sectionTargets.every((target) => target !== null)).toBe(true);
     expect(element.querySelector('#profile')).toBeNull();
     expect(
-      placeholderTargets.every((target) => target?.closest('[data-resume-defer-placeholder]')),
+      sectionTargets.slice(1).every((target) => target?.closest('[data-resume-defer-placeholder]')),
     ).toBe(true);
-    expect(element.querySelectorAll('[data-resume-defer-placeholder]')).toHaveLength(3);
+    expect(sectionTargets[0]?.hasAttribute('data-resume-defer-placeholder')).toBe(false);
+    expect(sectionTargets[0]?.closest('app-hero-section')).not.toBeNull();
+    expect(element.querySelectorAll('[data-resume-defer-placeholder]')).toHaveLength(2);
     expect(element.querySelector('app-experience-timeline')).toBeNull();
     expect(setOffset).toHaveBeenCalledWith([0, 88]);
     expect(scrollToAnchor).toHaveBeenCalledWith('experience');

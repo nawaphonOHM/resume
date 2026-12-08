@@ -2,6 +2,7 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import axe from 'axe-core';
 import { vi } from 'vitest';
 
 import { HERO_CLOCK_TRANSITIONS } from '../../helper/injection-token/prefix/hero-clock/hero-clock-transitions.variable.ts';
@@ -37,6 +38,7 @@ const LIMITED_FAVICON =
   'https://ohm-mho.space/assets/favicon.svg?%7B%22status%22%3A%22limited%22%7D';
 const UNAVAILABLE_FAVICON =
   'https://ohm-mho.space/assets/favicon.svg?%7B%22status%22%3A%22unavailable%22%7D';
+const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
 
 const COLOR_TO_FAVICON: Record<string, string> = {
   [AVAILABLE_COLOR]: AVAILABLE_FAVICON,
@@ -172,6 +174,34 @@ function cleanupHeadIconLinks(): void {
   });
 }
 
+function setMotionPreference(matches: boolean | undefined): void {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value:
+      matches === undefined
+        ? undefined
+        : (media: string): MediaQueryList =>
+            Object.assign(new EventTarget(), {
+              matches,
+              media,
+              onchange: null,
+            }) as unknown as MediaQueryList,
+  });
+}
+
+function activeCarouselIndex(element: HTMLElement): number {
+  return Array.from(element.querySelectorAll<HTMLElement>('[role="tab"]')).findIndex(
+    (tab) => tab.getAttribute('aria-selected') === 'true',
+  );
+}
+
+function activeCarouselProgress(element: HTMLElement): number {
+  const progress = element
+    .querySelector<HTMLElement>('[role="tab"][aria-selected="true"] .hero-carousel-dot-fill')
+    ?.style.getPropertyValue('--hero-carousel-progress');
+  return Number(progress ?? 0);
+}
+
 describe('HeroSection', () => {
   let fixture: ComponentFixture<HeroSection> | null;
 
@@ -190,10 +220,14 @@ describe('HeroSection', () => {
     cleanupHeadIconLinks();
     vi.useRealTimers();
     vi.restoreAllMocks();
+    if (originalMatchMedia) {
+      Object.defineProperty(window, 'matchMedia', originalMatchMedia);
+    } else {
+      Reflect.deleteProperty(window, 'matchMedia');
+    }
   });
 
-  function renderHero(): ComponentFixture<HeroSection> {
-    const profile = resumeProfileFixture;
+  function renderHero(profile = resumeProfileFixture): ComponentFixture<HeroSection> {
     fixture = TestBed.createComponent(HeroSection);
     fixture.componentRef.setInput('profile', profile);
     fixture.detectChanges();
@@ -726,14 +760,229 @@ describe('HeroSection', () => {
     });
   });
 
-  it('clears its one-second interval and animation frame when destroyed', () => {
+  it('renders the introduction and every summary statement as accessible carousel slides', () => {
+    const element = renderHero().nativeElement as HTMLElement;
+    const section = element.querySelector<HTMLElement>('#about');
+    const slides = Array.from(element.querySelectorAll<HTMLElement>('.hero-slide'));
+    const tabs = Array.from(element.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panel = element.querySelector<HTMLElement>('.hero-viewport[role="tabpanel"]');
+
+    expect(section?.getAttribute('aria-roledescription')).toBe('carousel');
+    expect(section?.getAttribute('aria-labelledby')).toBe('hero-title');
+    expect(slides).toHaveLength(resumeProfileFixture.summary.length + 1);
+    expect(tabs.map((tab) => tab.getAttribute('aria-label'))).toEqual([
+      'Show introduction',
+      ...resumeProfileFixture.summary.map(
+        (_, index) =>
+          `Show summary ${String(index + 1)} of ${String(resumeProfileFixture.summary.length)}`,
+      ),
+    ]);
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(element.querySelector('[role="tablist"]')).not.toBeNull();
+    expect(panel).not.toBeNull();
+    expect(slides.filter((slide) => slide.getAttribute('aria-hidden') === 'true')).toHaveLength(
+      slides.length - 1,
+    );
+    expect(slides.filter((slide) => slide.hasAttribute('inert'))).toHaveLength(slides.length - 1);
+  });
+
+  it('auto-advances every nine seconds and wraps back to the introduction', () => {
+    const heroFixture = renderHero();
+    const element = heroFixture.nativeElement as HTMLElement;
+
+    expect(activeCarouselIndex(element)).toBe(0);
+    vi.advanceTimersByTime(8_900);
+    heroFixture.detectChanges();
+    expect(activeCarouselIndex(element)).toBe(0);
+
+    vi.advanceTimersByTime(100);
+    heroFixture.detectChanges();
+    expect(activeCarouselIndex(element)).toBe(1);
+
+    vi.advanceTimersByTime(36_000);
+    heroFixture.detectChanges();
+    expect(activeCarouselIndex(element)).toBe(0);
+  });
+
+  it('fills progress over nine seconds and resets the countdown after selecting a slide', () => {
+    const heroFixture = renderHero();
+    const element = heroFixture.nativeElement as HTMLElement;
+    const tabs = element.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+
+    tabs[2].click();
+    heroFixture.detectChanges();
+    expect(activeCarouselIndex(element)).toBe(2);
+    expect(activeCarouselProgress(element)).toBe(0);
+
+    vi.advanceTimersByTime(4_500);
+    heroFixture.detectChanges();
+    expect(activeCarouselProgress(element)).toBeCloseTo(0.5, 1);
+
+    vi.advanceTimersByTime(4_500);
+    heroFixture.detectChanges();
+    expect(activeCarouselIndex(element)).toBe(3);
+    expect(activeCarouselProgress(element)).toBe(0);
+  });
+
+  it('pauses and resumes playback without losing elapsed progress', () => {
+    const heroFixture = renderHero();
+    const element = heroFixture.nativeElement as HTMLElement;
+    const playback = element.querySelector<HTMLButtonElement>('.hero-carousel-playback');
+
+    vi.advanceTimersByTime(4_500);
+    heroFixture.detectChanges();
+    playback?.click();
+    heroFixture.detectChanges();
+
+    expect(playback?.getAttribute('aria-label')).toBe('Play carousel');
+    expect(playback?.getAttribute('aria-pressed')).toBe('true');
+    expect(playback?.querySelector('mat-icon')?.textContent.trim()).toBe('play_arrow');
+
+    vi.advanceTimersByTime(5_000);
+    heroFixture.detectChanges();
+    expect(activeCarouselIndex(element)).toBe(0);
+    expect(activeCarouselProgress(element)).toBeCloseTo(0.5, 1);
+
+    playback?.click();
+    heroFixture.detectChanges();
+    expect(playback?.getAttribute('aria-label')).toBe('Pause carousel');
+    expect(playback?.getAttribute('aria-pressed')).toBe('false');
+    expect(playback?.querySelector('mat-icon')?.textContent.trim()).toBe('pause');
+
+    vi.advanceTimersByTime(4_500);
+    heroFixture.detectChanges();
+    expect(activeCarouselIndex(element)).toBe(1);
+  });
+
+  it('pauses progress on pointer hover and focus, then resumes when disengaged', () => {
+    const heroFixture = renderHero();
+    const element = heroFixture.nativeElement as HTMLElement;
+    const carousel = element.querySelector<HTMLElement>('.hero-carousel-content');
+    const track = element.querySelector<HTMLElement>('.hero-track');
+
+    vi.advanceTimersByTime(4_500);
+    heroFixture.detectChanges();
+    carousel?.dispatchEvent(new Event('pointerenter'));
+    heroFixture.detectChanges();
+    expect(track?.getAttribute('aria-live')).toBe('polite');
+
+    vi.advanceTimersByTime(2_000);
+    heroFixture.detectChanges();
+    expect(activeCarouselProgress(element)).toBeCloseTo(0.5, 1);
+
+    carousel?.dispatchEvent(new Event('pointerleave'));
+    heroFixture.detectChanges();
+    expect(track?.getAttribute('aria-live')).toBe('off');
+    vi.advanceTimersByTime(4_500);
+    heroFixture.detectChanges();
+    expect(activeCarouselIndex(element)).toBe(1);
+
+    vi.advanceTimersByTime(4_500);
+    heroFixture.detectChanges();
+    carousel?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    heroFixture.detectChanges();
+    expect(track?.getAttribute('aria-live')).toBe('polite');
+    vi.advanceTimersByTime(2_000);
+    heroFixture.detectChanges();
+    expect(activeCarouselProgress(element)).toBeCloseTo(0.5, 1);
+
+    carousel?.dispatchEvent(
+      new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }),
+    );
+    heroFixture.detectChanges();
+    expect(track?.getAttribute('aria-live')).toBe('off');
+    vi.advanceTimersByTime(4_500);
+    heroFixture.detectChanges();
+    expect(activeCarouselIndex(element)).toBe(2);
+  });
+
+  it('starts paused and does not advance when reduced motion is preferred', () => {
+    setMotionPreference(true);
+    const heroFixture = renderHero();
+    const element = heroFixture.nativeElement as HTMLElement;
+    const playback = element.querySelector<HTMLButtonElement>('.hero-carousel-playback');
+
+    expect(playback?.getAttribute('aria-label')).toBe('Play carousel');
+    expect(playback?.querySelector('mat-icon')?.textContent.trim()).toBe('play_arrow');
+    vi.advanceTimersByTime(9_000);
+    heroFixture.detectChanges();
+    expect(activeCarouselIndex(element)).toBe(0);
+  });
+
+  it('keeps a single introduction slide without controls or a progress timer for an empty summary', () => {
+    setMotionPreference(undefined);
+    const setInterval = vi.spyOn(window, 'setInterval');
+    const heroFixture = renderHero({ ...resumeProfileFixture, summary: [] });
+    const element = heroFixture.nativeElement as HTMLElement;
+
+    expect(element.querySelectorAll('.hero-slide')).toHaveLength(1);
+    expect(element.querySelector('[role="tablist"]')).toBeNull();
+    expect(element.querySelector('.hero-carousel-playback')).toBeNull();
+    expect(setInterval.mock.calls.some(([, delay]) => delay === 100)).toBe(false);
+  });
+
+  it('clamps the active index when the summary list shrinks', () => {
+    const heroFixture = renderHero();
+    const element = heroFixture.nativeElement as HTMLElement;
+    const lastTab = element.querySelectorAll<HTMLButtonElement>('[role="tab"]')[3];
+
+    lastTab.click();
+    heroFixture.detectChanges();
+    expect(activeCarouselIndex(element)).toBe(3);
+
+    heroFixture.componentRef.setInput('profile', {
+      ...resumeProfileFixture,
+      summary: [resumeProfileFixture.summary[0]],
+    });
+    heroFixture.detectChanges();
+
+    expect(
+      element
+        .querySelector<HTMLElement>('.hero-track')
+        ?.style.getPropertyValue('--hero-active-index'),
+    ).toBe('1');
+    expect(activeCarouselIndex(element)).toBe(1);
+  });
+
+  it('honors print and reduced-motion styles and has no axe violations while playing or paused', async () => {
+    const heroFixture = renderHero();
+    const element = heroFixture.nativeElement as HTMLElement;
+    const main = document.createElement('main');
+    main.append(element);
+    document.body.append(main);
+
+    try {
+      const combinedCss = Array.from(document.querySelectorAll('style'))
+        .map((style) => style.textContent)
+        .join('\n');
+      expect(combinedCss).toContain('@media print');
+      expect(combinedCss).toContain('prefers-reduced-motion');
+
+      vi.useRealTimers();
+      expect((await axe.run(main)).violations).toEqual([]);
+      element.querySelector<HTMLButtonElement>('.hero-carousel-playback')?.click();
+      heroFixture.detectChanges();
+      expect((await axe.run(main)).violations).toEqual([]);
+    } finally {
+      main.remove();
+    }
+  });
+
+  it('clears the clock and carousel intervals and animation frame when destroyed', () => {
     vi.setSystemTime(new Date('2026-01-02T01:04:05.000Z'));
     const originalSetInterval = window.setInterval.bind(window);
     let clockUpdateCallback: ReturnType<typeof vi.fn> | undefined;
+    let carouselUpdateCallback: ReturnType<typeof vi.fn> | undefined;
     const setInterval = vi.spyOn(window, 'setInterval').mockImplementation((handler, delay) => {
       if (delay === 1_000 && typeof handler === 'function') {
         const trackedCallback = vi.fn(handler as () => void);
         clockUpdateCallback = trackedCallback;
+        return originalSetInterval(trackedCallback, delay);
+      }
+
+      if (delay === 100 && typeof handler === 'function') {
+        const trackedCallback = vi.fn(handler as () => void);
+        carouselUpdateCallback = trackedCallback;
         return originalSetInterval(trackedCallback, delay);
       }
 
@@ -745,6 +994,8 @@ describe('HeroSection', () => {
     const heroFixture = renderHero();
     const clockTimerIndex = setInterval.mock.calls.findIndex(([, delay]) => delay === 1_000);
     const clockTimerId: unknown = setInterval.mock.results[clockTimerIndex]?.value;
+    const carouselTimerIndex = setInterval.mock.calls.findIndex(([, delay]) => delay === 100);
+    const carouselTimerId: unknown = setInterval.mock.results[carouselTimerIndex]?.value;
     const animationFrameIndex = requestAnimationFrame.mock.calls.findIndex(([callback]) => {
       const callbackName: unknown = Object.getOwnPropertyDescriptor(callback, 'name')?.value;
       return callbackName === 'animateHeroVisuals';
@@ -756,6 +1007,9 @@ describe('HeroSection', () => {
     expect(clockTimerIndex).toBeGreaterThanOrEqual(0);
     expect(clockTimerId).toBeDefined();
     expect(clockUpdateCallback).toBeDefined();
+    expect(carouselTimerIndex).toBeGreaterThanOrEqual(0);
+    expect(carouselTimerId).toBeDefined();
+    expect(carouselUpdateCallback).toBeDefined();
     expect(animationFrameIndex).toBeGreaterThanOrEqual(0);
     expect(animationFrameCallback).toBeDefined();
     expect(initialAnimationFrameId).toBeDefined();
@@ -777,6 +1031,7 @@ describe('HeroSection', () => {
     fixture = null;
 
     expect(clearInterval).toHaveBeenCalledWith(clockTimerId);
+    expect(clearInterval).toHaveBeenCalledWith(carouselTimerId);
     expect(cancelAnimationFrame).toHaveBeenCalledWith(latestAnimationFrameId);
 
     const scheduledAnimationFrameCount = requestAnimationFrame.mock.calls.filter(
@@ -784,6 +1039,7 @@ describe('HeroSection', () => {
     ).length;
     vi.advanceTimersByTime(2_000);
     expect(clockUpdateCallback).not.toHaveBeenCalled();
+    expect(carouselUpdateCallback).not.toHaveBeenCalled();
     expect(
       requestAnimationFrame.mock.calls.filter(([callback]) => callback === animationFrameCallback),
     ).toHaveLength(scheduledAnimationFrameCount);

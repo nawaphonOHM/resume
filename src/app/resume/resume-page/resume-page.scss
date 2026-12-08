@@ -71,10 +71,6 @@ $resume-defer-enter-distance: 0.5rem;
 }
 
 .resume-defer-reserve {
-  &--summary {
-    min-height: clamp(38rem, 50rem - 15vw, 44rem);
-  }
-
   &--experience {
     min-height: clamp(130rem, 230rem - 125vw, 180rem);
   }
