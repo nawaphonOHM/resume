@@ -456,6 +456,10 @@ a {
     flex: none !important;
   }
 
+  app-hero-section .hero-slide--clone {
+    display: none !important;
+  }
+
   app-hero-section .hero-slide:first-child {
     grid-column: 1 / -1 !important;
   }

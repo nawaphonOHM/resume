@@ -21,14 +21,12 @@
     >
       <ol
         class="hero-track"
-        [style.--hero-active-index]="activeIndex()"
+        [style.--hero-active-index]="trackPosition()"
+        [class.hero-track--snapping]="isSnapping()"
         [attr.aria-live]="isRunning() ? 'off' : 'polite'"
+        (transitionend)="onTrackTransitionEnd($event)"
       >
-        <li
-          class="hero-slide"
-          [attr.aria-hidden]="activeIndex() === 0 ? null : 'true'"
-          [attr.inert]="activeIndex() === 0 ? null : ''"
-        >
+        <ng-template #introSlide let-isClone="isClone">
           <div class="hero-section">
             <div class="hero-copy">
               <p class="hero-kicker">
@@ -57,7 +55,7 @@
                 >
               </p>
 
-              <h1 id="hero-title">{{ profile().name }}</h1>
+              <h1 [attr.id]="isClone ? null : 'hero-title'">{{ profile().name }}</h1>
               <p class="hero-role">{{ profile().title }}</p>
               <p class="hero-introduction">
                 Building reliable APIs, data integrations, event-driven workflows, and responsive
@@ -83,6 +81,17 @@
 
             <app-hero-visual [positions]="codePositions()" />
           </div>
+        </ng-template>
+
+        <li
+          class="hero-slide"
+          [attr.aria-hidden]="activeIndex() === 0 ? null : 'true'"
+          [attr.inert]="activeIndex() === 0 ? null : ''"
+        >
+          <ng-container
+            [ngTemplateOutlet]="introSlide"
+            [ngTemplateOutletContext]="{ isClone: false }"
+          />
         </li>
 
         @for (statement of profile().summary; track statement; let index = $index) {
@@ -92,6 +101,18 @@
             [attr.inert]="activeIndex() === index + 1 ? null : ''"
           >
             <app-hero-summary-card [statement]="statement" [position]="index + 1" />
+          </li>
+        }
+
+        @if (profile().summary.length > 0) {
+          <li class="hero-slide hero-slide--clone" aria-hidden="true" inert>
+            <ng-container
+              [ngTemplateOutlet]="introSlide"
+              [ngTemplateOutletContext]="{ isClone: true }"
+            />
+          </li>
+          <li class="hero-slide hero-slide--clone" aria-hidden="true" inert>
+            <app-hero-summary-card [statement]="profile().summary[0]" [position]="1" />
           </li>
         }
       </ol>
