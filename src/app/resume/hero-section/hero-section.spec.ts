@@ -957,6 +957,7 @@ describe('HeroSection', () => {
         .join('\n');
       expect(combinedCss).toContain('@media print');
       expect(combinedCss).toContain('prefers-reduced-motion');
+      expect(combinedCss).not.toMatch(/min-height:\s*min\(40rem/);
 
       vi.useRealTimers();
       expect((await axe.run(main)).violations).toEqual([]);

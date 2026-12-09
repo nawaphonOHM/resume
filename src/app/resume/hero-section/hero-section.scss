@@ -169,7 +169,6 @@ h1 {
 @media (min-width: 62rem) {
   .hero-section {
     grid-template-columns: minmax(0, 1fr) minmax(11rem, 15rem);
-    min-height: min(40rem, 100vh - 7rem);
   }
 }
 

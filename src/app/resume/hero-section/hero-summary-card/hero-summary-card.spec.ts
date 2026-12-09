@@ -26,6 +26,24 @@ describe('HeroSummaryCard', () => {
     expect(host.querySelector('.summary-number')?.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('stretches the card to fill its slide and keeps its content top-aligned', () => {
+    renderCard();
+    const combinedCss = Array.from(document.querySelectorAll('style'))
+      .map((element) => element.textContent)
+      .join('\n');
+    const hostCss = /\[_nghost-[^\]]+\]\s*\{[^}]*\}/.exec(combinedCss)?.[0] ?? '';
+    const cardCss = /\.summary-card[^{}]*\{[^}]*\}/.exec(combinedCss)?.[0] ?? '';
+    const contentCss =
+      /\.summary-card[^{}]*mat-card-content[^{}]*\{[^}]*\}/.exec(combinedCss)?.[0] ?? '';
+
+    expect(hostCss).toMatch(/display:\s*flex/);
+    expect(hostCss).toMatch(/width:\s*100%/);
+    expect(cardCss).toMatch(/flex:\s*1\s+1\s+auto/);
+    expect(contentCss).toMatch(/flex:\s*1\s+1\s+auto/);
+    expect(combinedCss).toMatch(/justify-content:\s*flex-start/);
+    expect(combinedCss).not.toMatch(/min-height:\s*20rem/);
+  });
+
   it('has no accessibility violations', async () => {
     const main = document.createElement('main');
     main.append(renderCard());
