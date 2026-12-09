@@ -51,6 +51,7 @@ import type { BrandLogo } from '../../helper/interface/brand-logo/brand-logo.int
 import { ResumePdfConfirmDialog } from './dialog/resume-pdf-confirm-dialog/resume-pdf-confirm-dialog.ts';
 import { ResumePdfService } from './service/resume-pdf/resume-pdf.service.ts';
 import { resumeProfileFixture } from '../../../../test/fixtures/resume-profile.ts';
+import { COLD_START_TEST_TIMEOUT_MS } from '../../../../test/timeouts.ts';
 
 const FIXTURE_ASSET_ORIGIN = 'https://assets.example.com';
 const TECHNOLOGY_ICON_FALLBACK_LABELS = ['Example API', 'Example Utility'] as const;
@@ -294,59 +295,68 @@ describe('ResumePage', () => {
     );
   });
 
-  it('keeps the shell and combined hero carousel eager while exposing two placeholder roots', async () => {
-    const fixture = TestBed.createComponent(ResumePage);
-    fixture.detectChanges();
-    const deferBlocks = await fixture.getDeferBlocks();
-    const element = fixture.nativeElement as HTMLElement;
-    const placeholderRoots = Array.from(
-      element.querySelectorAll<HTMLElement>('[data-resume-defer-placeholder]'),
-    );
-    const anchors = Array.from(element.querySelectorAll<HTMLElement>('[data-resume-section]'));
-    const groupedPlaceholder = element.querySelector<HTMLElement>(
-      '.resume-defer-placeholder--education-skills',
-    );
-
-    expect(deferBlocks).toHaveLength(2);
-    expect(element.querySelector('app-resume-navigation')).not.toBeNull();
-    expect(element.querySelector('app-hero-section')).not.toBeNull();
-    expect(element.querySelector('main#main-content')).not.toBeNull();
-    expect(element.querySelector('footer')).not.toBeNull();
-    expect(element.querySelector('app-summary-section')).toBeNull();
-    expect(element.querySelector('app-experience-timeline')).toBeNull();
-    expect(element.querySelector('app-education-section')).toBeNull();
-    expect(element.querySelector('app-profile-sidebar')).toBeNull();
-    expect(placeholderRoots).toHaveLength(2);
-    expect(placeholderRoots.map((root) => root.getAttribute('role'))).toEqual(['status', 'status']);
-    expect(placeholderRoots.every((root) => root.getAttribute('aria-busy') === 'true')).toBe(true);
-    expect(anchors.map(({ id }) => id)).toEqual(['about', 'experience', 'education', 'skills']);
-    expect(anchors.every((anchor) => anchor.getAttribute('tabindex') === '-1')).toBe(true);
-    expect(anchors.every((anchor) => anchor.hasAttribute('aria-labelledby'))).toBe(true);
-    expect(
-      anchors
-        .filter(({ id }) => id !== 'about')
-        .every((anchor) => anchor.querySelector('mat-progress-spinner') !== null),
-    ).toBe(true);
-    const spinners = fixture.debugElement
-      .queryAll(By.directive(MatProgressSpinner))
-      .filter((spinnerDebug) =>
-        (spinnerDebug.nativeElement as HTMLElement).closest('[data-resume-section]'),
+  it(
+    'keeps the shell and combined hero carousel eager while exposing two placeholder roots',
+    async () => {
+      const fixture = TestBed.createComponent(ResumePage);
+      fixture.detectChanges();
+      const deferBlocks = await fixture.getDeferBlocks();
+      const element = fixture.nativeElement as HTMLElement;
+      const placeholderRoots = Array.from(
+        element.querySelectorAll<HTMLElement>('[data-resume-defer-placeholder]'),
       );
-    expect(spinners).toHaveLength(3);
-    for (const spinnerDebug of spinners) {
-      const spinner = spinnerDebug.componentInstance as MatProgressSpinner;
-      const spinnerEl = spinnerDebug.nativeElement as HTMLElement;
-      expect(spinner.mode).toBe('indeterminate');
-      expect(spinner.diameter).toBe(20);
-      expect(spinner.strokeWidth).toBe(3);
-      expect(spinnerEl.getAttribute('aria-hidden')).toBe('true');
-      expect(spinnerEl.classList.contains('resume-defer-spinner')).toBe(true);
-    }
-    expect(groupedPlaceholder?.getAttribute('aria-label')).toBe(
-      'Loading education and skills sections',
-    );
-    expect(groupedPlaceholder?.querySelectorAll(':scope > section')).toHaveLength(2);
-  });
+      const anchors = Array.from(element.querySelectorAll<HTMLElement>('[data-resume-section]'));
+      const groupedPlaceholder = element.querySelector<HTMLElement>(
+        '.resume-defer-placeholder--education-skills',
+      );
+
+      expect(deferBlocks).toHaveLength(2);
+      expect(element.querySelector('app-resume-navigation')).not.toBeNull();
+      expect(element.querySelector('app-hero-section')).not.toBeNull();
+      expect(element.querySelector('main#main-content')).not.toBeNull();
+      expect(element.querySelector('footer')).not.toBeNull();
+      expect(element.querySelector('app-summary-section')).toBeNull();
+      expect(element.querySelector('app-experience-timeline')).toBeNull();
+      expect(element.querySelector('app-education-section')).toBeNull();
+      expect(element.querySelector('app-profile-sidebar')).toBeNull();
+      expect(placeholderRoots).toHaveLength(2);
+      expect(placeholderRoots.map((root) => root.getAttribute('role'))).toEqual([
+        'status',
+        'status',
+      ]);
+      expect(placeholderRoots.every((root) => root.getAttribute('aria-busy') === 'true')).toBe(
+        true,
+      );
+      expect(anchors.map(({ id }) => id)).toEqual(['about', 'experience', 'education', 'skills']);
+      expect(anchors.every((anchor) => anchor.getAttribute('tabindex') === '-1')).toBe(true);
+      expect(anchors.every((anchor) => anchor.hasAttribute('aria-labelledby'))).toBe(true);
+      expect(
+        anchors
+          .filter(({ id }) => id !== 'about')
+          .every((anchor) => anchor.querySelector('mat-progress-spinner') !== null),
+      ).toBe(true);
+      const spinners = fixture.debugElement
+        .queryAll(By.directive(MatProgressSpinner))
+        .filter((spinnerDebug) =>
+          (spinnerDebug.nativeElement as HTMLElement).closest('[data-resume-section]'),
+        );
+      expect(spinners).toHaveLength(3);
+      for (const spinnerDebug of spinners) {
+        const spinner = spinnerDebug.componentInstance as MatProgressSpinner;
+        const spinnerEl = spinnerDebug.nativeElement as HTMLElement;
+        expect(spinner.mode).toBe('indeterminate');
+        expect(spinner.diameter).toBe(20);
+        expect(spinner.strokeWidth).toBe(3);
+        expect(spinnerEl.getAttribute('aria-hidden')).toBe('true');
+        expect(spinnerEl.classList.contains('resume-defer-spinner')).toBe(true);
+      }
+      expect(groupedPlaceholder?.getAttribute('aria-label')).toBe(
+        'Loading education and skills sections',
+      );
+      expect(groupedPlaceholder?.querySelectorAll(':scope > section')).toHaveLength(2);
+    },
+    COLD_START_TEST_TIMEOUT_MS,
+  );
 
   it('renders every deferred boundary once when complete', async () => {
     const fixture = TestBed.createComponent(ResumePage);

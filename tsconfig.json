@@ -22,7 +22,7 @@
     "strictInjectionParameters": true,
     "strictInputAccessModifiers": true
   },
-  "files": [],
+  "files": ["test/timeouts.ts"],
   "references": [
     {
       "path": "./tsconfig.app.json"

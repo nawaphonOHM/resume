@@ -11,6 +11,7 @@ import { routes } from './app.routes';
 import { ResumeDataService } from './helper/core/resume-data.service.ts';
 import { ThemeService } from './helper/core/theme.service.ts';
 import { resumeProfileFixture } from '../../test/fixtures/resume-profile.ts';
+import { COLD_START_TEST_TIMEOUT_MS } from '../../test/timeouts.ts';
 import { LogoContrastService } from './helper/core/logo-contrast.service.ts';
 import ResumePage from './resume/resume-page/resume-page.ts';
 import VideoPage from './video-page/video-page';
@@ -142,17 +143,21 @@ describe('application routes', () => {
     expect(loadedVideoPage).toMatchObject({ default: VideoPage });
   });
 
-  it('resolves ThemeService from the active route, not the root injector', async () => {
-    const harness = await bootstrapHarnessAt('/');
-    const themeService = harness.routeDebugElement?.injector.get(ThemeService);
+  it(
+    'resolves ThemeService from the active route, not the root injector',
+    async () => {
+      const harness = await bootstrapHarnessAt('/');
+      const themeService = harness.routeDebugElement?.injector.get(ThemeService);
 
-    expect(themeService).toBeInstanceOf(ThemeService);
-    expect(TestBed.inject(Injector).get(ThemeService, null)).toBeNull();
+      expect(themeService).toBeInstanceOf(ThemeService);
+      expect(TestBed.inject(Injector).get(ThemeService, null)).toBeNull();
 
-    await harness.navigateByUrl('/portfolio/unknown/path', VideoPage);
+      await harness.navigateByUrl('/portfolio/unknown/path', VideoPage);
 
-    expect(harness.routeDebugElement?.injector.get(ThemeService)).toBe(themeService);
-  });
+      expect(harness.routeDebugElement?.injector.get(ThemeService)).toBe(themeService);
+    },
+    COLD_START_TEST_TIMEOUT_MS,
+  );
 
   it('activates ResumePage at the root URL and enables history position restoration', async () => {
     const harness = await bootstrapHarnessAt('/');
