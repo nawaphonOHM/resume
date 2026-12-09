@@ -81,23 +81,7 @@
               </div>
             </div>
 
-            <div class="hero-visual" aria-hidden="true">
-              <div class="hero-orbit hero-orbit-outer"></div>
-              <div class="hero-orbit hero-orbit-inner"></div>
-              <div class="hero-monogram">NI</div>
-              <span
-                class="hero-code hero-code-left font-mono"
-                [style.--hero-code-left-x.%]="leftCodePosition().x"
-                [style.--hero-code-left-y.%]="leftCodePosition().y"
-                >&lt;/&gt;</span
-              >
-              <span
-                class="hero-code hero-code-right font-mono"
-                [style.--hero-code-right-x.%]="rightCodePosition().x"
-                [style.--hero-code-right-y.%]="rightCodePosition().y"
-                >{{ '{ }' }}</span
-              >
-            </div>
+            <app-hero-visual [positions]="codePositions()" />
           </div>
         </li>
 
@@ -107,71 +91,21 @@
             [attr.aria-hidden]="activeIndex() === index + 1 ? null : 'true'"
             [attr.inert]="activeIndex() === index + 1 ? null : ''"
           >
-            <mat-card appearance="outlined" class="summary-card">
-              <mat-card-content>
-                <span class="summary-kicker">Professional summary</span>
-                <span class="summary-number" aria-hidden="true">
-                  {{ (index + 1).toString().padStart(2, '0') }}
-                </span>
-                <p>{{ statement }}</p>
-              </mat-card-content>
-            </mat-card>
+            <app-hero-summary-card [statement]="statement" [position]="index + 1" />
           </li>
         }
       </ol>
     </mat-tab-nav-panel>
 
     @if (hasControls()) {
-      <div class="hero-carousel-controls">
-        <div
-          mat-tab-nav-bar
-          [tabPanel]="heroPanel.tabPanel"
-          [disableRipple]="true"
-          class="hero-carousel-dots"
-          aria-label="Introduction and summary slides"
-        >
-          <button
-            type="button"
-            mat-tab-link
-            [active]="activeIndex() === 0"
-            (click)="select(0)"
-            aria-label="Show introduction"
-          >
-            <span class="hero-carousel-dot" aria-hidden="true">
-              <span
-                class="hero-carousel-dot-fill"
-                [style.--hero-carousel-progress]="activeIndex() === 0 ? progress() : 0"
-              ></span>
-            </span>
-          </button>
-          @for (statement of profile().summary; track statement; let index = $index) {
-            <button
-              type="button"
-              mat-tab-link
-              [active]="activeIndex() === index + 1"
-              (click)="select(index + 1)"
-              [attr.aria-label]="'Show summary ' + (index + 1) + ' of ' + profile().summary.length"
-            >
-              <span class="hero-carousel-dot" aria-hidden="true">
-                <span
-                  class="hero-carousel-dot-fill"
-                  [style.--hero-carousel-progress]="activeIndex() === index + 1 ? progress() : 0"
-                ></span>
-              </span>
-            </button>
-          }
-        </div>
-        <button
-          mat-icon-button
-          type="button"
-          class="hero-carousel-playback"
-          (click)="togglePlayback()"
-          [attr.aria-pressed]="!isPlaying()"
-          [attr.aria-label]="isPlaying() ? 'Pause carousel' : 'Play carousel'"
-        >
-          <mat-icon aria-hidden="true">{{ isPlaying() ? 'pause' : 'play_arrow' }}</mat-icon>
-        </button>
-      </div>
+      <app-hero-carousel-controls
+        [tabPanel]="heroPanel.tabPanel"
+        [summaryCount]="profile().summary.length"
+        [activeIndex]="activeIndex()"
+        [progress]="progress()"
+        [(isPlaying)]="isPlaying"
+        (slideSelected)="select($event)"
+      />
     }
   </div>
 </section>

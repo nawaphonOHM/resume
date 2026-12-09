@@ -8,10 +8,10 @@ import {
   input,
   linkedSignal,
   signal,
+  type WritableSignal,
 } from '@angular/core';
 import { DatePipe, DOCUMENT } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { RouterLink } from '@angular/router';
@@ -27,8 +27,12 @@ import { heroClockTransitionPicker } from '../../helper/injection-token/prefix/h
 import { calculateStatusLuminance } from '../../helper/injection-token/prefix/status/status-luminance.function.ts';
 import { calculateHeroCodePosition } from '../../helper/injection-token/prefix/hero-code/hero-code-position.function.ts';
 import { FaviconService } from '../../helper/core/favicon.service.ts';
+import type { HeroCodeOrbitPositions } from '../../helper/interface/hero-code-orbit-positions/hero-code-orbit-positions.interface.ts';
 import { statusFaviconForStatusColor } from '../../helper/injection-token/prefix/status/status-favicon-for-status-color.function.ts';
+import { HeroCarouselControls } from './hero-carousel-controls/hero-carousel-controls.ts';
 import { HeroPanelDirective } from './directive/hero-panel.directive.ts';
+import { HeroSummaryCard } from './hero-summary-card/hero-summary-card.ts';
+import { HeroVisual } from './hero-visual/hero-visual.ts';
 
 /**
  * Hero section component presenting the candidate introduction and professional summary in an
@@ -62,12 +66,14 @@ import { HeroPanelDirective } from './directive/hero-panel.directive.ts';
   selector: 'app-hero-section',
   imports: [
     MatButtonModule,
-    MatCardModule,
     MatIconModule,
     MatTabsModule,
     RouterLink,
     DatePipe,
+    HeroCarouselControls,
     HeroPanelDirective,
+    HeroSummaryCard,
+    HeroVisual,
   ],
   templateUrl: './hero-section.html',
   styleUrl: './hero-section.scss',
@@ -119,11 +125,8 @@ export class HeroSection {
   /** Oscillating luminance level of the availability status indicator. */
   private readonly statusLuminance = signal(this.calculateStatusLuminanceFn(0));
 
-  /** Orbital coordinates for the left hero code badge. */
-  private readonly leftCodePosition;
-
-  /** Orbital coordinates for the right hero code badge. */
-  private readonly rightCodePosition;
+  /** Orbital coordinates for both hero code badges. */
+  protected readonly codePositions: WritableSignal<HeroCodeOrbitPositions>;
 
   /**
    * Initializes reactive status effects, sets initial starter orbital code badge positions
@@ -134,8 +137,7 @@ export class HeroSection {
   constructor() {
     const unixStartSeconds = Date.now() / 1000;
 
-    this.leftCodePosition = signal(this.calculateHeroCodePositionFn(unixStartSeconds).left);
-    this.rightCodePosition = signal(this.calculateHeroCodePositionFn(unixStartSeconds).right);
+    this.codePositions = signal(this.calculateHeroCodePositionFn(unixStartSeconds));
 
     // Reactively update the browser favicon whenever the computed availability status color changes
     effect(() => {
@@ -192,9 +194,7 @@ export class HeroSection {
         this.statusLuminance.set(this.calculateStatusLuminanceFn(elapsedSeconds));
 
         // Update 2D orbital trajectory coordinates for both floating code badges
-        const { left, right } = this.calculateHeroCodePositionFn(unixAnimationSeconds);
-        this.leftCodePosition.set(left);
-        this.rightCodePosition.set(right);
+        this.codePositions.set(this.calculateHeroCodePositionFn(unixAnimationSeconds));
 
         // Schedule next animation frame if the window environment remains active
         if (this.theDocument.defaultView) {
@@ -219,10 +219,6 @@ export class HeroSection {
   protected select(index: number): void {
     this.activeIndex.set(index);
     this.elapsedMs.set(0);
-  }
-
-  protected togglePlayback(): void {
-    this.isPlaying.update((isPlaying) => !isPlaying);
   }
 
   protected onFocusOut(event: FocusEvent): void {

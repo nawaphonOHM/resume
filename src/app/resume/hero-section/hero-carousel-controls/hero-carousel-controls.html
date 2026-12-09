@@ -1,0 +1,34 @@
+<div
+  mat-tab-nav-bar
+  [tabPanel]="tabPanel()"
+  [disableRipple]="true"
+  class="hero-carousel-dots"
+  aria-label="Introduction and summary slides"
+>
+  @for (slide of slides(); track slide.index) {
+    <button
+      type="button"
+      mat-tab-link
+      [active]="activeIndex() === slide.index"
+      (click)="slideSelected.emit(slide.index)"
+      [attr.aria-label]="slide.label"
+    >
+      <span class="hero-carousel-dot" aria-hidden="true">
+        <span
+          class="hero-carousel-dot-fill"
+          [style.--hero-carousel-progress]="activeIndex() === slide.index ? progress() : 0"
+        ></span>
+      </span>
+    </button>
+  }
+</div>
+<button
+  mat-icon-button
+  type="button"
+  class="hero-carousel-playback"
+  (click)="togglePlayback()"
+  [attr.aria-pressed]="!isPlaying()"
+  [attr.aria-label]="isPlaying() ? 'Pause carousel' : 'Play carousel'"
+>
+  <mat-icon aria-hidden="true">{{ isPlaying() ? 'pause' : 'play_arrow' }}</mat-icon>
+</button>
