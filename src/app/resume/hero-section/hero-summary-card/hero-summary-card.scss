@@ -1,5 +1,5 @@
 :host {
-  display: block;
+  display: flex;
   width: 100%;
 }
 
@@ -10,16 +10,16 @@
     var(--resume-brand-soft)
   );
   --mat-card-outlined-outline-color: var(--resume-border);
-  min-height: 20rem;
+  flex: 1 1 auto;
   border-radius: 1.75rem;
   color: var(--resume-text);
 }
 
 .summary-card mat-card-content {
   display: flex;
-  min-height: 20rem;
+  flex: 1 1 auto;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 2rem;
   padding: clamp(1.5rem, 4vw, 3rem);
 }
@@ -54,7 +54,6 @@
 
 @media print {
   .summary-card {
-    min-height: 0;
     border-radius: 2.5mm;
     break-inside: avoid;
   }
@@ -63,7 +62,6 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 2.5mm;
-    min-height: 0;
     padding: 3mm;
   }
 
