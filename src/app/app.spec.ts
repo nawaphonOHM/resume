@@ -20,6 +20,7 @@ import { Subject } from 'rxjs';
 import { App } from './app';
 import { routes } from './app.routes';
 import { ThemeService } from './helper/core/theme.service.ts';
+import { COLD_START_TEST_TIMEOUT_MS } from '../../test/timeouts.ts';
 
 function isRouterEventSubject(events: unknown): events is Subject<RouterEvent> {
   return events instanceof Subject;
@@ -191,16 +192,20 @@ describe('App', () => {
       expect(compiled.querySelector('.route-loading-container')).toBeNull();
     });
 
-    it('automatically transitions from loading to idle when navigation completes via router.navigateByUrl', async () => {
-      expect(component.isRouteLoading()).toBe(true);
+    it(
+      'automatically transitions from loading to idle when navigation completes via router.navigateByUrl',
+      async () => {
+        expect(component.isRouteLoading()).toBe(true);
 
-      await router.navigateByUrl('/');
-      await fixture.whenStable();
+        await router.navigateByUrl('/');
+        await fixture.whenStable();
 
-      const compiled = fixture.nativeElement as HTMLElement;
-      expect(component.isRouteLoading()).toBe(false);
-      expect(compiled.querySelector('.route-loading-container')).toBeNull();
-    });
+        const compiled = fixture.nativeElement as HTMLElement;
+        expect(component.isRouteLoading()).toBe(false);
+        expect(compiled.querySelector('.route-loading-container')).toBeNull();
+      },
+      COLD_START_TEST_TIMEOUT_MS,
+    );
   });
 
   describe('subscription cleanup', () => {

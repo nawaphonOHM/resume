@@ -10,11 +10,8 @@ import {
   signal,
   type WritableSignal,
 } from '@angular/core';
-import { DatePipe, DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import { DOCUMENT } from '@angular/common';
 import { MatTabsModule } from '@angular/material/tabs';
-import { RouterLink } from '@angular/router';
 
 import type { ResumeProfile } from '../../helper/interface/resume-profile/resume-profile.interface.ts';
 import { CLOCK_UPDATE_INTERVAL_MS } from '../../helper/injection-token/clock-update-interval-ms.variable.ts';
@@ -31,8 +28,8 @@ import type { HeroCodeOrbitPositions } from '../../helper/interface/hero-code-or
 import { statusFaviconForStatusColor } from '../../helper/injection-token/prefix/status/status-favicon-for-status-color.function.ts';
 import { HeroCarouselControls } from './hero-carousel-controls/hero-carousel-controls.ts';
 import { HeroPanelDirective } from './directive/hero-panel.directive.ts';
+import { HeroIntroSlide } from './hero-intro-slide/hero-intro-slide.ts';
 import { HeroSummaryCard } from './hero-summary-card/hero-summary-card.ts';
-import { HeroVisual } from './hero-visual/hero-visual.ts';
 
 /**
  * Hero section component presenting the candidate introduction and professional summary in an
@@ -65,23 +62,18 @@ import { HeroVisual } from './hero-visual/hero-visual.ts';
 @Component({
   selector: 'app-hero-section',
   imports: [
-    MatButtonModule,
-    MatIconModule,
     MatTabsModule,
-    RouterLink,
-    DatePipe,
-    NgTemplateOutlet,
     HeroCarouselControls,
     HeroPanelDirective,
+    HeroIntroSlide,
     HeroSummaryCard,
-    HeroVisual,
   ],
   templateUrl: './hero-section.html',
   styleUrl: './hero-section.scss',
 })
 export class HeroSection {
   private readonly destroyRef = inject(DestroyRef);
-  private readonly currentInstant = signal(new Date());
+  protected readonly currentInstant = signal(new Date());
   private readonly clockUpdateIntervalMs = inject(CLOCK_UPDATE_INTERVAL_MS);
   private readonly carouselDurationMs = inject(HERO_CAROUSEL_AUTO_ADVANCE_MS);
   private readonly carouselProgressTickMs = inject(HERO_CAROUSEL_PROGRESS_TICK_MS);
@@ -93,7 +85,7 @@ export class HeroSection {
   private readonly theDocument = inject(DOCUMENT);
 
   /** Transition style selected once for this component instance. */
-  private readonly clockTransition = inject(heroClockTransitionPicker)();
+  protected readonly clockTransition = inject(heroClockTransitionPicker)();
 
   /** Complete profile supplying the candidate identity and public contact details. */
   readonly profile = input.required<ResumeProfile>();
@@ -120,15 +112,15 @@ export class HeroSection {
   );
 
   /** Alternates on each clock tick to re-trigger the clock's CSS update classes. */
-  private readonly isTickAlternate = signal(false);
+  protected readonly isTickAlternate = signal(false);
 
   /** Availability color for the same current instant as the visible UTC+7 clock. */
-  private readonly statusColor = computed(() =>
+  protected readonly statusColor = computed(() =>
     this.statusColorForUtcPlusSeven(this.currentInstant()),
   );
 
   /** Oscillating luminance level of the availability status indicator. */
-  private readonly statusLuminance = signal(this.calculateStatusLuminanceFn(0));
+  protected readonly statusLuminance = signal(this.calculateStatusLuminanceFn(0));
 
   /** Orbital coordinates for both hero code badges. */
   protected readonly codePositions: WritableSignal<HeroCodeOrbitPositions>;
@@ -261,10 +253,5 @@ export class HeroSection {
 
   private advance(): void {
     this.select((this.activeIndex() + 1) % this.slideCount());
-  }
-
-  /** @returns A direct email URI for the profile's public address. */
-  private emailHref(): string {
-    return `mailto:${this.profile().details.email}`;
   }
 }

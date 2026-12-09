@@ -1,0 +1,45 @@
+<div class="hero-copy">
+  <p class="hero-kicker">
+    <span
+      class="status-dot"
+      aria-hidden="true"
+      [style.--status-dot-color]="statusColor()"
+      [style.--status-dot-luminance]="statusLuminance()"
+    ></span>
+    <span class="hero-kicker-copy"> {{ profile().title }} · {{ profile().details.location }} </span>
+  </p>
+  <p class="hero-kicker">
+    <span class="hero-kicker-copy"
+      >UTC+7 ·
+      <time
+        class="hero-clock"
+        [class.hero-clock--slide-fade]="clockTransition() === 'slide-fade'"
+        [class.hero-clock--opacity-pulse]="clockTransition() === 'opacity-pulse'"
+        [class.hero-clock--soft-glow]="clockTransition() === 'soft-glow'"
+        [class.hero-clock-tick-a]="isTickAlternate()"
+        [class.hero-clock-tick-b]="!isTickAlternate()"
+        >{{ currentInstant() | date: 'yyyy-MM-dd HH:mm:ss' : '+0700' }}</time
+      ></span
+    >
+  </p>
+
+  <h1 [attr.id]="titleId()">{{ profile().name }}</h1>
+  <p class="hero-role">{{ profile().title }}</p>
+  <p class="hero-introduction">
+    Building reliable APIs, data integrations, event-driven workflows, and responsive interfaces for
+    financial and business systems.
+  </p>
+
+  <div class="flex flex-wrap gap-3">
+    <a mat-flat-button class="hero-primary-action" [href]="emailHref()">
+      <mat-icon aria-hidden="true">mail</mat-icon>
+      Get in touch
+    </a>
+    <a mat-stroked-button class="hero-secondary-action" routerLink="/" fragment="experience">
+      View experience
+      <mat-icon aria-hidden="true">arrow_downward</mat-icon>
+    </a>
+  </div>
+</div>
+
+<app-hero-visual [positions]="codePositions()" />
