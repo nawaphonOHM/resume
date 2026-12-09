@@ -25,15 +25,17 @@ import { calculateStatusLuminance } from '../../helper/injection-token/prefix/st
 import { calculateHeroCodePosition } from '../../helper/injection-token/prefix/hero-code/hero-code-position.function.ts';
 import { FaviconService } from '../../helper/core/favicon.service.ts';
 import type { HeroCodeOrbitPositions } from '../../helper/interface/hero-code-orbit-positions/hero-code-orbit-positions.interface.ts';
+import type { HeroTrackSlide } from '../../helper/interface/hero-track-slide/hero-track-slide.interface.ts';
 import { statusFaviconForStatusColor } from '../../helper/injection-token/prefix/status/status-favicon-for-status-color.function.ts';
 import { HeroCarouselControls } from './hero-carousel-controls/hero-carousel-controls.ts';
 import { HeroPanelDirective } from './directive/hero-panel.directive.ts';
 import { HeroIntroSlide } from './hero-intro-slide/hero-intro-slide.ts';
 import { HeroSummaryCard } from './hero-summary-card/hero-summary-card.ts';
+import { HERO_EDGE_CLONE_COUNT } from '../../helper/injection-token/hero-edge-clone-count.variable.ts';
 
 /**
  * Hero section component presenting the candidate introduction and professional summary in an
- * accessible carousel with seamless looping, animated orbital code badges, live Bangkok availability, and contact actions.
+ * accessible endless filmstrip with animated orbital code badges, live Bangkok availability, and contact actions.
  *
  * ### Dual-Rate Temporal Architecture
  * The component coordinates three asynchronous timing subsystems:
@@ -90,7 +92,33 @@ export class HeroSection {
   /** Complete profile supplying the candidate identity and public contact details. */
   readonly profile = input.required<ResumeProfile>();
 
+  private readonly heroEdgeCloneCount = inject(HERO_EDGE_CLONE_COUNT);
+
   protected readonly slideCount = computed(() => this.profile().summary.length + 1);
+  protected readonly leadingClones = computed(() =>
+    this.cloneIndexes(-this.heroEdgeCloneCount, this.heroEdgeCloneCount),
+  );
+  private readonly trailingClones = computed(() =>
+    this.cloneIndexes(0, this.heroEdgeCloneCount + 1),
+  );
+  /** Every rendered track slide in order: leading clones, real slides, then trailing clones. */
+  protected readonly trackSlides = computed<readonly HeroTrackSlide[]>(() => [
+    ...this.leadingClones().map((slide, offset) => ({
+      key: `leading-${offset.toString()}`,
+      slide,
+      isClone: true,
+    })),
+    ...Array.from({ length: this.slideCount() }, (_, slide) => ({
+      key: `slide-${slide.toString()}`,
+      slide,
+      isClone: false,
+    })),
+    ...this.trailingClones().map((slide, offset) => ({
+      key: `trailing-${offset.toString()}`,
+      slide,
+      isClone: true,
+    })),
+  ]);
   protected readonly activeIndex = linkedSignal<number, number>({
     source: this.slideCount,
     computation: (slideCount, previous) => Math.min(previous?.value ?? 0, slideCount - 1),
@@ -110,6 +138,16 @@ export class HeroSection {
   protected readonly progress = computed(() =>
     Math.min(this.elapsedMs() / this.carouselDurationMs, 1),
   );
+
+  /** Slide indexes (0 = intro, k = summary k) for a cyclic run starting at `start`. */
+  private cloneIndexes(start: number, length: number): readonly number[] {
+    const count = this.slideCount();
+    if (count < 2) {
+      return [];
+    }
+
+    return Array.from({ length }, (_, offset) => (((start + offset) % count) + count) % count);
+  }
 
   /** Alternates on each clock tick to re-trigger the clock's CSS update classes. */
   protected readonly isTickAlternate = signal(false);

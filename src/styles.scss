@@ -347,6 +347,12 @@ a {
   color: var(--resume-text);
 }
 
+@media screen {
+  main#main-content {
+    overflow-x: clip;
+  }
+}
+
 // Preserve navigation and readability while removing non-essential motion globally.
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -441,7 +447,9 @@ a {
   }
 
   app-hero-section .hero-viewport {
+    margin-inline: 0 !important;
     overflow: visible !important;
+    padding-inline: 0 !important;
   }
 
   app-hero-section .hero-track {
@@ -460,7 +468,7 @@ a {
     display: none !important;
   }
 
-  app-hero-section .hero-slide:first-child {
+  app-hero-section .hero-slide--intro {
     grid-column: 1 / -1 !important;
   }
 

@@ -22,51 +22,37 @@
       <ol
         class="hero-track"
         [style.--hero-active-index]="trackPosition()"
+        [style.--hero-leading-clones]="leadingClones().length"
         [class.hero-track--snapping]="isSnapping()"
         [attr.aria-live]="isRunning() ? 'off' : 'polite'"
         (transitionend)="onTrackTransitionEnd($event)"
       >
-        <li
-          class="hero-slide"
-          [attr.aria-hidden]="activeIndex() === 0 ? null : 'true'"
-          [attr.inert]="activeIndex() === 0 ? null : ''"
-        >
-          <app-hero-intro-slide
-            [profile]="profile()"
-            [currentInstant]="currentInstant()"
-            [statusColor]="statusColor()"
-            [statusLuminance]="statusLuminance()"
-            [clockTransition]="clockTransition"
-            [isTickAlternate]="isTickAlternate()"
-            [codePositions]="codePositions()"
-          />
-        </li>
-
-        @for (statement of profile().summary; track statement; let index = $index) {
+        @for (item of trackSlides(); track item.key) {
+          @let isHidden = item.isClone || activeIndex() !== item.slide;
           <li
             class="hero-slide"
-            [attr.aria-hidden]="activeIndex() === index + 1 ? null : 'true'"
-            [attr.inert]="activeIndex() === index + 1 ? null : ''"
+            [class.hero-slide--clone]="item.isClone"
+            [class.hero-slide--intro]="!item.isClone && item.slide === 0"
+            [attr.aria-hidden]="isHidden ? 'true' : null"
+            [attr.inert]="isHidden ? '' : null"
           >
-            <app-hero-summary-card [statement]="statement" [position]="index + 1" />
-          </li>
-        }
-
-        @if (profile().summary.length > 0) {
-          <li class="hero-slide hero-slide--clone" aria-hidden="true" inert>
-            <app-hero-intro-slide
-              [profile]="profile()"
-              [currentInstant]="currentInstant()"
-              [statusColor]="statusColor()"
-              [statusLuminance]="statusLuminance()"
-              [clockTransition]="clockTransition"
-              [isTickAlternate]="isTickAlternate()"
-              [codePositions]="codePositions()"
-              [isClone]="true"
-            />
-          </li>
-          <li class="hero-slide hero-slide--clone" aria-hidden="true" inert>
-            <app-hero-summary-card [statement]="profile().summary[0]" [position]="1" />
+            @if (item.slide === 0) {
+              <app-hero-intro-slide
+                [profile]="profile()"
+                [currentInstant]="currentInstant()"
+                [statusColor]="statusColor()"
+                [statusLuminance]="statusLuminance()"
+                [clockTransition]="clockTransition"
+                [isTickAlternate]="isTickAlternate()"
+                [codePositions]="codePositions()"
+                [isClone]="item.isClone"
+              />
+            } @else {
+              <app-hero-summary-card
+                [statement]="profile().summary[item.slide - 1]"
+                [position]="item.slide"
+              />
+            }
           </li>
         }
       </ol>
