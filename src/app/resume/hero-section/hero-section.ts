@@ -28,6 +28,7 @@ import type { HeroCodeOrbitPositions } from '../../helper/interface/hero-code-or
 import type { HeroTrackSlide } from '../../helper/interface/hero-track-slide/hero-track-slide.interface.ts';
 import { statusFaviconForStatusColor } from '../../helper/injection-token/prefix/status/status-favicon-for-status-color.function.ts';
 import { HeroCarouselControls } from './hero-carousel-controls/hero-carousel-controls.ts';
+import { HeroControlsDock } from './hero-controls-dock/hero-controls-dock.ts';
 import { HeroPanelDirective } from './directive/hero-panel.directive.ts';
 import { HeroIntroSlide } from './hero-intro-slide/hero-intro-slide.ts';
 import { HeroSummaryCard } from './hero-summary-card/hero-summary-card.ts';
@@ -66,6 +67,7 @@ import { HERO_EDGE_CLONE_COUNT } from '../../helper/injection-token/hero-edge-cl
   imports: [
     MatTabsModule,
     HeroCarouselControls,
+    HeroControlsDock,
     HeroPanelDirective,
     HeroIntroSlide,
     HeroSummaryCard,

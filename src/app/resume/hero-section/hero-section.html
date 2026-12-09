@@ -59,14 +59,16 @@
     </mat-tab-nav-panel>
 
     @if (hasControls()) {
-      <app-hero-carousel-controls
-        [tabPanel]="heroPanel.tabPanel"
-        [summaryCount]="profile().summary.length"
-        [activeIndex]="activeIndex()"
-        [progress]="progress()"
-        [(isPlaying)]="isPlaying"
-        (slideSelected)="select($event)"
-      />
+      <app-hero-controls-dock>
+        <app-hero-carousel-controls
+          [tabPanel]="heroPanel.tabPanel"
+          [summaryCount]="profile().summary.length"
+          [activeIndex]="activeIndex()"
+          [progress]="progress()"
+          [(isPlaying)]="isPlaying"
+          (slideSelected)="select($event)"
+        />
+      </app-hero-controls-dock>
     }
   </div>
 </section>
