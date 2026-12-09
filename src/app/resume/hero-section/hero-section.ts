@@ -10,7 +10,7 @@ import {
   signal,
   type WritableSignal,
 } from '@angular/core';
-import { DatePipe, DOCUMENT } from '@angular/common';
+import { DatePipe, DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -36,7 +36,7 @@ import { HeroVisual } from './hero-visual/hero-visual.ts';
 
 /**
  * Hero section component presenting the candidate introduction and professional summary in an
- * accessible carousel, with animated orbital code badges, live Bangkok availability, and contact actions.
+ * accessible carousel with seamless looping, animated orbital code badges, live Bangkok availability, and contact actions.
  *
  * ### Dual-Rate Temporal Architecture
  * The component coordinates three asynchronous timing subsystems:
@@ -70,6 +70,7 @@ import { HeroVisual } from './hero-visual/hero-visual.ts';
     MatTabsModule,
     RouterLink,
     DatePipe,
+    NgTemplateOutlet,
     HeroCarouselControls,
     HeroPanelDirective,
     HeroSummaryCard,
@@ -97,13 +98,17 @@ export class HeroSection {
   /** Complete profile supplying the candidate identity and public contact details. */
   readonly profile = input.required<ResumeProfile>();
 
+  protected readonly slideCount = computed(() => this.profile().summary.length + 1);
   protected readonly activeIndex = linkedSignal<number, number>({
-    source: () => this.profile().summary.length + 1,
+    source: this.slideCount,
     computation: (slideCount, previous) => Math.min(previous?.value ?? 0, slideCount - 1),
   });
+  protected readonly trackPosition = linkedSignal(() => this.activeIndex());
+  protected readonly isSnapping = signal(false);
   protected readonly isPlaying = signal(true);
   protected readonly isHovered = signal(false);
   protected readonly hasFocusWithin = signal(false);
+  private readonly prefersReducedMotion = signal(false);
   private readonly elapsedMs = signal(0);
 
   protected readonly hasControls = computed(() => this.profile().summary.length > 0);
@@ -155,6 +160,7 @@ export class HeroSection {
         typeof browserWindow.matchMedia === 'function' &&
         browserWindow.matchMedia('(prefers-reduced-motion: reduce)').matches
       ) {
+        this.prefersReducedMotion.set(true);
         this.isPlaying.set(false);
       }
 
@@ -217,8 +223,30 @@ export class HeroSection {
   }
 
   protected select(index: number): void {
+    const wrapsForward =
+      index === 0 &&
+      this.slideCount() > 1 &&
+      this.activeIndex() === this.slideCount() - 1 &&
+      !this.prefersReducedMotion();
+    this.isSnapping.set(false);
     this.activeIndex.set(index);
+    if (wrapsForward) {
+      this.trackPosition.set(this.slideCount());
+    }
     this.elapsedMs.set(0);
+  }
+
+  protected onTrackTransitionEnd(event: TransitionEvent): void {
+    if (
+      event.target !== event.currentTarget ||
+      event.propertyName !== 'transform' ||
+      this.trackPosition() !== this.slideCount()
+    ) {
+      return;
+    }
+
+    this.isSnapping.set(true);
+    this.trackPosition.set(0);
   }
 
   protected onFocusOut(event: FocusEvent): void {
@@ -232,7 +260,7 @@ export class HeroSection {
   }
 
   private advance(): void {
-    this.select((this.activeIndex() + 1) % (this.profile().summary.length + 1));
+    this.select((this.activeIndex() + 1) % this.slideCount());
   }
 
   /** @returns A direct email URI for the profile's public address. */

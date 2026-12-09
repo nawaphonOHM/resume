@@ -453,7 +453,10 @@ describe('ResumePage', () => {
       element.querySelector<HTMLAnchorElement>('a.hero-secondary-action');
     const routerManagedLinks = Array.from(
       element.querySelectorAll<HTMLAnchorElement>('a[href^="/#"]'),
-    );
+    ).filter((link) => !link.closest('.hero-slide--clone'));
+    const realRouterLinks = fixture.debugElement
+      .queryAll(By.directive(RouterLink))
+      .filter(({ nativeElement }) => !(nativeElement as HTMLElement).closest('.hero-slide--clone'));
     const experienceSection = element.querySelector<HTMLElement>('#experience');
 
     const educationSection = element.querySelector<HTMLElement>('#education');
@@ -470,7 +473,7 @@ describe('ResumePage', () => {
     expect(heroExperienceAction?.getAttribute('href')).toBe('/#experience');
     expect(experienceSection).not.toBeNull();
     expect(routerManagedLinks).toHaveLength(7);
-    expect(fixture.debugElement.queryAll(By.directive(RouterLink))).toHaveLength(7);
+    expect(realRouterLinks).toHaveLength(7);
     expect(element.querySelector('nav a[href="/#profile"]')).toBeNull();
     for (const link of routerManagedLinks) {
       const href = link.getAttribute('href') ?? '';
@@ -866,12 +869,14 @@ describe('ResumePage', () => {
     const text = (selector: string): string =>
       element.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim() ?? '';
     const summaries = Array.from(
-      element.querySelectorAll('.summary-card mat-card-content > p'),
+      element.querySelectorAll(
+        '#about .hero-slide:not(.hero-slide--clone) .summary-card mat-card-content > p',
+      ),
     ).map((item) => item.textContent.trim());
     const heroClock = text('.hero-clock');
-    const heroKickers = Array.from(element.querySelectorAll('.hero-kicker-copy')).map((kicker) =>
-      kicker.textContent.replace(/\s+/g, ' ').trim(),
-    );
+    const heroKickers = Array.from(
+      element.querySelectorAll('#about .hero-slide:not(.hero-slide--clone) .hero-kicker-copy'),
+    ).map((kicker) => kicker.textContent.replace(/\s+/g, ' ').trim());
 
     expect(heroClock).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
     expect(heroKickers).toEqual([
@@ -1512,7 +1517,9 @@ describe('ResumePage', () => {
     expect(element.querySelector('app-hero-section')).not.toBeNull();
     expect(element.querySelector('app-summary-section')).toBeNull();
     expect(element.querySelector('#about')).not.toBeNull();
-    expect(element.querySelectorAll('#about .summary-card')).toHaveLength(RESUME.summary.length);
+    expect(
+      element.querySelectorAll('#about .hero-slide:not(.hero-slide--clone) .summary-card'),
+    ).toHaveLength(RESUME.summary.length);
     expect(element.querySelector('app-experience-timeline')).not.toBeNull();
     expect(element.querySelector('app-education-section')).not.toBeNull();
     expect(element.querySelector('app-profile-sidebar')).not.toBeNull();
@@ -1673,9 +1680,9 @@ describe('ResumePage live HTTP envelope integration', () => {
 
     // Verify all composed sections are rendered
     expect(element.querySelector('app-summary-section')).toBeNull();
-    expect(element.querySelectorAll('#about .summary-card')).toHaveLength(
-      fullResume.summary.length,
-    );
+    expect(
+      element.querySelectorAll('#about .hero-slide:not(.hero-slide--clone) .summary-card'),
+    ).toHaveLength(fullResume.summary.length);
     expect(element.querySelector('app-experience-timeline')).not.toBeNull();
     expect(element.querySelector('app-education-section')).not.toBeNull();
     expect(element.querySelector('app-profile-sidebar')).not.toBeNull();

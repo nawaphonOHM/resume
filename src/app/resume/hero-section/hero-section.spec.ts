@@ -202,6 +202,12 @@ function activeCarouselProgress(element: HTMLElement): number {
   return Number(progress ?? 0);
 }
 
+function dispatchTransitionEnd(target: HTMLElement, propertyName = 'transform'): void {
+  const event = new Event('transitionend', { bubbles: true });
+  Object.defineProperty(event, 'propertyName', { value: propertyName });
+  target.dispatchEvent(event);
+}
+
 describe('HeroSection', () => {
   let fixture: ComponentFixture<HeroSection> | null;
 
@@ -238,7 +244,9 @@ describe('HeroSection', () => {
     vi.setSystemTime(new Date('2026-01-02T01:04:05.000Z'));
 
     const element = renderHero().nativeElement as HTMLElement;
-    const kickerCopies = element.querySelectorAll('.hero-kicker-copy');
+    const kickerCopies = element.querySelectorAll(
+      '.hero-slide:not(.hero-slide--clone) .hero-kicker-copy',
+    );
     const clockElement = element.querySelector<HTMLElement>('.hero-clock');
 
     expect(kickerCopies).toHaveLength(2);
@@ -763,13 +771,22 @@ describe('HeroSection', () => {
   it('renders the introduction and every summary statement as accessible carousel slides', () => {
     const element = renderHero().nativeElement as HTMLElement;
     const section = element.querySelector<HTMLElement>('#about');
-    const slides = Array.from(element.querySelectorAll<HTMLElement>('.hero-slide'));
+    const slides = Array.from(
+      element.querySelectorAll<HTMLElement>('.hero-slide:not(.hero-slide--clone)'),
+    );
+    const clones = Array.from(element.querySelectorAll<HTMLElement>('.hero-slide--clone'));
     const tabs = Array.from(element.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     const panel = element.querySelector<HTMLElement>('.hero-viewport[role="tabpanel"]');
 
     expect(section?.getAttribute('aria-roledescription')).toBe('carousel');
     expect(section?.getAttribute('aria-labelledby')).toBe('hero-title');
     expect(slides).toHaveLength(resumeProfileFixture.summary.length + 1);
+    expect(clones).toHaveLength(2);
+    expect(clones.every((clone) => clone.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect(clones.every((clone) => clone.hasAttribute('inert'))).toBe(true);
+    expect(element.querySelectorAll('#hero-title')).toHaveLength(1);
+    expect(clones[0]?.querySelector('h1')?.hasAttribute('id')).toBe(false);
+    expect(clones[0]?.querySelectorAll('a').length).toBeGreaterThan(0);
     expect(tabs.map((tab) => tab.getAttribute('aria-label'))).toEqual([
       'Show introduction',
       ...resumeProfileFixture.summary.map(
@@ -802,6 +819,100 @@ describe('HeroSection', () => {
     vi.advanceTimersByTime(36_000);
     heroFixture.detectChanges();
     expect(activeCarouselIndex(element)).toBe(0);
+  });
+
+  it('wraps forward onto the intro clone and snaps back before the next advance', () => {
+    const heroFixture = renderHero();
+    const element = heroFixture.nativeElement as HTMLElement;
+    const tabs = element.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    const track = element.querySelector<HTMLElement>('.hero-track');
+
+    if (!track) {
+      throw new Error('Hero track not found');
+    }
+
+    tabs[tabs.length - 1].click();
+    heroFixture.detectChanges();
+    expect(activeCarouselIndex(element)).toBe(resumeProfileFixture.summary.length);
+    expect(track.style.getPropertyValue('--hero-active-index')).toBe(
+      String(resumeProfileFixture.summary.length),
+    );
+
+    vi.advanceTimersByTime(9_000);
+    heroFixture.detectChanges();
+    expect(activeCarouselIndex(element)).toBe(0);
+    expect(track.style.getPropertyValue('--hero-active-index')).toBe(
+      String(resumeProfileFixture.summary.length + 1),
+    );
+
+    dispatchTransitionEnd(track);
+    heroFixture.detectChanges();
+    expect(track.style.getPropertyValue('--hero-active-index')).toBe('0');
+    expect(track.classList.contains('hero-track--snapping')).toBe(true);
+
+    vi.advanceTimersByTime(9_000);
+    heroFixture.detectChanges();
+    expect(track.classList.contains('hero-track--snapping')).toBe(false);
+    expect(track.style.getPropertyValue('--hero-active-index')).toBe('1');
+  });
+
+  it('uses the forward clone only for a last-card to intro-dot selection', () => {
+    const heroFixture = renderHero();
+    const element = heroFixture.nativeElement as HTMLElement;
+    const tabs = element.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    const track = element.querySelector<HTMLElement>('.hero-track');
+
+    tabs[tabs.length - 1].click();
+    heroFixture.detectChanges();
+    tabs[0].click();
+    heroFixture.detectChanges();
+
+    expect(activeCarouselIndex(element)).toBe(0);
+    expect(track?.style.getPropertyValue('--hero-active-index')).toBe(
+      String(resumeProfileFixture.summary.length + 1),
+    );
+
+    tabs[tabs.length - 1].click();
+    heroFixture.detectChanges();
+    tabs[2].click();
+    heroFixture.detectChanges();
+
+    expect(activeCarouselIndex(element)).toBe(2);
+    expect(track?.style.getPropertyValue('--hero-active-index')).toBe('2');
+  });
+
+  it('ignores transition ends from other properties or descendants', () => {
+    const heroFixture = renderHero();
+    const element = heroFixture.nativeElement as HTMLElement;
+    const tabs = element.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    const track = element.querySelector<HTMLElement>('.hero-track');
+
+    if (!track) {
+      throw new Error('Hero track not found');
+    }
+
+    tabs[tabs.length - 1].click();
+    heroFixture.detectChanges();
+    tabs[0].click();
+    heroFixture.detectChanges();
+
+    dispatchTransitionEnd(track, 'opacity');
+    heroFixture.detectChanges();
+    expect(track.style.getPropertyValue('--hero-active-index')).toBe(
+      String(resumeProfileFixture.summary.length + 1),
+    );
+    expect(track.classList.contains('hero-track--snapping')).toBe(false);
+
+    const clone = track.querySelector<HTMLElement>('.hero-slide--clone');
+    if (!clone) {
+      throw new Error('Clone slide not found');
+    }
+    dispatchTransitionEnd(clone);
+    heroFixture.detectChanges();
+    expect(track.style.getPropertyValue('--hero-active-index')).toBe(
+      String(resumeProfileFixture.summary.length + 1),
+    );
+    expect(track.classList.contains('hero-track--snapping')).toBe(false);
   });
 
   it('fills progress over nine seconds and resets the countdown after selecting a slide', () => {
@@ -907,6 +1018,26 @@ describe('HeroSection', () => {
     vi.advanceTimersByTime(9_000);
     heroFixture.detectChanges();
     expect(activeCarouselIndex(element)).toBe(0);
+  });
+
+  it('wraps directly to the real introduction when reduced motion is preferred', () => {
+    setMotionPreference(true);
+    const heroFixture = renderHero();
+    const element = heroFixture.nativeElement as HTMLElement;
+    const tabs = element.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    const track = element.querySelector<HTMLElement>('.hero-track');
+    const playback = element.querySelector<HTMLButtonElement>('.hero-carousel-playback');
+
+    playback?.click();
+    heroFixture.detectChanges();
+    tabs[tabs.length - 1].click();
+    heroFixture.detectChanges();
+    tabs[0].click();
+    heroFixture.detectChanges();
+
+    expect(activeCarouselIndex(element)).toBe(0);
+    expect(track?.style.getPropertyValue('--hero-active-index')).toBe('0');
+    expect(track?.classList.contains('hero-track--snapping')).toBe(false);
   });
 
   it('keeps a single introduction slide without controls or a progress timer for an empty summary', () => {
