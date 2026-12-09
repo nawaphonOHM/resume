@@ -775,18 +775,28 @@ describe('HeroSection', () => {
       element.querySelectorAll<HTMLElement>('.hero-slide:not(.hero-slide--clone)'),
     );
     const clones = Array.from(element.querySelectorAll<HTMLElement>('.hero-slide--clone'));
+    const track = element.querySelector<HTMLElement>('.hero-track');
     const tabs = Array.from(element.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     const panel = element.querySelector<HTMLElement>('.hero-viewport[role="tabpanel"]');
 
     expect(section?.getAttribute('aria-roledescription')).toBe('carousel');
     expect(section?.getAttribute('aria-labelledby')).toBe('hero-title');
     expect(slides).toHaveLength(resumeProfileFixture.summary.length + 1);
-    expect(clones).toHaveLength(2);
+    expect(clones).toHaveLength(5);
     expect(clones.every((clone) => clone.getAttribute('aria-hidden') === 'true')).toBe(true);
     expect(clones.every((clone) => clone.hasAttribute('inert'))).toBe(true);
     expect(element.querySelectorAll('#hero-title')).toHaveLength(1);
-    expect(clones[0]?.querySelector('h1')?.hasAttribute('id')).toBe(false);
-    expect(clones[0]?.querySelectorAll('a').length).toBeGreaterThan(0);
+    expect(
+      element.querySelector('.hero-slide--clone app-hero-intro-slide h1')?.hasAttribute('id'),
+    ).toBe(false);
+    expect(
+      element.querySelector('.hero-slide--clone app-hero-intro-slide')?.querySelectorAll('a')
+        .length,
+    ).toBeGreaterThan(0);
+    expect(track?.style.getPropertyValue('--hero-leading-clones')).toBe('2');
+    expect(
+      element.querySelector('.hero-slide--intro')?.classList.contains('hero-slide--clone'),
+    ).toBe(false);
     expect(tabs.map((tab) => tab.getAttribute('aria-label'))).toEqual([
       'Show introduction',
       ...resumeProfileFixture.summary.map(
@@ -801,6 +811,43 @@ describe('HeroSection', () => {
       slides.length - 1,
     );
     expect(slides.filter((slide) => slide.hasAttribute('inert'))).toHaveLength(slides.length - 1);
+  });
+
+  it('renders cyclic neighbors before and after the real slides', () => {
+    const element = renderHero().nativeElement as HTMLElement;
+    const leadingClones = Array.from(
+      element.querySelectorAll<HTMLElement>('.hero-slide--clone'),
+    ).slice(0, 2);
+    const trailingClones = Array.from(
+      element.querySelectorAll<HTMLElement>('.hero-slide--clone'),
+    ).slice(2);
+
+    expect(
+      leadingClones.map((slide) => slide.querySelector('.summary-number')?.textContent.trim()),
+    ).toEqual(['03', '04']);
+    expect(trailingClones[0]?.querySelector('app-hero-intro-slide')).not.toBeNull();
+    expect(
+      trailingClones
+        .slice(1)
+        .map((slide) => slide.querySelector('.summary-number')?.textContent.trim()),
+    ).toEqual(['01', '02']);
+    expect(
+      element.querySelectorAll<HTMLElement>('.hero-slide--intro:not(.hero-slide--clone)'),
+    ).toHaveLength(1);
+  });
+
+  it('creates a valid repeated edge cycle for a single summary statement', () => {
+    const profile = { ...resumeProfileFixture, summary: [resumeProfileFixture.summary[0]] };
+    const element = renderHero(profile).nativeElement as HTMLElement;
+    const clones = Array.from(element.querySelectorAll<HTMLElement>('.hero-slide--clone'));
+
+    expect(clones).toHaveLength(5);
+    expect(
+      clones.map((slide) => slide.querySelector('.summary-number')?.textContent.trim()),
+    ).toEqual([undefined, '01', undefined, '01', undefined]);
+    expect(clones.filter((slide) => slide.querySelector('app-hero-intro-slide'))).toHaveLength(3);
+    expect(clones.every((clone) => clone.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect(clones.every((clone) => clone.hasAttribute('inert'))).toBe(true);
   });
 
   it('auto-advances every nine seconds and wraps back to the introduction', () => {
@@ -1088,6 +1135,8 @@ describe('HeroSection', () => {
         .join('\n');
       expect(combinedCss).toContain('@media print');
       expect(combinedCss).toContain('prefers-reduced-motion');
+      expect(combinedCss).toContain('margin-inline: calc(50% - 50vw)');
+      expect(combinedCss).toContain('padding-inline: calc(50vw - 50%)');
       expect(combinedCss).not.toMatch(/min-height:\s*min\(40rem/);
 
       vi.useRealTimers();
