@@ -1,0 +1,93 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.summary-card {
+  --mat-card-outlined-container-color: color-mix(
+    in srgb,
+    var(--resume-surface) 94%,
+    var(--resume-brand-soft)
+  );
+  --mat-card-outlined-outline-color: var(--resume-border);
+  min-height: 20rem;
+  border-radius: 1.75rem;
+  color: var(--resume-text);
+}
+
+.summary-card mat-card-content {
+  display: flex;
+  min-height: 20rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.summary-kicker {
+  color: var(--resume-accent);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.summary-number {
+  display: block;
+  color: var(--resume-accent);
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+.summary-card p {
+  max-width: 30ch;
+  margin: 0;
+  color: var(--resume-text);
+  font-size: clamp(1.35rem, 3vw, 2.25rem);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+
+@media print {
+  .summary-card {
+    min-height: 0;
+    border-radius: 2.5mm;
+    break-inside: avoid;
+  }
+
+  .summary-card mat-card-content {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2.5mm;
+    min-height: 0;
+    padding: 3mm;
+  }
+
+  .summary-kicker {
+    grid-column: 1 / -1;
+    font-size: 6.5pt;
+  }
+
+  .summary-number {
+    display: grid;
+    width: 7mm;
+    height: 7mm;
+    place-items: center;
+    border-radius: 1.5mm;
+    background: var(--resume-brand-soft);
+    color: var(--resume-brand);
+    font-size: 6pt;
+    letter-spacing: 0.08em;
+  }
+
+  .summary-card p {
+    max-width: none;
+    font-size: 8pt;
+    letter-spacing: normal;
+    line-height: 1.35;
+  }
+}

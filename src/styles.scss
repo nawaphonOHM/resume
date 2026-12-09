@@ -436,6 +436,34 @@ a {
     display: none !important;
   }
 
+  app-hero-section .hero-carousel-content {
+    margin-top: 0 !important;
+  }
+
+  app-hero-section .hero-viewport {
+    overflow: visible !important;
+  }
+
+  app-hero-section .hero-track {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 2.5mm !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  app-hero-section .hero-slide {
+    flex: none !important;
+  }
+
+  app-hero-section .hero-slide:first-child {
+    grid-column: 1 / -1 !important;
+  }
+
+  app-hero-section .hero-slide > .hero-section {
+    min-height: 0 !important;
+  }
+
   app-hero-section .hero-visual,
   app-hero-section .flex {
     display: none !important;
