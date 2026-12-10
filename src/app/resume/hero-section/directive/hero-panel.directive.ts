@@ -1,9 +1,10 @@
-import { Directive, ElementRef, inject } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, inject } from '@angular/core';
 import { MatTabNavPanel } from '@angular/material/tabs';
+
+import { HeroTabPanelRegistry } from '../service/hero-tab-panel-registry.service.ts';
 
 @Directive({
   selector: '[appHeroPanelDirective]',
-  exportAs: 'appHeroPanel',
 })
 export class HeroPanelDirective {
   /** Material tab panel instance associated with this host element. */
@@ -13,5 +14,13 @@ export class HeroPanelDirective {
 
   get heroPanelElement(): ElementRef<HTMLElement> {
     return this._heroPanelElement;
+  }
+
+  constructor() {
+    const registry = inject(HeroTabPanelRegistry);
+    registry.register(this.tabPanel);
+    inject(DestroyRef).onDestroy(() => {
+      registry.unregister(this.tabPanel);
+    });
   }
 }
