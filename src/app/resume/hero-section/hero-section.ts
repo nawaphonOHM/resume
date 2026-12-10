@@ -30,6 +30,7 @@ import { statusFaviconForStatusColor } from '../../helper/injection-token/prefix
 import { HeroCarouselControls } from './hero-carousel-controls/hero-carousel-controls.ts';
 import { HeroControlsDock } from './hero-controls-dock/hero-controls-dock.ts';
 import { HeroPanelDirective } from './directive/hero-panel.directive.ts';
+import { HeroTabPanelRegistry } from './service/hero-tab-panel-registry.service.ts';
 import { HeroIntroSlide } from './hero-intro-slide/hero-intro-slide.ts';
 import { HeroSummaryCard } from './hero-summary-card/hero-summary-card.ts';
 import { HERO_EDGE_CLONE_COUNT } from '../../helper/injection-token/hero-edge-clone-count.variable.ts';
@@ -74,6 +75,7 @@ import { HERO_EDGE_CLONE_COUNT } from '../../helper/injection-token/hero-edge-cl
   ],
   templateUrl: './hero-section.html',
   styleUrl: './hero-section.scss',
+  providers: [HeroTabPanelRegistry],
 })
 export class HeroSection {
   private readonly destroyRef = inject(DestroyRef);

@@ -5,17 +5,14 @@ import axe from 'axe-core';
 
 import { HeroCarouselControls } from './hero-carousel-controls.ts';
 import { HeroPanelDirective } from '../directive/hero-panel.directive.ts';
+import { HeroTabPanelRegistry } from '../service/hero-tab-panel-registry.service.ts';
 
 @Component({
   imports: [HeroCarouselControls, HeroPanelDirective, MatTabsModule],
+  providers: [HeroTabPanelRegistry],
   template: `
-    <mat-tab-nav-panel
-      appHeroPanelDirective
-      #heroPanel="appHeroPanel"
-      aria-label="Test carousel panel"
-    ></mat-tab-nav-panel>
+    <mat-tab-nav-panel appHeroPanelDirective aria-label="Test carousel panel"></mat-tab-nav-panel>
     <app-hero-carousel-controls
-      [tabPanel]="heroPanel.tabPanel"
       [summaryCount]="2"
       [activeIndex]="1"
       [progress]="0.4"
@@ -40,6 +37,7 @@ describe('HeroCarouselControls', () => {
 
     const host = fixture.nativeElement as HTMLElement;
     const tabs = host.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    const panel = host.querySelector<HTMLElement>('[role="tabpanel"]');
 
     expect(host.querySelector('[role="tablist"]')).not.toBeNull();
     expect(tabs).toHaveLength(3);
@@ -47,7 +45,8 @@ describe('HeroCarouselControls', () => {
     expect(tabs[1].getAttribute('aria-label')).toBe('Show summary 1 of 2');
     expect(tabs[2].getAttribute('aria-label')).toBe('Show summary 2 of 2');
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
-    expect(host.querySelector('[role="tabpanel"]')).not.toBeNull();
+    expect(panel).not.toBeNull();
+    expect(tabs[1].getAttribute('aria-controls')).toBe(panel?.id);
   });
 
   it('emits the selected slide index when a tab is activated', () => {
