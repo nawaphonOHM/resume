@@ -3,16 +3,29 @@
  */
 import { TestBed } from '@angular/core/testing';
 import axe from 'axe-core';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { ProfileSidebar } from './profile-sidebar';
 import { resumeProfileFixture } from '../../../../test/fixtures/resume-profile.ts';
+import {
+  createResumeDataServiceStub,
+  provideResumeDataServiceStub,
+  type ResumeDataServiceStub,
+} from '../../../../test/fixtures/resume-data-service-stub.ts';
 
 describe('ProfileSidebar', () => {
+  let resumeDataStub: ResumeDataServiceStub;
+
+  beforeEach(() => {
+    resumeDataStub = createResumeDataServiceStub(resumeProfileFixture);
+    TestBed.configureTestingModule({
+      providers: [provideResumeDataServiceStub(resumeDataStub)],
+    });
+  });
+
   it('renders skill chips matching the profile skills array', () => {
     const fullData = resumeProfileFixture;
     const fixture = TestBed.createComponent(ProfileSidebar);
-    fixture.componentRef.setInput('profile', fullData);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -25,7 +38,6 @@ describe('ProfileSidebar', () => {
   it('renders skills without profile details or external links', () => {
     const fullData = resumeProfileFixture;
     const fixture = TestBed.createComponent(ProfileSidebar);
-    fixture.componentRef.setInput('profile', fullData);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -40,9 +52,7 @@ describe('ProfileSidebar', () => {
   });
 
   it('preserves section landmark and ARIA label associations', () => {
-    const fullData = resumeProfileFixture;
     const fixture = TestBed.createComponent(ProfileSidebar);
-    fixture.componentRef.setInput('profile', fullData);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -57,7 +67,6 @@ describe('ProfileSidebar', () => {
 
   it('passes axe checks for the Skills landmark', async () => {
     const fixture = TestBed.createComponent(ProfileSidebar);
-    fixture.componentRef.setInput('profile', resumeProfileFixture);
     fixture.detectChanges();
 
     const main = document.createElement('main');
@@ -67,5 +76,14 @@ describe('ProfileSidebar', () => {
     main.remove();
 
     expect(violations).toEqual([]);
+  });
+
+  it('renders nothing while skills data is unavailable', () => {
+    resumeDataStub.profile.set(undefined);
+    const fixture = TestBed.createComponent(ProfileSidebar);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('aside')).toBeNull();
   });
 });

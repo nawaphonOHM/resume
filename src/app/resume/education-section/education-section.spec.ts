@@ -3,16 +3,29 @@
  * senior project links, and accessibility semantics.
  */
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { EducationSection } from './education-section';
 import { resumeProfileFixture } from '../../../../test/fixtures/resume-profile.ts';
+import {
+  createResumeDataServiceStub,
+  provideResumeDataServiceStub,
+  type ResumeDataServiceStub,
+} from '../../../../test/fixtures/resume-data-service-stub.ts';
 
 describe('EducationSection', () => {
+  let resumeDataStub: ResumeDataServiceStub;
+
+  beforeEach(() => {
+    resumeDataStub = createResumeDataServiceStub(resumeProfileFixture);
+    TestBed.configureTestingModule({
+      providers: [provideResumeDataServiceStub(resumeDataStub)],
+    });
+  });
+
   it('renders degree, institution, period, and GPAX correctly', () => {
     const fullData = resumeProfileFixture;
     const fixture = TestBed.createComponent(EducationSection);
-    fixture.componentRef.setInput('education', fullData.education);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -28,7 +41,6 @@ describe('EducationSection', () => {
   it('renders senior project name and external repository link', () => {
     const fullData = resumeProfileFixture;
     const fixture = TestBed.createComponent(EducationSection);
-    fixture.componentRef.setInput('education', fullData.education);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -46,9 +58,7 @@ describe('EducationSection', () => {
   });
 
   it('preserves section landmark and ARIA heading associations', () => {
-    const fullData = resumeProfileFixture;
     const fixture = TestBed.createComponent(EducationSection);
-    fixture.componentRef.setInput('education', fullData.education);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -60,5 +70,14 @@ describe('EducationSection', () => {
 
     const heading = element.querySelector('#education-title');
     expect(heading?.textContent.trim()).toBe('Education');
+  });
+
+  it('renders nothing while education data is unavailable', () => {
+    resumeDataStub.profile.set(undefined);
+    const fixture = TestBed.createComponent(EducationSection);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('section#education')).toBeNull();
   });
 });

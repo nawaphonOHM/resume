@@ -7,6 +7,7 @@ import {
   APP_BOOTSTRAP_LISTENER,
   ApplicationRef,
   ErrorHandler,
+  Injector,
   signal,
   type WritableSignal,
 } from '@angular/core';
@@ -51,6 +52,11 @@ import type { BrandLogo } from '../../helper/interface/brand-logo/brand-logo.int
 import { ResumePdfConfirmDialog } from './dialog/resume-pdf-confirm-dialog/resume-pdf-confirm-dialog.ts';
 import { ResumePdfService } from './service/resume-pdf/resume-pdf.service.ts';
 import { resumeProfileFixture } from '../../../../test/fixtures/resume-profile.ts';
+import {
+  createResumeDataServiceStub,
+  provideResumeDataServiceStub,
+  type ResumeDataServiceStub,
+} from '../../../../test/fixtures/resume-data-service-stub.ts';
 import { COLD_START_TEST_TIMEOUT_MS } from '../../../../test/timeouts.ts';
 
 const FIXTURE_ASSET_ORIGIN = 'https://assets.example.com';
@@ -186,10 +192,11 @@ describe('ResumePage', () => {
   let handleError: ReturnType<typeof vi.fn<ErrorHandler['handleError']>>;
 
   /** ResumeDataService mock signals and reload spy. */
-  let mockResumeProfile: WritableSignal<ResumeProfile | undefined>;
-  let mockIsLoading: WritableSignal<boolean>;
-  let mockHasError: WritableSignal<boolean>;
-  let reloadAllSpy: ReturnType<typeof vi.fn>;
+  let resumeDataStub: ResumeDataServiceStub;
+  let mockResumeProfile: ResumeDataServiceStub['profile'];
+  let mockIsLoading: ResumeDataServiceStub['isLoading'];
+  let mockHasError: ResumeDataServiceStub['hasError'];
+  let reloadAllSpy: ResumeDataServiceStub['reloadAll'];
 
   beforeEach(async () => {
     scrollEvents = new Subject<void>();
@@ -222,10 +229,11 @@ describe('ResumePage', () => {
     isAvailable = signal<boolean | null>(true);
     handleError = vi.fn<ErrorHandler['handleError']>();
 
-    mockResumeProfile = signal<ResumeProfile | undefined>(undefined);
-    mockIsLoading = signal(false);
-    mockHasError = signal(false);
-    reloadAllSpy = vi.fn();
+    resumeDataStub = createResumeDataServiceStub();
+    mockResumeProfile = resumeDataStub.profile;
+    mockIsLoading = resumeDataStub.isLoading;
+    mockHasError = resumeDataStub.hasError;
+    reloadAllSpy = resumeDataStub.reloadAll;
 
     await TestBed.configureTestingModule({
       deferBlockBehavior: DeferBlockBehavior.Manual,
@@ -251,17 +259,12 @@ describe('ResumePage', () => {
         { provide: LogoContrastService, useValue: { optimize } },
         { provide: ResumePdfService, useValue: { download, isAvailable } },
         { provide: ErrorHandler, useValue: { handleError } },
-        {
-          provide: ResumeDataService,
-          useValue: {
-            profile: mockResumeProfile,
-            isLoading: mockIsLoading,
-            hasError: mockHasError,
-            reloadAll: reloadAllSpy,
-          },
-        },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(ResumePage, {
+        set: { providers: [provideResumeDataServiceStub(resumeDataStub)] },
+      })
+      .compileComponents();
 
     RESUME = resumeProfileFixture;
     mockResumeProfile.set(RESUME);
@@ -293,6 +296,13 @@ describe('ResumePage', () => {
       'resume-theme-dark',
       'resume-theme-transitioning',
     );
+  });
+
+  it('resolves ResumeDataService from the page injector, not the root injector', () => {
+    const fixture = TestBed.createComponent(ResumePage);
+
+    expect(TestBed.inject(Injector).get(ResumeDataService, null)).toBeNull();
+    expect(fixture.debugElement.injector.get(ResumeDataService)).toBe(resumeDataStub);
   });
 
   it(

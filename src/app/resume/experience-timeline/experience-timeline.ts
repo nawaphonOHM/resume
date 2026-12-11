@@ -1,13 +1,13 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, inject, input } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 
 import { ImageZoomDirective } from '../../helper/directive/image-zome/image-zoom.directive.ts';
+import { ResumeDataService } from '../../helper/core/resume-data.service.ts';
 import { TechnologyIconComponent } from './technology-icon/technology-icon.ts';
-import type { Experience } from '../../helper/interface/experience/experience.interface.ts';
 import { resolveTechnologyIcon } from '../../helper/injection-token/resolve-technology-icon.function.ts';
 
 /** Renders ordered employment records with client relationships and technology metadata. */
@@ -26,11 +26,11 @@ import { resolveTechnologyIcon } from '../../helper/injection-token/resolve-tech
   styleUrl: './experience-timeline.scss',
 })
 export class ExperienceTimeline {
-  /** Employment history to display in its supplied, typically newest-first order. */
-  readonly experience = input.required<readonly Experience[]>();
+  private readonly resumeData = inject(ResumeDataService);
 
-  /** Lead text displayed above the employment history. */
-  readonly experienceSummary = input.required<string>();
+  /** Employment history and lead text displayed in the timeline. */
+  protected readonly experience = this.resumeData.experience;
+  protected readonly experienceSummary = this.resumeData.experienceSummary;
 
   /** Exact-label icon lookup exposed to the template; absence selects its generic fallback. */
   private readonly resolveTechnologyIcon = inject(resolveTechnologyIcon);

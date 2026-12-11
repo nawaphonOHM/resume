@@ -20,6 +20,7 @@ import { EducationSection } from '../education-section/education-section';
 import { ExperienceTimeline } from '../experience-timeline/experience-timeline';
 import { HeroSection } from '../hero-section/hero-section';
 import { ProfileSidebar } from '../profile-sidebar/profile-sidebar';
+import { ResumeFooter } from '../resume-footer/resume-footer';
 import { ResumeNavigation } from '../resume-navigation/resume-navigation';
 import type { ResumeSectionId } from '../../helper/type/resume-section-id.type.ts';
 import { RESUME_SECTIONS } from '../../helper/injection-token/prefix/resume/resume-sections.variable.ts';
@@ -63,9 +64,11 @@ import type { ResumePdfConfirmDialogResult } from '../../helper/type/resume-pdf-
     MatProgressBar,
     MatProgressSpinner,
     ProfileSidebar,
+    ResumeFooter,
     ResumeNavigation,
     RouterLink,
   ],
+  providers: [ResumeDataService],
   templateUrl: './resume-page.html',
   styleUrl: './resume-page.scss',
   host: {
@@ -87,8 +90,8 @@ export default class ResumePage {
   private readonly sectionActivationRatio = inject(SECTION_ACTIVATION_RATIO);
   private readonly resumeDataService = inject(ResumeDataService);
 
-  /** Canonical profile aggregated reactively from ResumeDataService. */
-  protected readonly profile = this.resumeDataService.profile;
+  /** Whether all résumé data has resolved successfully. */
+  protected readonly isReady = this.resumeDataService.isReady;
 
   /** Whether resume data resources are currently being fetched. */
   protected readonly isLoading = this.resumeDataService.isLoading;

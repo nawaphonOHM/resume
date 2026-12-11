@@ -21,7 +21,7 @@ import { UNWRAP_API_RESPONSE } from '../injection-token/prefix/unwrap/unwrap-api
  * using Angular's `httpResource` API. Requests carry the `X-Api-Type: resume-data` header
  * and aggregate into a unified `profile` signal once all resources resolve.
  */
-@Service()
+@Service({ autoProvided: false })
 export class ResumeDataService {
   private readonly baseUrl = inject(RESUME_DATA_API_BASE_URL);
   private readonly urlBuilder = inject(assetUrlBuilder);
@@ -31,7 +31,7 @@ export class ResumeDataService {
   private readonly unwrapResponse = inject(UNWRAP_API_RESPONSE);
 
   /** Resource for candidate display name. */
-  readonly names = httpResource<string>(
+  private readonly namesResource = httpResource<string>(
     () => ({
       url: `${this.baseUrl}/api/v1/names`,
       headers: { 'X-Api-Type': 'resume-data' },
@@ -40,7 +40,7 @@ export class ResumeDataService {
   );
 
   /** Resource for candidate professional headline. */
-  readonly titles = httpResource<string>(
+  private readonly titlesResource = httpResource<string>(
     () => ({
       url: `${this.baseUrl}/api/v1/titles`,
       headers: { 'X-Api-Type': 'resume-data' },
@@ -49,7 +49,7 @@ export class ResumeDataService {
   );
 
   /** Resource for candidate professional summary records. */
-  readonly summaries = httpResource<readonly ResumeSummary[]>(
+  private readonly summariesResource = httpResource<readonly ResumeSummary[]>(
     () => ({
       url: `${this.baseUrl}/api/v2/summaries`,
       headers: { 'X-Api-Type': 'resume-data' },
@@ -63,7 +63,7 @@ export class ResumeDataService {
   );
 
   /** Resource for candidate contact and personal details. */
-  readonly details = httpResource<ResumeDetails>(
+  private readonly detailsResource = httpResource<ResumeDetails>(
     () => ({
       url: `${this.baseUrl}/api/v1/details`,
       headers: { 'X-Api-Type': 'resume-data' },
@@ -72,7 +72,7 @@ export class ResumeDataService {
   );
 
   /** Resource for candidate external links and brand metadata. */
-  readonly links = httpResource<readonly ResumeLink[]>(
+  private readonly linksResource = httpResource<readonly ResumeLink[]>(
     () => ({
       url: `${this.baseUrl}/api/v1/links`,
       headers: { 'X-Api-Type': 'resume-data' },
@@ -81,7 +81,7 @@ export class ResumeDataService {
   );
 
   /** Resource for candidate curated skill tags. */
-  readonly skills = httpResource<readonly string[]>(
+  private readonly skillsResource = httpResource<readonly string[]>(
     () => ({
       url: `${this.baseUrl}/api/v1/skills`,
       headers: { 'X-Api-Type': 'resume-data' },
@@ -90,7 +90,7 @@ export class ResumeDataService {
   );
 
   /** Resource for candidate employment experiences. */
-  readonly experiences = httpResource<readonly Experience[]>(
+  private readonly experiencesResource = httpResource<readonly Experience[]>(
     () => ({
       url: `${this.baseUrl}/api/v1/experiences`,
       headers: { 'X-Api-Type': 'resume-data' },
@@ -99,7 +99,7 @@ export class ResumeDataService {
   );
 
   /** Resource for candidate highest education record. */
-  readonly educations = httpResource<ResumeEducation>(
+  private readonly educationsResource = httpResource<ResumeEducation>(
     () => ({
       url: `${this.baseUrl}/api/v1/educations`,
       headers: { 'X-Api-Type': 'resume-data' },
@@ -108,7 +108,7 @@ export class ResumeDataService {
   );
 
   /** Resource for the experience timeline lead. */
-  readonly experienceSummary = httpResource<string>(
+  private readonly experienceSummaryResource = httpResource<string>(
     () => ({
       url: `${this.baseUrl}/api/v1/experiences/summary`,
       headers: { 'X-Api-Type': 'resume-data' },
@@ -128,29 +128,29 @@ export class ResumeDataService {
   /** Whether any resource is currently loading. */
   readonly isLoading = computed<boolean>(
     () =>
-      this.names.isLoading() ||
-      this.titles.isLoading() ||
-      this.summaries.isLoading() ||
-      this.details.isLoading() ||
-      this.links.isLoading() ||
-      this.skills.isLoading() ||
-      this.experiences.isLoading() ||
-      this.educations.isLoading() ||
-      this.experienceSummary.isLoading(),
+      this.namesResource.isLoading() ||
+      this.titlesResource.isLoading() ||
+      this.summariesResource.isLoading() ||
+      this.detailsResource.isLoading() ||
+      this.linksResource.isLoading() ||
+      this.skillsResource.isLoading() ||
+      this.experiencesResource.isLoading() ||
+      this.educationsResource.isLoading() ||
+      this.experienceSummaryResource.isLoading(),
   );
 
   /** Whether any resource encountered an error during fetch. */
   readonly hasError = computed<boolean>(
     () =>
-      this.names.error() !== undefined ||
-      this.titles.error() !== undefined ||
-      this.summaries.error() !== undefined ||
-      this.details.error() !== undefined ||
-      this.links.error() !== undefined ||
-      this.skills.error() !== undefined ||
-      this.experiences.error() !== undefined ||
-      this.educations.error() !== undefined ||
-      this.experienceSummary.error() !== undefined,
+      this.namesResource.error() !== undefined ||
+      this.titlesResource.error() !== undefined ||
+      this.summariesResource.error() !== undefined ||
+      this.detailsResource.error() !== undefined ||
+      this.linksResource.error() !== undefined ||
+      this.skillsResource.error() !== undefined ||
+      this.experiencesResource.error() !== undefined ||
+      this.educationsResource.error() !== undefined ||
+      this.experienceSummaryResource.error() !== undefined,
   );
 
   /**
@@ -161,15 +161,15 @@ export class ResumeDataService {
    */
   readonly error = computed<unknown>(
     () =>
-      this.names.error() ??
-      this.titles.error() ??
-      this.summaries.error() ??
-      this.details.error() ??
-      this.links.error() ??
-      this.skills.error() ??
-      this.experiences.error() ??
-      this.educations.error() ??
-      this.experienceSummary.error(),
+      this.namesResource.error() ??
+      this.titlesResource.error() ??
+      this.summariesResource.error() ??
+      this.detailsResource.error() ??
+      this.linksResource.error() ??
+      this.skillsResource.error() ??
+      this.experiencesResource.error() ??
+      this.educationsResource.error() ??
+      this.experienceSummaryResource.error(),
   );
 
   /**
@@ -180,15 +180,15 @@ export class ResumeDataService {
    */
   readonly progress = computed<number>(() => {
     const loadedCount =
-      Number(this.names.hasValue()) +
-      Number(this.titles.hasValue()) +
-      Number(this.summaries.hasValue()) +
-      Number(this.details.hasValue()) +
-      Number(this.links.hasValue()) +
-      Number(this.skills.hasValue()) +
-      Number(this.experiences.hasValue()) +
-      Number(this.educations.hasValue()) +
-      Number(this.experienceSummary.hasValue());
+      Number(this.namesResource.hasValue()) +
+      Number(this.titlesResource.hasValue()) +
+      Number(this.summariesResource.hasValue()) +
+      Number(this.detailsResource.hasValue()) +
+      Number(this.linksResource.hasValue()) +
+      Number(this.skillsResource.hasValue()) +
+      Number(this.experiencesResource.hasValue()) +
+      Number(this.educationsResource.hasValue()) +
+      Number(this.experienceSummaryResource.hasValue());
 
     return (loadedCount / 9) * 100;
   });
@@ -199,21 +199,21 @@ export class ResumeDataService {
    */
   readonly profile = computed<ResumeProfile | undefined>(() => {
     if (
-      !this.names.hasValue() ||
-      !this.titles.hasValue() ||
-      !this.summaries.hasValue() ||
-      !this.details.hasValue() ||
-      !this.links.hasValue() ||
-      !this.skills.hasValue() ||
-      !this.experiences.hasValue() ||
-      !this.educations.hasValue() ||
-      !this.experienceSummary.hasValue()
+      !this.namesResource.hasValue() ||
+      !this.titlesResource.hasValue() ||
+      !this.summariesResource.hasValue() ||
+      !this.detailsResource.hasValue() ||
+      !this.linksResource.hasValue() ||
+      !this.skillsResource.hasValue() ||
+      !this.experiencesResource.hasValue() ||
+      !this.educationsResource.hasValue() ||
+      !this.experienceSummaryResource.hasValue()
     ) {
       return undefined;
     }
 
     // Keep canonical records referentially stable so dependent computeds and @for tracking stay quiet.
-    const links = this.links.value().map((link) => {
+    const links = this.linksResource.value().map((link) => {
       if (!link.logo || typeof link.logo !== 'object') {
         return link;
       }
@@ -221,7 +221,7 @@ export class ResumeDataService {
       const logo = this.normalizeLinkLogo(link.logo);
       return logo === link.logo ? link : { ...link, logo };
     });
-    const experience = this.experiences.value().map((record) => {
+    const experience = this.experiencesResource.value().map((record) => {
       const companyLogo = record.companyLogo;
       const normalizedCompanyLogo = this.normalizeProjectLogo(companyLogo);
       const client = record.client;
@@ -245,24 +245,42 @@ export class ResumeDataService {
         ...(normalizedClient ? { client: normalizedClient } : {}),
       };
     });
-    const education = this.educations.value();
+    const education = this.educationsResource.value();
     const institutionLogo = this.normalizeProjectLogo(education.institutionLogo);
 
     return {
-      name: this.names.value(),
-      title: this.titles.value(),
-      summary: this.summaries.value(),
-      details: this.details.value(),
+      name: this.namesResource.value(),
+      title: this.titlesResource.value(),
+      summary: this.summariesResource.value(),
+      details: this.detailsResource.value(),
       links,
-      skills: this.skills.value(),
+      skills: this.skillsResource.value(),
       experience,
-      experienceSummary: this.experienceSummary.value(),
+      experienceSummary: this.experienceSummaryResource.value(),
       education:
         institutionLogo === education.institutionLogo
           ? education
           : { ...education, institutionLogo },
     };
   });
+
+  /** Whether all résumé resources have resolved into the canonical profile. */
+  readonly isReady = computed(() => this.profile() !== undefined);
+
+  /** Candidate's external links, or an empty list until the profile is ready. */
+  readonly links = computed<readonly ResumeLink[]>(() => this.profile()?.links ?? []);
+
+  /** Candidate's skill tags, or undefined until the profile is ready. */
+  readonly skills = computed(() => this.profile()?.skills);
+
+  /** Candidate's normalized work history, or undefined until the profile is ready. */
+  readonly experience = computed(() => this.profile()?.experience);
+
+  /** Candidate's experience section summary, or undefined until the profile is ready. */
+  readonly experienceSummary = computed(() => this.profile()?.experienceSummary);
+
+  /** Candidate's normalized education record, or undefined until the profile is ready. */
+  readonly education = computed(() => this.profile()?.education);
 
   private normalizeProjectLogo<T extends BrandLogo>(logo: T): T {
     const fileName = this.projectLogoFileNameFromSource(logo.src);
@@ -278,14 +296,14 @@ export class ResumeDataService {
    * Triggers a reload on all 9 underlying HTTP resources.
    */
   reloadAll(): void {
-    this.names.reload();
-    this.titles.reload();
-    this.summaries.reload();
-    this.details.reload();
-    this.links.reload();
-    this.skills.reload();
-    this.experiences.reload();
-    this.educations.reload();
-    this.experienceSummary.reload();
+    this.namesResource.reload();
+    this.titlesResource.reload();
+    this.summariesResource.reload();
+    this.detailsResource.reload();
+    this.linksResource.reload();
+    this.skillsResource.reload();
+    this.experiencesResource.reload();
+    this.educationsResource.reload();
+    this.experienceSummaryResource.reload();
   }
 }
