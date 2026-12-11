@@ -5,7 +5,6 @@ import {
   computed,
   effect,
   inject,
-  input,
   linkedSignal,
   signal,
   type WritableSignal,
@@ -13,7 +12,7 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { MatTabsModule } from '@angular/material/tabs';
 
-import type { ResumeProfile } from '../../helper/interface/resume-profile/resume-profile.interface.ts';
+import { ResumeDataService } from '../../helper/core/resume-data.service.ts';
 import { CLOCK_UPDATE_INTERVAL_MS } from '../../helper/injection-token/clock-update-interval-ms.variable.ts';
 import {
   HERO_CAROUSEL_AUTO_ADVANCE_MS,
@@ -93,12 +92,14 @@ export class HeroSection {
   /** Transition style selected once for this component instance. */
   protected readonly clockTransition = inject(heroClockTransitionPicker)();
 
+  private readonly resumeData = inject(ResumeDataService);
+
   /** Complete profile supplying the candidate identity and public contact details. */
-  readonly profile = input.required<ResumeProfile>();
+  protected readonly profile = this.resumeData.profile;
 
   private readonly heroEdgeCloneCount = inject(HERO_EDGE_CLONE_COUNT);
 
-  protected readonly slideCount = computed(() => this.profile().summary.length + 1);
+  protected readonly slideCount = computed(() => (this.profile()?.summary.length ?? 0) + 1);
   protected readonly leadingClones = computed(() =>
     this.cloneIndexes(-this.heroEdgeCloneCount, this.heroEdgeCloneCount),
   );
@@ -135,7 +136,7 @@ export class HeroSection {
   private readonly prefersReducedMotion = signal(false);
   private readonly elapsedMs = signal(0);
 
-  protected readonly hasControls = computed(() => this.profile().summary.length > 0);
+  protected readonly hasControls = computed(() => (this.profile()?.summary.length ?? 0) > 0);
   protected readonly isRunning = computed(
     () => this.hasControls() && this.isPlaying() && !this.isHovered() && !this.hasFocusWithin(),
   );

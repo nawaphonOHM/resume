@@ -1,24 +1,26 @@
-<aside aria-label="Core skills">
-  <section
-    id="skills"
-    class="scroll-mt-24 py-16 sm:py-20"
-    data-resume-section
-    aria-labelledby="skills-title"
-  >
-    <mat-card class="skills-panel">
-      <mat-card-content>
-        <div>
-          <p class="section-kicker section-kicker-light">Technical toolkit</p>
-          <h2 id="skills-title">Core skills</h2>
-          <p class="skills-lead">Six technologies highlighted in the original résumé.</p>
-        </div>
+@if (skills(); as skills) {
+  <aside aria-label="Core skills">
+    <section
+      id="skills"
+      class="scroll-mt-24 py-16 sm:py-20"
+      data-resume-section
+      aria-labelledby="skills-title"
+    >
+      <mat-card class="skills-panel">
+        <mat-card-content>
+          <div>
+            <p class="section-kicker section-kicker-light">Technical toolkit</p>
+            <h2 id="skills-title">Core skills</h2>
+            <p class="skills-lead">Six technologies highlighted in the original résumé.</p>
+          </div>
 
-        <mat-chip-set aria-label="Core technical skills">
-          @for (skill of profile().skills; track skill) {
-            <mat-chip>{{ skill }}</mat-chip>
-          }
-        </mat-chip-set>
-      </mat-card-content>
-    </mat-card>
-  </section>
-</aside>
+          <mat-chip-set aria-label="Core technical skills">
+            @for (skill of skills; track skill) {
+              <mat-chip>{{ skill }}</mat-chip>
+            }
+          </mat-chip-set>
+        </mat-card-content>
+      </mat-card>
+    </section>
+  </aside>
+}

@@ -1,6 +1,6 @@
 /** Verifies root activation and the application's Router-managed scrolling contract. */
 import { PlatformLocation, ViewportScroller } from '@angular/common';
-import { APP_BOOTSTRAP_LISTENER, ApplicationRef, Injector, signal } from '@angular/core';
+import { APP_BOOTSTRAP_LISTENER, ApplicationRef, Injector } from '@angular/core';
 import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import { NavigationEnd, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -16,6 +16,11 @@ import { LogoContrastService } from './helper/core/logo-contrast.service.ts';
 import ResumePage from './resume/resume-page/resume-page.ts';
 import VideoPage from './video-page/video-page';
 import { installYouTubeIframeApiTestDouble } from './video-page/testing/youtube-iframe-api.test-double.ts';
+import {
+  createResumeDataServiceStub,
+  provideResumeDataServiceStub,
+  type ResumeDataServiceStub,
+} from '../../test/fixtures/resume-data-service-stub.ts';
 
 class TestViewportScroller extends ViewportScroller {
   readonly setOffset = vi.fn<ViewportScroller['setOffset']>();
@@ -35,8 +40,9 @@ describe('application routes', () => {
   let setHistoryScrollRestoration: ReturnType<
     typeof vi.fn<ViewportScroller['setHistoryScrollRestoration']>
   >;
+  let resumeDataStub: ResumeDataServiceStub;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     installYouTubeIframeApiTestDouble();
     document.documentElement.style.scrollPaddingTop = '88px';
     viewportScroller = new TestViewportScroller();
@@ -45,6 +51,7 @@ describe('application routes', () => {
     scrollToPosition = viewportScroller.scrollToPosition;
     scrollToAnchor = viewportScroller.scrollToAnchor;
     setHistoryScrollRestoration = viewportScroller.setHistoryScrollRestoration;
+    resumeDataStub = createResumeDataServiceStub(resumeProfileFixture);
     TestBed.configureTestingModule({
       deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [
@@ -58,17 +65,12 @@ describe('application routes', () => {
             ),
           },
         },
-        {
-          provide: ResumeDataService,
-          useValue: {
-            profile: signal(resumeProfileFixture),
-            isLoading: signal(false),
-            hasError: signal(false),
-            reloadAll: vi.fn(),
-          },
-        },
       ],
     });
+    TestBed.overrideComponent(ResumePage, {
+      set: { providers: [provideResumeDataServiceStub(resumeDataStub)] },
+    });
+    await TestBed.compileComponents();
     router = TestBed.inject(Router);
   });
 
@@ -148,9 +150,12 @@ describe('application routes', () => {
     async () => {
       const harness = await bootstrapHarnessAt('/');
       const themeService = harness.routeDebugElement?.injector.get(ThemeService);
+      const resumeDataService = harness.routeDebugElement?.injector.get(ResumeDataService);
 
       expect(themeService).toBeInstanceOf(ThemeService);
       expect(TestBed.inject(Injector).get(ThemeService, null)).toBeNull();
+      expect(resumeDataService).toBe(resumeDataStub);
+      expect(TestBed.inject(Injector).get(ResumeDataService, null)).toBeNull();
 
       await harness.navigateByUrl('/portfolio/unknown/path', VideoPage);
 

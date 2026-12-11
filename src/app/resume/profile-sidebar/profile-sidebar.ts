@@ -1,8 +1,8 @@
-import { Component, input } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 
-import type { ResumeProfile } from '../../helper/interface/resume-profile/resume-profile.interface.ts';
+import { ResumeDataService } from '../../helper/core/resume-data.service.ts';
 
 /** Presents the candidate's core skills. */
 @Component({
@@ -12,6 +12,8 @@ import type { ResumeProfile } from '../../helper/interface/resume-profile/resume
   styleUrl: './profile-sidebar.scss',
 })
 export class ProfileSidebar {
-  /** Profile data supplying the skills list. */
-  readonly profile = input.required<ResumeProfile>();
+  private readonly resumeData = inject(ResumeDataService);
+
+  /** Skills displayed in the core skills section. */
+  protected readonly skills = this.resumeData.skills;
 }

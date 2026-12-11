@@ -1,146 +1,150 @@
-<section
-  id="experience"
-  class="scroll-mt-24 py-16 sm:py-20"
-  data-resume-section
-  aria-labelledby="experience-title"
->
-  <div class="section-heading">
-    <div>
-      <p class="section-kicker">Employment</p>
-      <h2 id="experience-title">Experience timeline</h2>
+@if (experience(); as experiences) {
+  <section
+    id="experience"
+    class="scroll-mt-24 py-16 sm:py-20"
+    data-resume-section
+    aria-labelledby="experience-title"
+  >
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker">Employment</p>
+        <h2 id="experience-title">Experience timeline</h2>
+      </div>
+      <p class="section-lead">{{ experienceSummary() }}</p>
     </div>
-    <p class="section-lead">{{ experienceSummary() }}</p>
-  </div>
 
-  <ol class="timeline mt-12">
-    @for (job of experience(); track job.company + job.period; let index = $index) {
-      @let employmentLabel = job.employmentTypes.join(' → ');
-      <li class="timeline-item">
-        <div class="timeline-marker" aria-hidden="true">
-          <span>{{ index + 1 }}</span>
-        </div>
+    <ol class="timeline mt-12">
+      @for (job of experiences; track job.company + job.period; let index = $index) {
+        @let employmentLabel = job.employmentTypes.join(' → ');
+        <li class="timeline-item">
+          <div class="timeline-marker" aria-hidden="true">
+            <span>{{ index + 1 }}</span>
+          </div>
 
-        <mat-card appearance="outlined" class="experience-card">
-          <mat-card-header class="experience-header">
-            <div class="min-w-0 flex-1">
-              <div
-                class="company-identities mb-[0.85rem] flex flex-wrap items-start gap-x-5 gap-y-3 max-sm:flex-col max-sm:flex-nowrap"
-              >
-                <div class="company-identity min-w-0 max-w-full max-sm:w-full">
-                  <span class="company-label mb-1 block leading-tight">
-                    {{ job.client ? 'Employer' : 'Company' }}
-                  </span>
-                  <div class="company-identity-content flex min-w-0 max-w-full items-center gap-3">
-                    <span
-                      class="company-logo-frame grid shrink-0 place-items-center overflow-hidden"
-                      [class.company-logo-frame--light]="job.companyLogo.surface === 'light'"
-                      [class.company-logo-frame--dark]="job.companyLogo.surface === 'dark'"
-                    >
-                      <img
-                        class="company-logo block h-full w-full object-contain"
-                        [ngSrc]="job.companyLogo.src"
-                        [width]="job.companyLogo.width"
-                        [height]="job.companyLogo.height"
-                        [ohm-image-zoom]="job.companyLogo"
-                        [imageZoomLabel]="job.company"
-                        alt=""
-                      />
+          <mat-card appearance="outlined" class="experience-card">
+            <mat-card-header class="experience-header">
+              <div class="min-w-0 flex-1">
+                <div
+                  class="company-identities mb-[0.85rem] flex flex-wrap items-start gap-x-5 gap-y-3 max-sm:flex-col max-sm:flex-nowrap"
+                >
+                  <div class="company-identity min-w-0 max-w-full max-sm:w-full">
+                    <span class="company-label mb-1 block leading-tight">
+                      {{ job.client ? 'Employer' : 'Company' }}
                     </span>
-                    <span class="company-name min-w-0">{{ job.company }}</span>
-                  </div>
-                </div>
-                @if (job.client; as client) {
-                  <div
-                    class="company-client-relationship flex min-w-0 max-w-full items-start gap-5 max-sm:w-full max-sm:flex-col max-sm:gap-2"
-                  >
-                    <span
-                      class="company-relationship-arrow mt-[1.15rem] grid h-12 w-5 shrink-0 place-items-center text-xl leading-none font-extrabold text-accent max-sm:mt-0 max-sm:h-6 max-sm:w-21 max-sm:rotate-90"
-                      aria-hidden="true"
-                      >→</span
-                    >
                     <div
-                      class="company-identity company-identity--client min-w-0 max-w-full max-sm:w-full"
+                      class="company-identity-content flex min-w-0 max-w-full items-center gap-3"
                     >
-                      <span class="company-label mb-1 block leading-tight">Client</span>
-                      <div
-                        class="company-identity-content flex min-w-0 max-w-full items-center gap-3"
+                      <span
+                        class="company-logo-frame grid shrink-0 place-items-center overflow-hidden"
+                        [class.company-logo-frame--light]="job.companyLogo.surface === 'light'"
+                        [class.company-logo-frame--dark]="job.companyLogo.surface === 'dark'"
                       >
-                        <span
-                          class="company-logo-frame grid shrink-0 place-items-center overflow-hidden"
-                          [class.company-logo-frame--light]="client.logo.surface === 'light'"
-                          [class.company-logo-frame--dark]="client.logo.surface === 'dark'"
-                        >
-                          <img
-                            class="company-logo block h-full w-full object-contain"
-                            [ngSrc]="client.logo.src"
-                            [width]="client.logo.width"
-                            [height]="client.logo.height"
-                            [ohm-image-zoom]="client.logo"
-                            [imageZoomLabel]="client.name"
-                            alt=""
-                          />
-                        </span>
-                        <span class="company-name min-w-0">{{ client.name }}</span>
-                      </div>
+                        <img
+                          class="company-logo block h-full w-full object-contain"
+                          [ngSrc]="job.companyLogo.src"
+                          [width]="job.companyLogo.width"
+                          [height]="job.companyLogo.height"
+                          [ohm-image-zoom]="job.companyLogo"
+                          [imageZoomLabel]="job.company"
+                          alt=""
+                        />
+                      </span>
+                      <span class="company-name min-w-0">{{ job.company }}</span>
                     </div>
                   </div>
-                }
-              </div>
-              <p class="company">{{ job.company }}</p>
-              <div class="role-heading">
-                <h3>{{ job.role }}</h3>
-                <span
-                  class="employment-type"
-                  [attr.aria-label]="'Employment type: ' + employmentLabel"
-                >
-                  {{ employmentLabel }}
-                </span>
-              </div>
-              <p class="location">
-                <mat-icon aria-hidden="true">location_on</mat-icon>
-                {{ job.location }}
-              </p>
-            </div>
-            <p class="period">{{ job.period }}</p>
-          </mat-card-header>
-
-          <mat-divider></mat-divider>
-
-          <mat-card-content>
-            <ul class="highlights">
-              @for (highlight of job.highlights; track highlight) {
-                <li>{{ highlight }}</li>
-              }
-            </ul>
-
-            <mat-chip-set [attr.aria-label]="'Technologies used at ' + job.company">
-              @for (technology of job.technologies; track technology) {
-                <mat-chip class="max-w-full">
-                  <span
-                    class="technology-chip-content inline-flex max-w-full items-center gap-[0.4rem] align-middle"
-                  >
-                    @if (resolveTechnologyIcon(technology); as icon) {
-                      <ohm-technology-icon [icon]="icon" [label]="technology" />
-                    } @else {
+                  @if (job.client; as client) {
+                    <div
+                      class="company-client-relationship flex min-w-0 max-w-full items-start gap-5 max-sm:w-full max-sm:flex-col max-sm:gap-2"
+                    >
                       <span
-                        class="technology-icon-container inline-grid h-5 w-5 shrink-0 place-items-center overflow-hidden rounded-[0.3rem]"
+                        class="company-relationship-arrow mt-[1.15rem] grid h-12 w-5 shrink-0 place-items-center text-xl leading-none font-extrabold text-accent max-sm:mt-0 max-sm:h-6 max-sm:w-21 max-sm:rotate-90"
                         aria-hidden="true"
+                        >→</span
                       >
-                        <mat-icon
-                          class="technology-fallback-icon h-[1.1rem]! w-[1.1rem]! text-[1.1rem]! leading-[1.1rem]! text-muted!"
-                          aria-hidden="true"
-                          >code</mat-icon
+                      <div
+                        class="company-identity company-identity--client min-w-0 max-w-full max-sm:w-full"
+                      >
+                        <span class="company-label mb-1 block leading-tight">Client</span>
+                        <div
+                          class="company-identity-content flex min-w-0 max-w-full items-center gap-3"
                         >
-                      </span>
-                    }
-                    <span class="technology-label min-w-0">{{ technology }}</span>
+                          <span
+                            class="company-logo-frame grid shrink-0 place-items-center overflow-hidden"
+                            [class.company-logo-frame--light]="client.logo.surface === 'light'"
+                            [class.company-logo-frame--dark]="client.logo.surface === 'dark'"
+                          >
+                            <img
+                              class="company-logo block h-full w-full object-contain"
+                              [ngSrc]="client.logo.src"
+                              [width]="client.logo.width"
+                              [height]="client.logo.height"
+                              [ohm-image-zoom]="client.logo"
+                              [imageZoomLabel]="client.name"
+                              alt=""
+                            />
+                          </span>
+                          <span class="company-name min-w-0">{{ client.name }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+                <p class="company">{{ job.company }}</p>
+                <div class="role-heading">
+                  <h3>{{ job.role }}</h3>
+                  <span
+                    class="employment-type"
+                    [attr.aria-label]="'Employment type: ' + employmentLabel"
+                  >
+                    {{ employmentLabel }}
                   </span>
-                </mat-chip>
-              }
-            </mat-chip-set>
-          </mat-card-content>
-        </mat-card>
-      </li>
-    }
-  </ol>
-</section>
+                </div>
+                <p class="location">
+                  <mat-icon aria-hidden="true">location_on</mat-icon>
+                  {{ job.location }}
+                </p>
+              </div>
+              <p class="period">{{ job.period }}</p>
+            </mat-card-header>
+
+            <mat-divider></mat-divider>
+
+            <mat-card-content>
+              <ul class="highlights">
+                @for (highlight of job.highlights; track highlight) {
+                  <li>{{ highlight }}</li>
+                }
+              </ul>
+
+              <mat-chip-set [attr.aria-label]="'Technologies used at ' + job.company">
+                @for (technology of job.technologies; track technology) {
+                  <mat-chip class="max-w-full">
+                    <span
+                      class="technology-chip-content inline-flex max-w-full items-center gap-[0.4rem] align-middle"
+                    >
+                      @if (resolveTechnologyIcon(technology); as icon) {
+                        <ohm-technology-icon [icon]="icon" [label]="technology" />
+                      } @else {
+                        <span
+                          class="technology-icon-container inline-grid h-5 w-5 shrink-0 place-items-center overflow-hidden rounded-[0.3rem]"
+                          aria-hidden="true"
+                        >
+                          <mat-icon
+                            class="technology-fallback-icon h-[1.1rem]! w-[1.1rem]! text-[1.1rem]! leading-[1.1rem]! text-muted!"
+                            aria-hidden="true"
+                            >code</mat-icon
+                          >
+                        </span>
+                      }
+                      <span class="technology-label min-w-0">{{ technology }}</span>
+                    </span>
+                  </mat-chip>
+                }
+              </mat-chip-set>
+            </mat-card-content>
+          </mat-card>
+        </li>
+      }
+    </ol>
+  </section>
+}

@@ -111,6 +111,7 @@ describe('ResumeDataService', () => {
   const setupService = (baseUrl = '', assetOrigin = 'https://ohm-mho.space'): void => {
     TestBed.configureTestingModule({
       providers: [
+        ResumeDataService,
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: RESUME_DATA_API_BASE_URL, useValue: baseUrl },
@@ -170,6 +171,12 @@ describe('ResumeDataService', () => {
     expect(service.error()).toBeUndefined();
     expect(service.progress()).toBe(0);
     expect(service.profile()).toBeUndefined();
+    expect(service.isReady()).toBe(false);
+    expect(service.links()).toEqual([]);
+    expect(service.skills()).toBeUndefined();
+    expect(service.experience()).toBeUndefined();
+    expect(service.experienceSummary()).toBeUndefined();
+    expect(service.education()).toBeUndefined();
 
     // Clean up open requests with valid ApiResponse envelopes
     reqNames.flush(createEnvelope(mockName));
@@ -297,19 +304,17 @@ describe('ResumeDataService', () => {
       education: mockEducation,
     };
 
-    expect(service.profile()).toEqual(expectedProfile);
-    expect(service.names.value()).toBe(mockName);
-    expect(service.titles.value()).toBe(mockTitle);
-    expect(service.summaries.value()).toEqual(expectedSummaries);
-    expect(service.details.value()).toEqual(mockDetails);
-    expect(service.links.value()).toEqual(apiLinks);
-    expect(service.skills.value()).toEqual(mockSkills);
-    expect(service.experiences.value()).toEqual(mockExperiences);
-    expect(service.educations.value()).toEqual(mockEducation);
-    expect(service.experienceSummary.value()).toBe(mockExperienceSummary);
+    const profile = service.profile();
+    expect(profile).toEqual(expectedProfile);
+    expect(service.isReady()).toBe(true);
+    expect(service.links()).toBe(profile?.links);
+    expect(service.skills()).toBe(profile?.skills);
+    expect(service.experience()).toBe(profile?.experience);
+    expect(service.experienceSummary()).toBe(profile?.experienceSummary);
+    expect(service.education()).toBe(profile?.education);
   });
 
-  it('normalizes only recognized project logos in the profile and preserves raw API resources', async () => {
+  it('normalizes only recognized project logos in the canonical profile', async () => {
     setupService('', 'https://assets.example.com/');
     TestBed.tick();
 
@@ -490,17 +495,9 @@ describe('ResumeDataService', () => {
       'https://assets.example.com/assets/prince-of-songkla-university.webp',
     );
 
-    expect(service.links.value()).toBe(apiLinks);
-    expect(service.experiences.value()).toBe(apiExperiences);
-    expect(service.educations.value()).toBe(apiEducation);
-    expect(service.links.value()?.[0].logo?.src).toBe('github.svg');
-    expect(service.experiences.value()?.[0].companyLogo.src).toBe('/company-logos/lionbridge.png');
-    expect(service.experiences.value()?.[0].client?.logo.src).toBe(
-      'https://ohm-mho.space/company-logos/future-client-mark.svg',
-    );
-    expect(service.educations.value()?.institutionLogo.src).toBe(
-      '/university-logos/prince-of-songkla-university.webp',
-    );
+    expect(service.links()).toBe(profile?.links);
+    expect(service.experience()).toBe(profile?.experience);
+    expect(service.education()).toBe(profile?.education);
   });
 
   it('updates nine-resource progress incrementally and keeps profile undefined until all resolve', async () => {
@@ -618,7 +615,7 @@ describe('ResumeDataService', () => {
     TestBed.tick();
     await appRef.whenStable();
 
-    expect(service.experienceSummary.error()).toBeInstanceOf(TypeError);
+    expect(service.error()).toBeInstanceOf(TypeError);
     expect(service.hasError()).toBe(true);
     expect(service.progress()).toBeCloseTo((8 / 9) * 100);
     expect(service.profile()).toBeUndefined();
@@ -738,15 +735,11 @@ describe('ResumeDataService', () => {
     };
 
     expect(service.profile()).toEqual(expectedProfile);
-    expect(service.names.value()).toBe(mockName);
-    expect(service.titles.value()).toBe(mockTitle);
-    expect(service.summaries.value()).toEqual(expectedSummaries);
-    expect(service.details.value()).toEqual(mockDetails);
-    expect(service.links.value()).toEqual(mockLinks);
-    expect(service.skills.value()).toEqual(mockSkills);
-    expect(service.experiences.value()).toEqual(mockExperiences);
-    expect(service.educations.value()).toEqual(mockEducation);
-    expect(service.experienceSummary.value()).toBe(mockExperienceSummary);
+    expect(service.links()).toEqual(expectedProfile.links);
+    expect(service.skills()).toEqual(expectedProfile.skills);
+    expect(service.experience()).toEqual(expectedProfile.experience);
+    expect(service.experienceSummary()).toBe(expectedProfile.experienceSummary);
+    expect(service.education()).toEqual(expectedProfile.education);
   });
 
   it('handles mixed responses where some endpoints return envelopes and others return raw payloads', async () => {
@@ -795,21 +788,18 @@ describe('ResumeDataService', () => {
     };
 
     expect(service.profile()).toEqual(expectedProfile);
-    expect(service.names.value()).toBe(mockName);
-    expect(service.titles.value()).toBe(mockTitle);
-    expect(service.summaries.value()).toEqual(expectedSummaries);
-    expect(service.details.value()).toEqual(mockDetails);
-    expect(service.links.value()).toEqual(mockLinks);
-    expect(service.skills.value()).toEqual(mockSkills);
-    expect(service.experiences.value()).toEqual(mockExperiences);
-    expect(service.educations.value()).toEqual(mockEducation);
-    expect(service.experienceSummary.value()).toBe(mockExperienceSummary);
+    expect(service.links()).toEqual(expectedProfile.links);
+    expect(service.skills()).toEqual(expectedProfile.skills);
+    expect(service.experience()).toEqual(expectedProfile.experience);
+    expect(service.experienceSummary()).toBe(expectedProfile.experienceSummary);
+    expect(service.education()).toEqual(expectedProfile.education);
   });
 
   describe('integration with resumeApiRetryInterceptor', () => {
     const setupServiceWithRetry = (retryCount = 2, delayMs = 20, multiplier = 2): void => {
       TestBed.configureTestingModule({
         providers: [
+          ResumeDataService,
           provideHttpClient(withInterceptors([resumeApiRetryInterceptor])),
           provideHttpClientTesting(),
           { provide: RESUME_DATA_API_BASE_URL, useValue: '' },

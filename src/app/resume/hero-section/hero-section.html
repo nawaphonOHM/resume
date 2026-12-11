@@ -1,69 +1,71 @@
-<section
-  id="about"
-  class="hero-carousel scroll-mt-24"
-  data-resume-section
-  aria-labelledby="hero-title"
-  tabindex="-1"
-  aria-roledescription="carousel"
->
-  <div
-    class="hero-carousel-content"
-    (pointerenter)="isHovered.set(true)"
-    (pointerleave)="isHovered.set(false)"
-    (focusin)="hasFocusWithin.set(true)"
-    (focusout)="onFocusOut($event)"
+@if (profile(); as profile) {
+  <section
+    id="about"
+    class="hero-carousel scroll-mt-24"
+    data-resume-section
+    aria-labelledby="hero-title"
+    tabindex="-1"
+    aria-roledescription="carousel"
   >
-    <mat-tab-nav-panel
-      ohm-hero-panel
-      class="hero-viewport"
-      aria-label="Introduction and professional summary"
+    <div
+      class="hero-carousel-content"
+      (pointerenter)="isHovered.set(true)"
+      (pointerleave)="isHovered.set(false)"
+      (focusin)="hasFocusWithin.set(true)"
+      (focusout)="onFocusOut($event)"
     >
-      <ol
-        class="hero-track"
-        [style.--hero-active-index]="trackPosition()"
-        [style.--hero-leading-clones]="leadingClones().length"
-        [class.hero-track--snapping]="isSnapping()"
-        [attr.aria-live]="isRunning() ? 'off' : 'polite'"
-        (transitionend)="onTrackTransitionEnd($event)"
+      <mat-tab-nav-panel
+        ohm-hero-panel
+        class="hero-viewport"
+        aria-label="Introduction and professional summary"
       >
-        @for (item of trackSlides(); track item.key) {
-          @let isHidden = item.isClone || activeIndex() !== item.slide;
-          <li
-            class="hero-slide"
-            [class.hero-slide--clone]="item.isClone"
-            [class.hero-slide--intro]="!item.isClone && item.slide === 0"
-            [attr.aria-hidden]="isHidden ? 'true' : null"
-            [attr.inert]="isHidden ? '' : null"
-          >
-            @if (item.slide === 0) {
-              <ohm-hero-intro-slide
-                [profile]="profile()"
-                [currentInstant]="currentInstant()"
-                [statusColor]="statusColor()"
-                [statusLuminance]="statusLuminance()"
-                [clockTransition]="clockTransition"
-                [isTickAlternate]="isTickAlternate()"
-                [codePositions]="codePositions()"
-                [isClone]="item.isClone"
-              />
-            } @else {
-              <ohm-hero-summary-card [summary]="profile().summary[item.slide - 1]" />
-            }
-          </li>
-        }
-      </ol>
-    </mat-tab-nav-panel>
+        <ol
+          class="hero-track"
+          [style.--hero-active-index]="trackPosition()"
+          [style.--hero-leading-clones]="leadingClones().length"
+          [class.hero-track--snapping]="isSnapping()"
+          [attr.aria-live]="isRunning() ? 'off' : 'polite'"
+          (transitionend)="onTrackTransitionEnd($event)"
+        >
+          @for (item of trackSlides(); track item.key) {
+            @let isHidden = item.isClone || activeIndex() !== item.slide;
+            <li
+              class="hero-slide"
+              [class.hero-slide--clone]="item.isClone"
+              [class.hero-slide--intro]="!item.isClone && item.slide === 0"
+              [attr.aria-hidden]="isHidden ? 'true' : null"
+              [attr.inert]="isHidden ? '' : null"
+            >
+              @if (item.slide === 0) {
+                <ohm-hero-intro-slide
+                  [profile]="profile"
+                  [currentInstant]="currentInstant()"
+                  [statusColor]="statusColor()"
+                  [statusLuminance]="statusLuminance()"
+                  [clockTransition]="clockTransition"
+                  [isTickAlternate]="isTickAlternate()"
+                  [codePositions]="codePositions()"
+                  [isClone]="item.isClone"
+                />
+              } @else {
+                <ohm-hero-summary-card [summary]="profile.summary[item.slide - 1]" />
+              }
+            </li>
+          }
+        </ol>
+      </mat-tab-nav-panel>
 
-    @if (hasControls()) {
-      <ohm-hero-controls-dock>
-        <ohm-hero-carousel-controls
-          [summaryCount]="profile().summary.length"
-          [activeIndex]="activeIndex()"
-          [progress]="progress()"
-          [(isPlaying)]="isPlaying"
-          (slideSelected)="select($event)"
-        />
-      </ohm-hero-controls-dock>
-    }
-  </div>
-</section>
+      @if (hasControls()) {
+        <ohm-hero-controls-dock>
+          <ohm-hero-carousel-controls
+            [summaryCount]="profile.summary.length"
+            [activeIndex]="activeIndex()"
+            [progress]="progress()"
+            [(isPlaying)]="isPlaying"
+            (slideSelected)="select($event)"
+          />
+        </ohm-hero-controls-dock>
+      }
+    </div>
+  </section>
+}

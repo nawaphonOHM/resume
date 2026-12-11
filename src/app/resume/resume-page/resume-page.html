@@ -3,7 +3,6 @@
 <ohm-resume-navigation
   [activeSection]="activeSection()"
   [downloadAvailable]="downloadAvailable()"
-  [links]="profile()?.links ?? []"
   [downloadPending]="downloadPending()"
   [downloadProgress]="downloadProgress()"
   [theme]="theme()"
@@ -31,7 +30,7 @@
           Loading resume data...
         </p>
       </div>
-    } @else if (hasError() || !profile()) {
+    } @else if (hasError() || !isReady()) {
       <div
         class="resume-page-error mx-auto my-8 flex min-h-[50vh] max-w-xl flex-col items-center justify-center gap-4 px-6 py-[clamp(3rem,8vw,6rem)] text-center text-ink"
         role="alert"
@@ -51,15 +50,11 @@
           Retry
         </button>
       </div>
-    } @else if (profile(); as profile) {
-      <ohm-hero-section [profile]="profile" />
+    } @else {
+      <ohm-hero-section />
 
       @defer (on viewport; when renderAllSections()) {
-        <ohm-experience-timeline
-          class="resume-defer-target"
-          [experience]="profile.experience"
-          [experienceSummary]="profile.experienceSummary"
-        />
+        <ohm-experience-timeline class="resume-defer-target" />
       } @placeholder {
         <section
           id="experience"
@@ -133,8 +128,8 @@
       }
 
       @defer (on viewport; when renderAllSections()) {
-        <ohm-education-section class="resume-defer-target" [education]="profile.education" />
-        <ohm-profile-sidebar class="resume-defer-target" [profile]="profile" />
+        <ohm-education-section class="resume-defer-target" />
+        <ohm-profile-sidebar class="resume-defer-target" />
       } @placeholder {
         <div
           class="resume-defer-placeholder resume-defer-placeholder--education-skills"
@@ -285,13 +280,4 @@
   </div>
 </main>
 
-@if (profile(); as profile) {
-  <footer class="border-t border-outline bg-surface text-muted text-[0.88rem]">
-    <div
-      class="mx-auto flex w-full max-w-resume flex-col gap-1 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8"
-    >
-      <p class="m-0">{{ profile.name }} · {{ profile.title }}</p>
-      <p class="m-0">{{ profile.details.location }}</p>
-    </div>
-  </footer>
-}
+<ohm-resume-footer />

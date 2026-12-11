@@ -1,90 +1,92 @@
-<section
-  id="education"
-  class="scroll-mt-24 py-16 sm:py-20"
-  data-resume-section
-  aria-labelledby="education-title"
->
-  <div class="section-heading">
-    <div>
-      <p class="section-kicker">Academic background</p>
-      <h2 id="education-title">Education</h2>
+@if (education(); as education) {
+  <section
+    id="education"
+    class="scroll-mt-24 py-16 sm:py-20"
+    data-resume-section
+    aria-labelledby="education-title"
+  >
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker">Academic background</p>
+        <h2 id="education-title">Education</h2>
+      </div>
+      <p class="section-lead">
+        Computer engineering studies grounded in software development and completed with a senior
+        project.
+      </p>
     </div>
-    <p class="section-lead">
-      Computer engineering studies grounded in software development and completed with a senior
-      project.
-    </p>
-  </div>
 
-  <mat-card appearance="outlined" class="education-card mt-10">
-    <mat-card-content>
-      <div class="education-overview">
-        <div
-          class="institution-identity flex min-w-0 items-center gap-[clamp(1rem,3vw,1.5rem)] max-xs:flex-col max-xs:items-start"
-        >
-          <span
-            class="institution-logo-frame grid h-14 w-32 shrink-0 place-items-center overflow-hidden rounded-2xl border border-solid border-outline p-2 max-xs:h-12 max-xs:w-26"
-            [class.institution-logo-frame--light]="education().institutionLogo.surface === 'light'"
-            [class.institution-logo-frame--dark]="education().institutionLogo.surface === 'dark'"
-            aria-hidden="true"
+    <mat-card appearance="outlined" class="education-card mt-10">
+      <mat-card-content>
+        <div class="education-overview">
+          <div
+            class="institution-identity flex min-w-0 items-center gap-[clamp(1rem,3vw,1.5rem)] max-xs:flex-col max-xs:items-start"
           >
-            <img
-              class="institution-logo block h-full w-full object-contain"
-              [ngSrc]="education().institutionLogo.src"
-              [width]="education().institutionLogo.width"
-              [height]="education().institutionLogo.height"
-              [ohm-image-zoom]="education().institutionLogo"
-              [imageZoomLabel]="education().institution"
-              alt=""
-            />
-          </span>
+            <span
+              class="institution-logo-frame grid h-14 w-32 shrink-0 place-items-center overflow-hidden rounded-2xl border border-solid border-outline p-2 max-xs:h-12 max-xs:w-26"
+              [class.institution-logo-frame--light]="education.institutionLogo.surface === 'light'"
+              [class.institution-logo-frame--dark]="education.institutionLogo.surface === 'dark'"
+              aria-hidden="true"
+            >
+              <img
+                class="institution-logo block h-full w-full object-contain"
+                [ngSrc]="education.institutionLogo.src"
+                [width]="education.institutionLogo.width"
+                [height]="education.institutionLogo.height"
+                [ohm-image-zoom]="education.institutionLogo"
+                [imageZoomLabel]="education.institution"
+                alt=""
+              />
+            </span>
 
-          <span class="education-icon education-icon--print" aria-hidden="true">
-            <mat-icon>school</mat-icon>
-          </span>
+            <span class="education-icon education-icon--print" aria-hidden="true">
+              <mat-icon>school</mat-icon>
+            </span>
 
-          <div class="degree-copy">
-            <h3>{{ education().degree }}</h3>
-            <p class="institution">{{ education().institution }}</p>
+            <div class="degree-copy">
+              <h3>{{ education.degree }}</h3>
+              <p class="institution">{{ education.institution }}</p>
+            </div>
           </div>
+
+          <dl class="education-metadata" aria-label="Degree details">
+            <div>
+              <dt>Study period</dt>
+              <dd>{{ education.period }}</dd>
+            </div>
+            <div>
+              <dt>GPAX</dt>
+              <dd>{{ education.gpax }}</dd>
+            </div>
+          </dl>
         </div>
 
-        <dl class="education-metadata" aria-label="Degree details">
-          <div>
-            <dt>Study period</dt>
-            <dd>{{ education().period }}</dd>
-          </div>
-          <div>
-            <dt>GPAX</dt>
-            <dd>{{ education().gpax }}</dd>
-          </div>
-        </dl>
-      </div>
+        <mat-divider></mat-divider>
 
-      <mat-divider></mat-divider>
+        <div class="senior-project">
+          <div>
+            <p class="project-title">
+              <span>Senior project:</span>
+              {{ education.seniorProject.name }}
+            </p>
+            <p class="project-description">Academic capstone project repository</p>
+          </div>
 
-      <div class="senior-project">
-        <div>
-          <p class="project-title">
-            <span>Senior project:</span>
-            {{ education().seniorProject.name }}
-          </p>
-          <p class="project-description">Academic capstone project repository</p>
+          <a
+            mat-stroked-button
+            class="project-link"
+            [href]="education.seniorProject.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            [attr.aria-label]="
+              'View source code for ' + education.seniorProject.name + ' (opens in a new tab)'
+            "
+          >
+            <span>View source code</span>
+            <mat-icon aria-hidden="true">open_in_new</mat-icon>
+          </a>
         </div>
-
-        <a
-          mat-stroked-button
-          class="project-link"
-          [href]="education().seniorProject.url"
-          target="_blank"
-          rel="noopener noreferrer"
-          [attr.aria-label]="
-            'View source code for ' + education().seniorProject.name + ' (opens in a new tab)'
-          "
-        >
-          <span>View source code</span>
-          <mat-icon aria-hidden="true">open_in_new</mat-icon>
-        </a>
-      </div>
-    </mat-card-content>
-  </mat-card>
-</section>
+      </mat-card-content>
+    </mat-card>
+  </section>
+}

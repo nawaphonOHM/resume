@@ -13,6 +13,11 @@ import { provideRouter, Router, RouterLink } from '@angular/router';
 import { vi } from 'vitest';
 
 import { resumeProfileFixture } from '../../../../test/fixtures/resume-profile.ts';
+import {
+  createResumeDataServiceStub,
+  provideResumeDataServiceStub,
+  type ResumeDataServiceStub,
+} from '../../../../test/fixtures/resume-data-service-stub.ts';
 import { ResumeNavigation } from './resume-navigation';
 
 @Component({ template: '' })
@@ -37,10 +42,14 @@ async function openMobileMenu(fixture: ComponentFixture<ResumeNavigation>): Prom
 }
 
 describe('ResumeNavigation', () => {
+  let resumeDataStub: ResumeDataServiceStub;
+
   beforeEach(async () => {
+    resumeDataStub = createResumeDataServiceStub();
     await TestBed.configureTestingModule({
       imports: [ResumeNavigation],
       providers: [
+        provideResumeDataServiceStub(resumeDataStub),
         provideRouter([{ path: '', component: NavigationRouteTarget, pathMatch: 'full' }]),
       ],
     }).compileComponents();
@@ -93,9 +102,9 @@ describe('ResumeNavigation', () => {
 
   it('renders ordered online links with accessible names and secure new-tab behavior', () => {
     const fixture = TestBed.createComponent(ResumeNavigation);
+    resumeDataStub.profile.set(resumeProfileFixture);
     fixture.componentRef.setInput('activeSection', 'about');
     fixture.componentRef.setInput('theme', 'light');
-    fixture.componentRef.setInput('links', resumeProfileFixture.links);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -121,9 +130,9 @@ describe('ResumeNavigation', () => {
 
   it('places the online links inside the toolbar immediately before the controls', () => {
     const fixture = TestBed.createComponent(ResumeNavigation);
+    resumeDataStub.profile.set(resumeProfileFixture);
     fixture.componentRef.setInput('activeSection', 'about');
     fixture.componentRef.setInput('theme', 'light');
-    fixture.componentRef.setInput('links', resumeProfileFixture.links);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -143,7 +152,6 @@ describe('ResumeNavigation', () => {
     const fixture = TestBed.createComponent(ResumeNavigation);
     fixture.componentRef.setInput('activeSection', 'about');
     fixture.componentRef.setInput('theme', 'light');
-    fixture.componentRef.setInput('links', []);
     fixture.detectChanges();
 
     expect((fixture.nativeElement as HTMLElement).querySelector('.online-links')).toBeNull();
@@ -152,9 +160,9 @@ describe('ResumeNavigation', () => {
 
   it('renders ordered labels and destinations for native print', () => {
     const fixture = TestBed.createComponent(ResumeNavigation);
+    resumeDataStub.profile.set(resumeProfileFixture);
     fixture.componentRef.setInput('activeSection', 'about');
     fixture.componentRef.setInput('theme', 'light');
-    fixture.componentRef.setInput('links', resumeProfileFixture.links);
     fixture.detectChanges();
 
     const items = Array.from(

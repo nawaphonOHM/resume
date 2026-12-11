@@ -21,6 +21,11 @@ import { calculateHeroCodePosition } from '../../helper/injection-token/prefix/h
 import { HERO_CODE_PHI_LEFT } from '../../helper/injection-token/prefix/hero-code/hero-code-parameters.phi-left.variable.ts';
 import { HERO_CODE_PHI_RIGHT } from '../../helper/injection-token/prefix/hero-code/hero-code-parameters.phi-right.variable.ts';
 import { resumeProfileFixture } from '../../../../test/fixtures/resume-profile.ts';
+import {
+  createResumeDataServiceStub,
+  provideResumeDataServiceStub,
+  type ResumeDataServiceStub,
+} from '../../../../test/fixtures/resume-data-service-stub.ts';
 
 const ALL_CLOCK_TRANSITIONS: readonly HeroClockTransition[] = [
   'slide-fade',
@@ -210,12 +215,14 @@ function dispatchTransitionEnd(target: HTMLElement, propertyName = 'transform'):
 
 describe('HeroSection', () => {
   let fixture: ComponentFixture<HeroSection> | null;
+  let resumeDataStub: ResumeDataServiceStub;
 
   beforeEach(async () => {
     cleanupHeadIconLinks();
+    resumeDataStub = createResumeDataServiceStub();
     await TestBed.configureTestingModule({
       imports: [HeroSection],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), provideResumeDataServiceStub(resumeDataStub)],
     }).compileComponents();
     vi.useFakeTimers();
     fixture = null;
@@ -235,10 +242,18 @@ describe('HeroSection', () => {
 
   function renderHero(profile = resumeProfileFixture): ComponentFixture<HeroSection> {
     fixture = TestBed.createComponent(HeroSection);
-    fixture.componentRef.setInput('profile', profile);
+    resumeDataStub.profile.set(profile);
     fixture.detectChanges();
     return fixture;
   }
+
+  it('renders nothing while the profile is unavailable', () => {
+    const heroFixture = TestBed.createComponent(HeroSection);
+    fixture = heroFixture;
+    heroFixture.detectChanges();
+
+    expect((heroFixture.nativeElement as HTMLElement).querySelector('section#about')).toBeNull();
+  });
 
   it('renders separate profile and UTC+7 kicker lines with an immediate timestamp and initial tick class', () => {
     vi.setSystemTime(new Date('2026-01-02T01:04:05.000Z'));
@@ -1125,7 +1140,7 @@ describe('HeroSection', () => {
     heroFixture.detectChanges();
     expect(activeCarouselIndex(element)).toBe(3);
 
-    heroFixture.componentRef.setInput('profile', {
+    resumeDataStub.profile.set({
       ...resumeProfileFixture,
       summary: [resumeProfileFixture.summary[0]],
     });

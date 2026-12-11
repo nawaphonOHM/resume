@@ -3,17 +3,29 @@
  * client relationships, highlights bullets, technology chips, and accessibility semantics.
  */
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { ExperienceTimeline } from './experience-timeline';
 import { resumeProfileFixture } from '../../../../test/fixtures/resume-profile.ts';
+import {
+  createResumeDataServiceStub,
+  provideResumeDataServiceStub,
+  type ResumeDataServiceStub,
+} from '../../../../test/fixtures/resume-data-service-stub.ts';
 
 describe('ExperienceTimeline', () => {
+  let resumeDataStub: ResumeDataServiceStub;
+
+  beforeEach(() => {
+    resumeDataStub = createResumeDataServiceStub(resumeProfileFixture);
+    TestBed.configureTestingModule({
+      providers: [provideResumeDataServiceStub(resumeDataStub)],
+    });
+  });
+
   it('renders all experience records with correct roles, companies, periods, and locations', () => {
     const fullData = resumeProfileFixture;
     const fixture = TestBed.createComponent(ExperienceTimeline);
-    fixture.componentRef.setInput('experience', fullData.experience);
-    fixture.componentRef.setInput('experienceSummary', fullData.experienceSummary);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -37,8 +49,6 @@ describe('ExperienceTimeline', () => {
   it('updates the lead text without changing experience cards or section associations', () => {
     const fullData = resumeProfileFixture;
     const fixture = TestBed.createComponent(ExperienceTimeline);
-    fixture.componentRef.setInput('experience', fullData.experience);
-    fixture.componentRef.setInput('experienceSummary', fullData.experienceSummary);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -51,7 +61,7 @@ describe('ExperienceTimeline', () => {
       fullData.experienceSummary,
     );
 
-    fixture.componentRef.setInput('experienceSummary', updatedSummary);
+    resumeDataStub.profile.set({ ...fullData, experienceSummary: updatedSummary });
     fixture.detectChanges();
 
     expect(element.querySelector('.section-lead')?.textContent.trim()).toBe(updatedSummary);
@@ -67,8 +77,6 @@ describe('ExperienceTimeline', () => {
   it('renders employment types and client company information when present', () => {
     const fullData = resumeProfileFixture;
     const fixture = TestBed.createComponent(ExperienceTimeline);
-    fixture.componentRef.setInput('experience', fullData.experience);
-    fixture.componentRef.setInput('experienceSummary', fullData.experienceSummary);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -93,8 +101,6 @@ describe('ExperienceTimeline', () => {
   it('renders highlights and technology chips for each role', () => {
     const fullData = resumeProfileFixture;
     const fixture = TestBed.createComponent(ExperienceTimeline);
-    fixture.componentRef.setInput('experience', fullData.experience);
-    fixture.componentRef.setInput('experienceSummary', fullData.experienceSummary);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -113,10 +119,7 @@ describe('ExperienceTimeline', () => {
   });
 
   it('preserves section landmark and ARIA heading associations', () => {
-    const fullData = resumeProfileFixture;
     const fixture = TestBed.createComponent(ExperienceTimeline);
-    fixture.componentRef.setInput('experience', fullData.experience);
-    fixture.componentRef.setInput('experienceSummary', fullData.experienceSummary);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -128,5 +131,14 @@ describe('ExperienceTimeline', () => {
 
     const heading = element.querySelector('#experience-title');
     expect(heading?.textContent.trim()).toBe('Experience timeline');
+  });
+
+  it('renders nothing while experience data is unavailable', () => {
+    resumeDataStub.profile.set(undefined);
+    const fixture = TestBed.createComponent(ExperienceTimeline);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('section#experience')).toBeNull();
   });
 });
