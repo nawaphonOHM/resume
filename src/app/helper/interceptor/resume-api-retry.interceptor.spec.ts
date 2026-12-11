@@ -210,21 +210,22 @@ describe('resumeApiRetryInterceptor & Configuration Tokens', () => {
       let responseBody: unknown;
 
       http
-        .get('/api/v1/summaries', {
+        .get('/api/v2/summaries', {
           headers: { 'X-Api-Type': 'resume-data' },
         })
         .subscribe((res) => {
           responseBody = res;
         });
 
-      const req0 = httpMock.expectOne('/api/v1/summaries');
+      const req0 = httpMock.expectOne('/api/v2/summaries');
       req0.error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
 
       vi.advanceTimersByTime(200);
-      const req1 = httpMock.expectOne('/api/v1/summaries?retry=1');
-      req1.flush(['Summary item']);
+      const req1 = httpMock.expectOne('/api/v2/summaries?retry=1');
+      const response = [{ title: 'Summary item', detail: 'Retry test summary', order_number: 1 }];
+      req1.flush(response);
 
-      expect(responseBody).toEqual(['Summary item']);
+      expect(responseBody).toEqual(response);
       httpMock.verify();
     });
   });

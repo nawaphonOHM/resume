@@ -4,10 +4,26 @@ export const resumeProfileFixture = {
   name: 'Taylor Example',
   title: 'Software Test Engineer',
   summary: [
-    'This fictional profile supports presentation tests.',
-    'Its reserved example links and labels do not identify a real person.',
-    'Sample records exercise client and direct employment histories.',
-    'The fixture covers accessible profile content and mixed technologies.',
+    {
+      title: 'Accessible Test Fixtures',
+      detail: 'This fictional profile supports presentation tests.',
+      order_number: 1,
+    },
+    {
+      title: 'Reserved Example Content',
+      detail: 'Its reserved example links and labels do not identify a real person.',
+      order_number: 2,
+    },
+    {
+      title: 'Mixed Employment Histories',
+      detail: 'Sample records exercise client and direct employment histories.',
+      order_number: 3,
+    },
+    {
+      title: 'Accessible Profile Examples',
+      detail: 'The fixture covers accessible profile content and mixed technologies.',
+      order_number: 4,
+    },
   ],
   details: {
     location: 'Example City',

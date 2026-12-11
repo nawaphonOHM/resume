@@ -1,6 +1,7 @@
 import type { ResumeLink } from '../ressume-link/resume-link.interface.ts';
 import type { ResumeDetails } from '../resume-details/resume-details.interface.ts';
 import type { ResumeEducation } from '../resume-education/resume-education.interface.ts';
+import type { ResumeSummary } from '../resume-summary/resume-summary.interface.ts';
 import type { Experience } from '../experience/experience.interface.ts';
 
 /** Canonical data contract consumed by the résumé's presentation sections. */
@@ -11,8 +12,8 @@ export interface ResumeProfile {
   /** Current professional headline. */
   readonly title: string;
 
-  /** Ordered summary paragraphs describing the candidate's experience. */
-  readonly summary: readonly string[];
+  /** Ordered summary records describing the candidate's experience. */
+  readonly summary: readonly ResumeSummary[];
 
   /** Public personal and contact details. */
   readonly details: ResumeDetails;

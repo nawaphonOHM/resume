@@ -47,10 +47,7 @@
                 [isClone]="item.isClone"
               />
             } @else {
-              <app-hero-summary-card
-                [statement]="profile().summary[item.slide - 1]"
-                [position]="item.slide"
-              />
+              <app-hero-summary-card [summary]="profile().summary[item.slide - 1]" />
             }
           </li>
         }

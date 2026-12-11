@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
+import type { ResumeSummary } from '../../../helper/interface/resume-summary/resume-summary.interface.ts';
 
 @Component({
   selector: 'app-hero-summary-card',
@@ -8,8 +9,9 @@ import { MatCardModule } from '@angular/material/card';
   styleUrl: './hero-summary-card.scss',
 })
 export class HeroSummaryCard {
-  readonly statement = input.required<string>();
-  readonly position = input.required<number>();
+  readonly summary = input.required<ResumeSummary>();
 
-  protected readonly label = computed(() => this.position().toString().padStart(2, '0'));
+  protected readonly orderLabel = computed(() =>
+    this.summary().order_number.toString().padStart(2, '0'),
+  );
 }

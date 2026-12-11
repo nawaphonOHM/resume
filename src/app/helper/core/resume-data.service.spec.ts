@@ -19,6 +19,7 @@ import type { ResumeLink } from '../interface/ressume-link/resume-link.interface
 import type { Experience } from '../interface/experience/experience.interface.ts';
 import type { ResumeEducation } from '../interface/resume-education/resume-education.interface.ts';
 import type { ResumeProfile } from '../interface/resume-profile/resume-profile.interface.ts';
+import type { ResumeSummary } from '../interface/resume-summary/resume-summary.interface.ts';
 import type { ApiResponse } from '../interface/api-response/api-response.interface.ts';
 
 describe('ResumeDataService', () => {
@@ -29,8 +30,29 @@ describe('ResumeDataService', () => {
   const mockName = 'Jane Doe';
   const mockTitle = 'Staff Engineer';
   const mockExperienceSummary = 'An experienced engineer building reliable financial systems.';
-  const mockSummaries: readonly string[] = [
-    'Experienced engineer with backend and frontend expertise.',
+  const mockSummaries: readonly ResumeSummary[] = [
+    {
+      title: 'Frontend Engineering',
+      detail: 'Build accessible, responsive application interfaces.',
+      order_number: 2,
+    },
+    {
+      title: 'Backend Engineering',
+      detail: 'Design reliable services and data integrations.',
+      order_number: 1,
+    },
+  ];
+  const expectedSummaries: readonly ResumeSummary[] = [
+    {
+      title: 'Backend Engineering',
+      detail: 'Design reliable services and data integrations.',
+      order_number: 1,
+    },
+    {
+      title: 'Frontend Engineering',
+      detail: 'Build accessible, responsive application interfaces.',
+      order_number: 2,
+    },
   ];
   const mockDetails: ResumeDetails = {
     location: 'Bangkok, Thailand',
@@ -118,7 +140,7 @@ describe('ResumeDataService', () => {
 
     const reqNames = httpMock.expectOne('/api/v1/names');
     const reqTitles = httpMock.expectOne('/api/v1/titles');
-    const reqSummaries = httpMock.expectOne('/api/v1/summaries');
+    const reqSummaries = httpMock.expectOne('/api/v2/summaries');
     const reqDetails = httpMock.expectOne('/api/v1/details');
     const reqLinks = httpMock.expectOne('/api/v1/links');
     const reqSkills = httpMock.expectOne('/api/v1/skills');
@@ -174,7 +196,7 @@ describe('ResumeDataService', () => {
       .expectOne('https://api.resume.example.com/api/v1/titles')
       .flush(createEnvelope(mockTitle));
     httpMock
-      .expectOne('https://api.resume.example.com/api/v1/summaries')
+      .expectOne('https://api.resume.example.com/api/v2/summaries')
       .flush(createEnvelope(mockSummaries));
     httpMock
       .expectOne('https://api.resume.example.com/api/v1/details')
@@ -196,7 +218,7 @@ describe('ResumeDataService', () => {
       .flush(createEnvelope(mockExperienceSummary));
   });
 
-  it('aggregates all resolved resources into a canonical ResumeProfile signal from wrapped API envelopes', async () => {
+  it('aggregates wrapped resources and sorts summaries by order_number', async () => {
     setupService();
     TestBed.tick();
 
@@ -215,7 +237,7 @@ describe('ResumeDataService', () => {
 
     const reqNames = httpMock.expectOne('/api/v1/names');
     const reqTitles = httpMock.expectOne('/api/v1/titles');
-    const reqSummaries = httpMock.expectOne('/api/v1/summaries');
+    const reqSummaries = httpMock.expectOne('/api/v2/summaries');
     const reqDetails = httpMock.expectOne('/api/v1/details');
     const reqLinks = httpMock.expectOne('/api/v1/links');
     const reqSkills = httpMock.expectOne('/api/v1/skills');
@@ -245,7 +267,7 @@ describe('ResumeDataService', () => {
     const expectedProfile: ResumeProfile = {
       name: mockName,
       title: mockTitle,
-      summary: mockSummaries,
+      summary: expectedSummaries,
       details: mockDetails,
       links: [
         {
@@ -278,7 +300,7 @@ describe('ResumeDataService', () => {
     expect(service.profile()).toEqual(expectedProfile);
     expect(service.names.value()).toBe(mockName);
     expect(service.titles.value()).toBe(mockTitle);
-    expect(service.summaries.value()).toEqual(mockSummaries);
+    expect(service.summaries.value()).toEqual(expectedSummaries);
     expect(service.details.value()).toEqual(mockDetails);
     expect(service.links.value()).toEqual(apiLinks);
     expect(service.skills.value()).toEqual(mockSkills);
@@ -293,7 +315,7 @@ describe('ResumeDataService', () => {
 
     const reqNames = httpMock.expectOne('/api/v1/names');
     const reqTitles = httpMock.expectOne('/api/v1/titles');
-    const reqSummaries = httpMock.expectOne('/api/v1/summaries');
+    const reqSummaries = httpMock.expectOne('/api/v2/summaries');
     const reqDetails = httpMock.expectOne('/api/v1/details');
     const reqLinks = httpMock.expectOne('/api/v1/links');
     const reqSkills = httpMock.expectOne('/api/v1/skills');
@@ -487,7 +509,7 @@ describe('ResumeDataService', () => {
 
     const reqNames = httpMock.expectOne('/api/v1/names');
     const reqTitles = httpMock.expectOne('/api/v1/titles');
-    const reqSummaries = httpMock.expectOne('/api/v1/summaries');
+    const reqSummaries = httpMock.expectOne('/api/v2/summaries');
     const reqDetails = httpMock.expectOne('/api/v1/details');
     const reqLinks = httpMock.expectOne('/api/v1/links');
     const reqSkills = httpMock.expectOne('/api/v1/skills');
@@ -538,7 +560,7 @@ describe('ResumeDataService', () => {
 
     const reqNames = httpMock.expectOne('/api/v1/names');
     const reqTitles = httpMock.expectOne('/api/v1/titles');
-    const reqSummaries = httpMock.expectOne('/api/v1/summaries');
+    const reqSummaries = httpMock.expectOne('/api/v2/summaries');
     const reqDetails = httpMock.expectOne('/api/v1/details');
     const reqLinks = httpMock.expectOne('/api/v1/links');
     const reqSkills = httpMock.expectOne('/api/v1/skills');
@@ -574,7 +596,7 @@ describe('ResumeDataService', () => {
 
     const reqNames = httpMock.expectOne('/api/v1/names');
     const reqTitles = httpMock.expectOne('/api/v1/titles');
-    const reqSummaries = httpMock.expectOne('/api/v1/summaries');
+    const reqSummaries = httpMock.expectOne('/api/v2/summaries');
     const reqDetails = httpMock.expectOne('/api/v1/details');
     const reqLinks = httpMock.expectOne('/api/v1/links');
     const reqSkills = httpMock.expectOne('/api/v1/skills');
@@ -609,7 +631,7 @@ describe('ResumeDataService', () => {
     const initialRequests = [
       httpMock.expectOne('/api/v1/names'),
       httpMock.expectOne('/api/v1/titles'),
-      httpMock.expectOne('/api/v1/summaries'),
+      httpMock.expectOne('/api/v2/summaries'),
       httpMock.expectOne('/api/v1/details'),
       httpMock.expectOne('/api/v1/links'),
       httpMock.expectOne('/api/v1/skills'),
@@ -638,7 +660,7 @@ describe('ResumeDataService', () => {
     const reloadRequests = [
       httpMock.expectOne('/api/v1/names'),
       httpMock.expectOne('/api/v1/titles'),
-      httpMock.expectOne('/api/v1/summaries'),
+      httpMock.expectOne('/api/v2/summaries'),
       httpMock.expectOne('/api/v1/details'),
       httpMock.expectOne('/api/v1/links'),
       httpMock.expectOne('/api/v1/skills'),
@@ -675,7 +697,7 @@ describe('ResumeDataService', () => {
 
     const reqNames = httpMock.expectOne('/api/v1/names');
     const reqTitles = httpMock.expectOne('/api/v1/titles');
-    const reqSummaries = httpMock.expectOne('/api/v1/summaries');
+    const reqSummaries = httpMock.expectOne('/api/v2/summaries');
     const reqDetails = httpMock.expectOne('/api/v1/details');
     const reqLinks = httpMock.expectOne('/api/v1/links');
     const reqSkills = httpMock.expectOne('/api/v1/skills');
@@ -706,7 +728,7 @@ describe('ResumeDataService', () => {
     const expectedProfile: ResumeProfile = {
       name: mockName,
       title: mockTitle,
-      summary: mockSummaries,
+      summary: expectedSummaries,
       details: mockDetails,
       links: mockLinks,
       skills: mockSkills,
@@ -718,7 +740,7 @@ describe('ResumeDataService', () => {
     expect(service.profile()).toEqual(expectedProfile);
     expect(service.names.value()).toBe(mockName);
     expect(service.titles.value()).toBe(mockTitle);
-    expect(service.summaries.value()).toEqual(mockSummaries);
+    expect(service.summaries.value()).toEqual(expectedSummaries);
     expect(service.details.value()).toEqual(mockDetails);
     expect(service.links.value()).toEqual(mockLinks);
     expect(service.skills.value()).toEqual(mockSkills);
@@ -733,7 +755,7 @@ describe('ResumeDataService', () => {
 
     const reqNames = httpMock.expectOne('/api/v1/names');
     const reqTitles = httpMock.expectOne('/api/v1/titles');
-    const reqSummaries = httpMock.expectOne('/api/v1/summaries');
+    const reqSummaries = httpMock.expectOne('/api/v2/summaries');
     const reqDetails = httpMock.expectOne('/api/v1/details');
     const reqLinks = httpMock.expectOne('/api/v1/links');
     const reqSkills = httpMock.expectOne('/api/v1/skills');
@@ -763,7 +785,7 @@ describe('ResumeDataService', () => {
     const expectedProfile: ResumeProfile = {
       name: mockName,
       title: mockTitle,
-      summary: mockSummaries,
+      summary: expectedSummaries,
       details: mockDetails,
       links: mockLinks,
       skills: mockSkills,
@@ -775,7 +797,7 @@ describe('ResumeDataService', () => {
     expect(service.profile()).toEqual(expectedProfile);
     expect(service.names.value()).toBe(mockName);
     expect(service.titles.value()).toBe(mockTitle);
-    expect(service.summaries.value()).toEqual(mockSummaries);
+    expect(service.summaries.value()).toEqual(expectedSummaries);
     expect(service.details.value()).toEqual(mockDetails);
     expect(service.links.value()).toEqual(mockLinks);
     expect(service.skills.value()).toEqual(mockSkills);
@@ -808,7 +830,7 @@ describe('ResumeDataService', () => {
 
       const reqNames = httpMock.expectOne('/api/v1/names');
       const reqTitles = httpMock.expectOne('/api/v1/titles');
-      const reqSummaries = httpMock.expectOne('/api/v1/summaries');
+      const reqSummaries = httpMock.expectOne('/api/v2/summaries');
       const reqDetails = httpMock.expectOne('/api/v1/details');
       const reqLinks = httpMock.expectOne('/api/v1/links');
       const reqSkills = httpMock.expectOne('/api/v1/skills');
@@ -849,7 +871,7 @@ describe('ResumeDataService', () => {
       expect(service.profile()).toEqual({
         name: mockName,
         title: mockTitle,
-        summary: mockSummaries,
+        summary: expectedSummaries,
         details: mockDetails,
         links: mockLinks,
         skills: mockSkills,
@@ -865,7 +887,7 @@ describe('ResumeDataService', () => {
 
       const reqNames = httpMock.expectOne('/api/v1/names');
       const reqTitles = httpMock.expectOne('/api/v1/titles');
-      const reqSummaries = httpMock.expectOne('/api/v1/summaries');
+      const reqSummaries = httpMock.expectOne('/api/v2/summaries');
       const reqDetails = httpMock.expectOne('/api/v1/details');
       const reqLinks = httpMock.expectOne('/api/v1/links');
       const reqSkills = httpMock.expectOne('/api/v1/skills');

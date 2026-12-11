@@ -179,7 +179,7 @@ graph TD
     end
 
     subgraph External["External Services & CDN Runtimes"]
-        RESUME_API["Résumé API<br/>/api/v1/names, titles, summaries, details,<br/>links, skills, experiences, experiences/summary, educations"]
+        RESUME_API["Résumé API<br/>/api/v1/names, titles, details, links, skills,<br/>experiences, experiences/summary, educations<br/>/api/v2/summaries"]
         PROJECT_ASSETS["https://ohm-mho.space/assets<br/>Configurable project asset host"]
         OPENCV_CDN["jsDelivr CDN<br/>@techstark/opencv-js 4.13.0"]
         IMAGETRACER_CDN["jsDelivr CDN<br/>imagetracerjs (+esm, unpinned)"]
@@ -232,7 +232,7 @@ graph TD
     ICON_REGISTRY --> ENHANCED_OVERLAY
 
     %% Data & tokens
-    RESUME_DATA_SERVICE -->|8 httpResource GET requests| RETRY_INTERCEPTOR
+    RESUME_DATA_SERVICE -->|9 httpResource GET requests| RETRY_INTERCEPTOR
     RETRY_INTERCEPTOR -->|X-Api-Type: resume-data| RESUME_API
     RESUME_DATA_SERVICE --> RESUME_PAGE
     API_BASE_URL --> RESUME_DATA_SERVICE
@@ -296,7 +296,7 @@ The YouTube player is rendered only when its host is at least `MINIMUM_PLAYER_WI
 
 ### Résumé API Data Layer
 
-`ResumeDataService` issues nine independent `httpResource` GETs for names, titles, summaries, details, links, skills, experiences, experience summary (`GET /api/v1/experiences/summary`), and educations. Each request sends `X-Api-Type: resume-data`; the `UNWRAP_API_RESPONSE` token unwraps a full `{ data, success, timestamp }` envelope and otherwise leaves raw input unchanged for backward compatibility. The experience-summary resource additionally requires the unwrapped value to be a string, so malformed payloads follow the standard resource error path.
+`ResumeDataService` issues nine independent `httpResource` GETs for names, titles, summary records (`GET /api/v2/summaries`), details, links, skills, experiences, experience summary (`GET /api/v1/experiences/summary`), and educations. Each request sends `X-Api-Type: resume-data`; the `UNWRAP_API_RESPONSE` token unwraps a full `{ data, success, timestamp }` envelope and otherwise leaves raw input unchanged for backward compatibility. The experience-summary resource additionally requires the unwrapped value to be a string, so malformed payloads follow the standard resource error path.
 
 The service's derived signals report whether any resource is loading or has failed, expose the first error in resource declaration order, and calculate `progress` as the percentage of the nine resources that have resolved. `profile` remains undefined until all nine have values, and `reloadAll()` reloads every resource. Recognized legacy project-logo URLs are normalized to the shared asset origin during profile aggregation. Explicit path-map entries take precedence; otherwise, any single filename under `/company-logos/` is accepted when its once-decoded value contains only ASCII letters, digits, dots, underscores, or hyphens and is not `.` or `..`. Nested paths, malformed escapes, encoded separators or percent signs, query/fragment-bearing sources, and untrusted absolute origins are not normalized. Normalization affects only the derived profile, leaving raw API resources unchanged; logo objects that need no change retain their identity.
 
@@ -963,7 +963,7 @@ Project-owned images, recognized project logos returned by the résumé API, sta
 
 ## Editing Résumé Content
 
-The application does not bundle a static résumé profile. `ResumeDataService` aggregates the API responses for `GET /api/v1/names`, `/api/v1/titles`, `/api/v1/summaries`, `/api/v1/details`, `/api/v1/links`, `/api/v1/skills`, `/api/v1/experiences`, and `/api/v1/educations` into the typed `ResumeProfile` described by `src/app/helper/interface/resume-profile/resume-profile.interface.ts`. Update résumé content in the backend API resources rather than duplicating it in component templates.
+The application does not bundle a static résumé profile. `ResumeDataService` aggregates the API responses for `GET /api/v1/names`, `/api/v1/titles`, `/api/v2/summaries`, `/api/v1/details`, `/api/v1/links`, `/api/v1/skills`, `/api/v1/experiences`, and `/api/v1/educations` into the typed `ResumeProfile` described by `src/app/helper/interface/resume-profile/resume-profile.interface.ts`. Each summary item contains `title`, `detail`, and numeric `order_number`; the service sorts summary items by `order_number`. Update résumé content in the backend API resources rather than duplicating it in component templates.
 
 `RESUME_DATA_API_BASE_URL` defaults to an empty string, so those relative API paths use the current origin. Override the token when the API is hosted elsewhere, for example `{ provide: RESUME_DATA_API_BASE_URL, useValue: 'https://api.example.com' }`. The synthetic profile in `test/fixtures/resume-profile.ts` is test-only and is not a production content source.
 
@@ -1064,7 +1064,7 @@ The test suite contains **34 spec files** and **388 unit tests** validating key 
 | `src/app/resume/resume-page/dialog/resume-pdf-confirm-dialog/resume-pdf-confirm-dialog.spec.ts`          | Accessible confirmation dialog (`role="alertdialog"`), keyboard focus trapping, and modal dismissal actions.                                                                                                                                                        |
 | `src/app/resume/resume-page/service/resume-pdf/resume-pdf.service.spec.ts`                               | HTTP `HEAD` pre-flight verification, chunked `DownloadProgress` byte streaming, and `URL.revokeObjectURL` cleanup.                                                                                                                                                  |
 | `src/app/resume/resume-page/resume-page.spec.ts`                                                         | CDK `ScrollDispatcher` scanline collision detection, Euclidean distance sorting, and single-flight PDF download locking.                                                                                                                                            |
-| `src/app/helper/core/resume-data.service.spec.ts`                                                        | Eight-resource aggregation, profile/logo normalization, loading and error state, progress, and reload behavior.                                                                                                                                                     |
+| `src/app/helper/core/resume-data.service.spec.ts`                                                        | Nine-resource aggregation, profile/logo normalization, loading and error state, progress, and reload behavior.                                                                                                                                                      |
 | `src/app/helper/interceptor/resume-api-retry.interceptor.spec.ts`                                        | Tagged request filtering, transient error classification, retry limits, backoff, and cache-busting parameters.                                                                                                                                                      |
 | `src/app/helper/injection-token/asset-url-builder.function.spec.ts`                                      | Configured asset URL construction for files and directories.                                                                                                                                                                                                        |
 | `app/helper/injection-token/prefix/unwrap/unwrap-api-response.function.spec.ts`                          | API envelope `data` extraction, falsy payloads, raw-payload fallback, and injected predicate behavior.                                                                                                                                                              |

@@ -1,7 +1,7 @@
 <mat-card appearance="outlined" class="summary-card">
   <mat-card-content>
-    <span class="summary-kicker">Professional summary</span>
-    <span class="summary-number" aria-hidden="true">{{ label() }}</span>
-    <p>{{ statement() }}</p>
+    <span class="summary-kicker">{{ orderLabel() }}</span>
+    <span class="summary-title">{{ summary().title }}</span>
+    <p>{{ summary().detail }}</p>
   </mat-card-content>
 </mat-card>

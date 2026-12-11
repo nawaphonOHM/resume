@@ -32,13 +32,15 @@
   text-transform: uppercase;
 }
 
-.summary-number {
+.summary-title {
   display: block;
   color: var(--resume-accent);
-  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-size: clamp(1.75rem, 3.5vw, 3rem);
   font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 1;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .summary-card p {
@@ -70,16 +72,11 @@
     font-size: 6.5pt;
   }
 
-  .summary-number {
-    display: grid;
-    width: 7mm;
-    height: 7mm;
-    place-items: center;
-    border-radius: 1.5mm;
-    background: var(--resume-brand-soft);
-    color: var(--resume-brand);
-    font-size: 6pt;
-    letter-spacing: 0.08em;
+  .summary-title {
+    grid-column: 1 / -1;
+    font-size: 9pt;
+    font-weight: 800;
+    letter-spacing: normal;
   }
 
   .summary-card p {
