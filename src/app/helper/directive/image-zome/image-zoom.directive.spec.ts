@@ -33,7 +33,7 @@ const REPLACEMENT_LOGO: BrandLogo = {
   imports: [ImageZoomDirective],
   template: `
     <img
-      [appImageZoom]="logo()"
+      [ohm-image-zoom]="logo()"
       [imageZoomBackground]="background()"
       [imageZoomLabel]="label()"
       [imageZoomTouch]="touchEnabled()"

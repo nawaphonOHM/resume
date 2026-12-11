@@ -50,7 +50,7 @@ import { INITIAL_IMAGE_STATE } from '../../injection-token/initial-image-state.v
  *   the image back to full scale automatically close any active preview.
  */
 @Directive({
-  selector: 'img[appImageZoom]',
+  selector: 'img[ohm-image-zoom]',
   host: {
     '(click)': 'handleClick($event)',
     '(error)': 'handleError()',
@@ -61,7 +61,7 @@ import { INITIAL_IMAGE_STATE } from '../../injection-token/initial-image-state.v
 })
 export class ImageZoomDirective {
   /** Required logo metadata used for preview rendering and intrinsic-size fallback. */
-  readonly appImageZoom = input.required<BrandLogo>();
+  readonly ohmImageZoom = input.required<BrandLogo>({ alias: 'ohm-image-zoom' });
 
   /** Required descriptive alternative text copied to the visual preview image. */
   readonly imageZoomLabel = input.required<string>();
@@ -77,13 +77,13 @@ export class ImageZoomDirective {
   private readonly downscaledTolerance = inject(DOWNSCALE_TOLERANCE);
   private readonly imageState = signal<ImageState>(inject(INITIAL_IMAGE_STATE));
   private readonly eligible = computed(() =>
-    this.isEligible(this.imageState(), this.appImageZoom()),
+    this.isEligible(this.imageState(), this.ohmImageZoom()),
   );
   private readonly previewPayload = computed<ImageZoomPayload>(() => {
     const background = this.imageZoomBackground();
 
     return {
-      logo: this.appImageZoom(),
+      logo: this.ohmImageZoom(),
       label: this.imageZoomLabel(),
       ...(background === undefined ? {} : { background }),
     };

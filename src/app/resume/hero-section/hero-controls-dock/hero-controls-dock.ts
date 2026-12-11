@@ -6,7 +6,7 @@ import { afterNextRender, Component, DestroyRef, ElementRef, inject, signal } fr
  * an elevated frosted pill only while floating.
  */
 @Component({
-  selector: 'app-hero-controls-dock',
+  selector: 'ohm-hero-controls-dock',
   templateUrl: './hero-controls-dock.html',
   styleUrl: './hero-controls-dock.scss',
 })

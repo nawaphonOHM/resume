@@ -11,7 +11,7 @@ import type { StatusColor } from '../../../helper/type/status-color.type.ts';
 import { HeroVisual } from '../hero-visual/hero-visual.ts';
 
 @Component({
-  selector: 'app-hero-intro-slide',
+  selector: 'ohm-hero-intro-slide',
   imports: [MatButtonModule, MatIconModule, RouterLink, DatePipe, HeroVisual],
   templateUrl: './hero-intro-slide.html',
   styleUrl: './hero-intro-slide.scss',

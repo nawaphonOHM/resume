@@ -10,7 +10,7 @@ import type { ResumeEducation } from '../../helper/interface/resume-education/re
 
 /** Presents the academic record, institution branding, and capstone link. */
 @Component({
-  selector: 'app-education-section',
+  selector: 'ohm-education-section',
   imports: [
     ImageZoomDirective,
     MatButtonModule,

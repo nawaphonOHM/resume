@@ -10,7 +10,7 @@ import { HeroTabPanelRegistry } from '../service/hero-tab-panel-registry.service
  * constructed.
  */
 @Directive({
-  selector: '[mat-tab-nav-bar][appHeroTabNavDirective]',
+  selector: '[mat-tab-nav-bar][ohm-hero-tab-nav]',
 })
 export class HeroTabNavDirective {
   private readonly registry = inject(HeroTabPanelRegistry);
@@ -19,7 +19,7 @@ export class HeroTabNavDirective {
   constructor() {
     const panel = this.registry.panel();
     if (!panel) {
-      throw new Error('appHeroTabNavDirective requires a registered appHeroPanelDirective panel.');
+      throw new Error('ohm-hero-tab-nav requires a registered ohm-hero-panel panel.');
     }
 
     this.tabNav.tabPanel = panel;

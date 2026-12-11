@@ -3,7 +3,7 @@ import { MatCardModule } from '@angular/material/card';
 import type { ResumeSummary } from '../../../helper/interface/resume-summary/resume-summary.interface.ts';
 
 @Component({
-  selector: 'app-hero-summary-card',
+  selector: 'ohm-hero-summary-card',
   imports: [MatCardModule],
   templateUrl: './hero-summary-card.html',
   styleUrl: './hero-summary-card.scss',

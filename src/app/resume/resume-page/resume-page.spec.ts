@@ -311,14 +311,14 @@ describe('ResumePage', () => {
       );
 
       expect(deferBlocks).toHaveLength(2);
-      expect(element.querySelector('app-resume-navigation')).not.toBeNull();
-      expect(element.querySelector('app-hero-section')).not.toBeNull();
+      expect(element.querySelector('ohm-resume-navigation')).not.toBeNull();
+      expect(element.querySelector('ohm-hero-section')).not.toBeNull();
       expect(element.querySelector('main#main-content')).not.toBeNull();
       expect(element.querySelector('footer')).not.toBeNull();
       expect(element.querySelector('app-summary-section')).toBeNull();
-      expect(element.querySelector('app-experience-timeline')).toBeNull();
-      expect(element.querySelector('app-education-section')).toBeNull();
-      expect(element.querySelector('app-profile-sidebar')).toBeNull();
+      expect(element.querySelector('ohm-experience-timeline')).toBeNull();
+      expect(element.querySelector('ohm-education-section')).toBeNull();
+      expect(element.querySelector('ohm-profile-sidebar')).toBeNull();
       expect(placeholderRoots).toHaveLength(2);
       expect(placeholderRoots.map((root) => root.getAttribute('role'))).toEqual([
         'status',
@@ -364,14 +364,14 @@ describe('ResumePage', () => {
     const element = fixture.nativeElement as HTMLElement;
     const hosts = Array.from(
       element.querySelectorAll<HTMLElement>(
-        'app-experience-timeline, app-education-section, app-profile-sidebar',
+        'ohm-experience-timeline, ohm-education-section, ohm-profile-sidebar',
       ),
     );
 
     expect(hosts.map(({ tagName }) => tagName.toLowerCase())).toEqual([
-      'app-experience-timeline',
-      'app-education-section',
-      'app-profile-sidebar',
+      'ohm-experience-timeline',
+      'ohm-education-section',
+      'ohm-profile-sidebar',
     ]);
     expect(element.querySelector('app-summary-section')).toBeNull();
     expect(element.querySelector('#about')).not.toBeNull();
@@ -407,7 +407,7 @@ describe('ResumePage', () => {
         .filter(({ id }) => id !== 'about')
         .every((anchor) => anchor.textContent.includes('unavailable')),
     ).toBe(true);
-    expect(element.querySelector('app-hero-section #about')).not.toBeNull();
+    expect(element.querySelector('ohm-hero-section #about')).not.toBeNull();
     expect(
       element.querySelector('.resume-defer-error--education-skills')?.getAttribute('aria-label'),
     ).toBe('Education and skills sections are unavailable');
@@ -417,9 +417,9 @@ describe('ResumePage', () => {
         ?.querySelectorAll(':scope > section'),
     ).toHaveLength(2);
     expect(element.querySelector('app-summary-section')).toBeNull();
-    expect(element.querySelector('app-experience-timeline')).toBeNull();
-    expect(element.querySelector('app-education-section')).toBeNull();
-    expect(element.querySelector('app-profile-sidebar')).toBeNull();
+    expect(element.querySelector('ohm-experience-timeline')).toBeNull();
+    expect(element.querySelector('ohm-education-section')).toBeNull();
+    expect(element.querySelector('ohm-profile-sidebar')).toBeNull();
     expect(fixture.debugElement.queryAll(By.directive(MatProgressSpinner))).toHaveLength(0);
   });
 
@@ -612,7 +612,7 @@ describe('ResumePage', () => {
       const background = directive.imageZoomBackground();
 
       return {
-        logo: directive.appImageZoom(),
+        logo: directive.ohmImageZoom(),
         label: directive.imageZoomLabel(),
         touch: directive.imageZoomTouch(),
         ...(background === undefined ? {} : { background }),
@@ -731,7 +731,7 @@ describe('ResumePage', () => {
           expectedBrandedIcons.push(expectedIcon);
           expect(brandIcons).toHaveLength(1);
           expect(fallbackIcons).toHaveLength(0);
-          expect(iconContainer?.tagName.toLowerCase()).toBe('app-technology-icon');
+          expect(iconContainer?.tagName.toLowerCase()).toBe('ohm-technology-icon');
           expect(iconFrame).toBe(iconContainer);
           expect(expectedIcon.src).toMatch(
             new RegExp(`^${IMAGE_ASSET_ORIGIN}/assets/[a-z0-9-]+\\.(?:svg|webp)$`),
@@ -744,7 +744,7 @@ describe('ResumePage', () => {
           expect(brandIcon?.getAttribute('loading')).toBe('lazy');
           expect(iconFrame?.classList.contains('technology-icon-frame--dark')).toBe(true);
           expect((iconFrame as HTMLElement | null)?.style.backgroundColor).toBe('rgb(13, 27, 45)');
-          expect(zoom?.appImageZoom()).toEqual(expectedPresentation.logo);
+          expect(zoom?.ohmImageZoom()).toEqual(expectedPresentation.logo);
           expect(zoom?.imageZoomLabel()).toBe(technology);
           expect(zoom?.imageZoomBackground()).toBe(expectedPresentation.backgroundColor);
         } else {
@@ -1467,7 +1467,7 @@ describe('ResumePage', () => {
     const loadingText = element.querySelector('.resume-page-loading-text');
     expect(loadingText?.textContent).toContain('Loading resume data');
 
-    expect(element.querySelector('app-hero-section')).toBeNull();
+    expect(element.querySelector('ohm-hero-section')).toBeNull();
     expect(element.querySelector('footer')).toBeNull();
   });
 
@@ -1495,7 +1495,7 @@ describe('ResumePage', () => {
     }
     expect(reloadAllSpy).toHaveBeenCalledOnce();
 
-    expect(element.querySelector('app-hero-section')).toBeNull();
+    expect(element.querySelector('ohm-hero-section')).toBeNull();
     expect(element.querySelector('footer')).toBeNull();
   });
 
@@ -1507,14 +1507,14 @@ describe('ResumePage', () => {
 
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('.resume-page-loading')).not.toBeNull();
-    expect(element.querySelector('app-hero-section')).toBeNull();
+    expect(element.querySelector('ohm-hero-section')).toBeNull();
 
     mockIsLoading.set(false);
     mockResumeProfile.set(RESUME);
     fixture.detectChanges();
 
     expect(element.querySelector('.resume-page-loading')).toBeNull();
-    expect(element.querySelector('app-hero-section')).not.toBeNull();
+    expect(element.querySelector('ohm-hero-section')).not.toBeNull();
     expect(element.querySelector('footer')).not.toBeNull();
   });
 
@@ -1529,15 +1529,15 @@ describe('ResumePage', () => {
     const element = fixture.nativeElement as HTMLElement;
 
     // Verify presence of all sections
-    expect(element.querySelector('app-hero-section')).not.toBeNull();
+    expect(element.querySelector('ohm-hero-section')).not.toBeNull();
     expect(element.querySelector('app-summary-section')).toBeNull();
     expect(element.querySelector('#about')).not.toBeNull();
     expect(
       element.querySelectorAll('#about .hero-slide:not(.hero-slide--clone) .summary-card'),
     ).toHaveLength(RESUME.summary.length);
-    expect(element.querySelector('app-experience-timeline')).not.toBeNull();
-    expect(element.querySelector('app-education-section')).not.toBeNull();
-    expect(element.querySelector('app-profile-sidebar')).not.toBeNull();
+    expect(element.querySelector('ohm-experience-timeline')).not.toBeNull();
+    expect(element.querySelector('ohm-education-section')).not.toBeNull();
+    expect(element.querySelector('ohm-profile-sidebar')).not.toBeNull();
     expect(element.querySelector('#profile')).toBeNull();
     expect(element.querySelector('#skills')).not.toBeNull();
 
@@ -1546,7 +1546,7 @@ describe('ResumePage', () => {
     expect(textContent).toContain(RESUME.name);
     expect(textContent).toContain(RESUME.title);
     expect(textContent).toContain(RESUME.education.institution);
-    expect(element.querySelector('app-experience-timeline .section-lead')?.textContent.trim()).toBe(
+    expect(element.querySelector('ohm-experience-timeline .section-lead')?.textContent.trim()).toBe(
       RESUME.experienceSummary,
     );
   });
@@ -1641,7 +1641,7 @@ describe('ResumePage live HTTP envelope integration', () => {
 
     // Initially in loading state with progress bar
     expect(element.querySelector('.resume-page-loading')).not.toBeNull();
-    expect(element.querySelector('app-hero-section')).toBeNull();
+    expect(element.querySelector('ohm-hero-section')).toBeNull();
     expect(element.querySelector('.online-links')).toBeNull();
 
     // Flush all 9 HTTP endpoint requests with wrapped ApiResponse envelopes
@@ -1673,7 +1673,7 @@ describe('ResumePage live HTTP envelope integration', () => {
     // Loading should be resolved, hero section should now be visible
     expect(element.querySelector('.resume-page-loading')).toBeNull();
     expect(element.querySelector('.resume-page-error')).toBeNull();
-    expect(element.querySelector('app-hero-section')).not.toBeNull();
+    expect(element.querySelector('ohm-hero-section')).not.toBeNull();
 
     const onlineLinks = Array.from(element.querySelectorAll<HTMLAnchorElement>('.online-links a'));
     expect(onlineLinks.map((link) => link.getAttribute('href'))).toEqual(
@@ -1698,9 +1698,9 @@ describe('ResumePage live HTTP envelope integration', () => {
     expect(
       element.querySelectorAll('#about .hero-slide:not(.hero-slide--clone) .summary-card'),
     ).toHaveLength(fullResume.summary.length);
-    expect(element.querySelector('app-experience-timeline')).not.toBeNull();
-    expect(element.querySelector('app-education-section')).not.toBeNull();
-    expect(element.querySelector('app-profile-sidebar')).not.toBeNull();
+    expect(element.querySelector('ohm-experience-timeline')).not.toBeNull();
+    expect(element.querySelector('ohm-education-section')).not.toBeNull();
+    expect(element.querySelector('ohm-profile-sidebar')).not.toBeNull();
 
     // Verify rendered domain content across sections
     const pageText = element.textContent;
@@ -1712,7 +1712,7 @@ describe('ResumePage live HTTP envelope integration', () => {
     expect(pageText).toContain(fullResume.skills[0]);
     expect(pageText).toContain(fullResume.experience[0].role);
     expect(pageText).toContain(fullResume.experience[0].company);
-    expect(element.querySelector('app-experience-timeline .section-lead')?.textContent.trim()).toBe(
+    expect(element.querySelector('ohm-experience-timeline .section-lead')?.textContent.trim()).toBe(
       fullResume.experienceSummary,
     );
     expect(pageText).toContain(fullResume.education.degree);
@@ -1784,13 +1784,13 @@ describe('ResumePage live HTTP envelope integration', () => {
 
     // Now error is resolved and hero is visible
     expect(element.querySelector('.resume-page-error')).toBeNull();
-    expect(element.querySelector('app-hero-section')).not.toBeNull();
+    expect(element.querySelector('ohm-hero-section')).not.toBeNull();
     expect(element.querySelectorAll('.online-links a')).toHaveLength(fullResume.links.length);
 
     // Render deferred sections
     await renderDeferredSections(fixture);
     expect(element.textContent).toContain(fullResume.name);
-    expect(element.querySelector('app-experience-timeline .section-lead')?.textContent.trim()).toBe(
+    expect(element.querySelector('ohm-experience-timeline .section-lead')?.textContent.trim()).toBe(
       fullResume.experienceSummary,
     );
     expect(element.textContent).not.toContain('[object Object]');

@@ -8,8 +8,8 @@ import { MainContentDirective } from './main-content.directive.ts';
 @Component({
   imports: [MainContentDirective],
   template: `
-    <main appMainContentDirective [attr.data-host]="hostName" id="primary-content"></main>
-    <section appMainContentDirective id="secondary-content"></section>
+    <main ohm-main-content [attr.data-host]="hostName" id="primary-content"></main>
+    <section ohm-main-content id="secondary-content"></section>
     <footer id="without-directive"></footer>
   `,
 })

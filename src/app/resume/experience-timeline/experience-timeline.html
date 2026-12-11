@@ -41,7 +41,7 @@
                         [ngSrc]="job.companyLogo.src"
                         [width]="job.companyLogo.width"
                         [height]="job.companyLogo.height"
-                        [appImageZoom]="job.companyLogo"
+                        [ohm-image-zoom]="job.companyLogo"
                         [imageZoomLabel]="job.company"
                         alt=""
                       />
@@ -75,7 +75,7 @@
                             [ngSrc]="client.logo.src"
                             [width]="client.logo.width"
                             [height]="client.logo.height"
-                            [appImageZoom]="client.logo"
+                            [ohm-image-zoom]="client.logo"
                             [imageZoomLabel]="client.name"
                             alt=""
                           />
@@ -120,7 +120,7 @@
                     class="technology-chip-content inline-flex max-w-full items-center gap-[0.4rem] align-middle"
                   >
                     @if (resolveTechnologyIcon(technology); as icon) {
-                      <app-technology-icon [icon]="icon" [label]="technology" />
+                      <ohm-technology-icon [icon]="icon" [label]="technology" />
                     } @else {
                       <span
                         class="technology-icon-container inline-grid h-5 w-5 shrink-0 place-items-center overflow-hidden rounded-[0.3rem]"

@@ -102,7 +102,7 @@ describe('TechnologyIconComponent', () => {
     expect(image.getAttribute('loading')).toBe('lazy');
     expect(image.getAttribute('alt')).toBe('');
     expect(image.getAttribute('aria-hidden')).toBe('true');
-    expect(zoom.appImageZoom()).toBe(ICON);
+    expect(zoom.ohmImageZoom()).toBe(ICON);
     expect(zoom.imageZoomLabel()).toBe('Oracle');
     expect(zoom.imageZoomBackground()).toBe('#ffffff');
 
@@ -118,7 +118,7 @@ describe('TechnologyIconComponent', () => {
     expect(image.getAttribute('height')).toBe('64');
     expect(image.getAttribute('loading')).toBe('lazy');
     expect(image.getAttribute('alt')).toBe('');
-    expect(zoom.appImageZoom()).toBe(OPTIMIZED_PRESENTATION.logo);
+    expect(zoom.ohmImageZoom()).toBe(OPTIMIZED_PRESENTATION.logo);
     expect(zoom.imageZoomLabel()).toBe('Oracle');
     expect(zoom.imageZoomBackground()).toBe('#0d1b2d');
   });
@@ -220,7 +220,7 @@ describe('TechnologyIconComponent', () => {
     expect(host.classList.contains('technology-icon-frame--light')).toBe(true);
     expect(host.classList.contains('technology-icon-frame--dark')).toBe(false);
     expect(host.style.backgroundColor).toBe('rgb(255, 255, 255)');
-    expect(zoom.appImageZoom()).toBe(REPLACEMENT_ICON);
+    expect(zoom.ohmImageZoom()).toBe(REPLACEMENT_ICON);
     expect(zoom.imageZoomBackground()).toBe('#ffffff');
 
     getPendingOptimization(1).resolve(REPLACEMENT_PRESENTATION);
@@ -229,7 +229,7 @@ describe('TechnologyIconComponent', () => {
     TestBed.tick();
 
     expect(image.getAttribute('src')).toBe(REPLACEMENT_PRESENTATION.logo.src);
-    expect(zoom.appImageZoom()).toBe(REPLACEMENT_PRESENTATION.logo);
+    expect(zoom.ohmImageZoom()).toBe(REPLACEMENT_PRESENTATION.logo);
 
     getPendingOptimization(0).resolve(OPTIMIZED_PRESENTATION);
     await Promise.resolve();
@@ -237,7 +237,7 @@ describe('TechnologyIconComponent', () => {
     TestBed.tick();
 
     expect(image.getAttribute('src')).toBe(REPLACEMENT_PRESENTATION.logo.src);
-    expect(zoom.appImageZoom()).toBe(REPLACEMENT_PRESENTATION.logo);
+    expect(zoom.ohmImageZoom()).toBe(REPLACEMENT_PRESENTATION.logo);
   });
 
   function requireImage(host: HTMLElement): HTMLImageElement {

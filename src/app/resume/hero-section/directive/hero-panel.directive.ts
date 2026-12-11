@@ -4,7 +4,7 @@ import { MatTabNavPanel } from '@angular/material/tabs';
 import { HeroTabPanelRegistry } from '../service/hero-tab-panel-registry.service.ts';
 
 @Directive({
-  selector: '[appHeroPanelDirective]',
+  selector: '[ohm-hero-panel]',
 })
 export class HeroPanelDirective {
   /** Material tab panel instance associated with this host element. */

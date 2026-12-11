@@ -204,9 +204,9 @@ describe('application routes', () => {
       sectionTargets.slice(1).every((target) => target?.closest('[data-resume-defer-placeholder]')),
     ).toBe(true);
     expect(sectionTargets[0]?.hasAttribute('data-resume-defer-placeholder')).toBe(false);
-    expect(sectionTargets[0]?.closest('app-hero-section')).not.toBeNull();
+    expect(sectionTargets[0]?.closest('ohm-hero-section')).not.toBeNull();
     expect(element.querySelectorAll('[data-resume-defer-placeholder]')).toHaveLength(2);
-    expect(element.querySelector('app-experience-timeline')).toBeNull();
+    expect(element.querySelector('ohm-experience-timeline')).toBeNull();
     expect(setOffset).toHaveBeenCalledWith([0, 88]);
     expect(scrollToAnchor).toHaveBeenCalledWith('experience');
     expect(setOffset.mock.invocationCallOrder[0]).toBeLessThan(

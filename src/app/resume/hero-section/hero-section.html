@@ -14,7 +14,7 @@
     (focusout)="onFocusOut($event)"
   >
     <mat-tab-nav-panel
-      appHeroPanelDirective
+      ohm-hero-panel
       class="hero-viewport"
       aria-label="Introduction and professional summary"
     >
@@ -36,7 +36,7 @@
             [attr.inert]="isHidden ? '' : null"
           >
             @if (item.slide === 0) {
-              <app-hero-intro-slide
+              <ohm-hero-intro-slide
                 [profile]="profile()"
                 [currentInstant]="currentInstant()"
                 [statusColor]="statusColor()"
@@ -47,7 +47,7 @@
                 [isClone]="item.isClone"
               />
             } @else {
-              <app-hero-summary-card [summary]="profile().summary[item.slide - 1]" />
+              <ohm-hero-summary-card [summary]="profile().summary[item.slide - 1]" />
             }
           </li>
         }
@@ -55,15 +55,15 @@
     </mat-tab-nav-panel>
 
     @if (hasControls()) {
-      <app-hero-controls-dock>
-        <app-hero-carousel-controls
+      <ohm-hero-controls-dock>
+        <ohm-hero-carousel-controls
           [summaryCount]="profile().summary.length"
           [activeIndex]="activeIndex()"
           [progress]="progress()"
           [(isPlaying)]="isPlaying"
           (slideSelected)="select($event)"
         />
-      </app-hero-controls-dock>
+      </ohm-hero-controls-dock>
     }
   </div>
 </section>

@@ -11,8 +11,8 @@ import { HeroTabPanelRegistry } from '../service/hero-tab-panel-registry.service
   imports: [HeroCarouselControls, HeroPanelDirective, MatTabsModule],
   providers: [HeroTabPanelRegistry],
   template: `
-    <mat-tab-nav-panel appHeroPanelDirective aria-label="Test carousel panel"></mat-tab-nav-panel>
-    <app-hero-carousel-controls
+    <mat-tab-nav-panel ohm-hero-panel aria-label="Test carousel panel"></mat-tab-nav-panel>
+    <ohm-hero-carousel-controls
       [summaryCount]="2"
       [activeIndex]="1"
       [progress]="0.4"

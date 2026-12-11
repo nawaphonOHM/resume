@@ -8,12 +8,8 @@ import { PlayerHostDirective } from './player-host.directive.ts';
 @Component({
   imports: [PlayerHostDirective],
   template: `
-    <div appPlayerHostDirective [attr.data-host-name]="hostName" id="primary-player-host"></div>
-    <section
-      appPlayerHostDirective
-      [attr.data-host-name]="hostName"
-      id="secondary-player-host"
-    ></section>
+    <div ohm-player-host [attr.data-host-name]="hostName" id="primary-player-host"></div>
+    <section ohm-player-host [attr.data-host-name]="hostName" id="secondary-player-host"></section>
     <footer id="without-directive"></footer>
   `,
 })

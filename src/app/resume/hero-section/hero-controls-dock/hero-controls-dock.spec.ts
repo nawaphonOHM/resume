@@ -8,9 +8,9 @@ import { HeroControlsDock } from './hero-controls-dock.ts';
 @Component({
   imports: [HeroControlsDock],
   template: `
-    <app-hero-controls-dock>
+    <ohm-hero-controls-dock>
       <button type="button" class="projected-control">{{ label }}</button>
-    </app-hero-controls-dock>
+    </ohm-hero-controls-dock>
   `,
 })
 class TestHost {
