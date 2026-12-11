@@ -10,7 +10,7 @@ import { IMAGE_ZOOM_PREVIEW_DATA } from '../../helper/injection-token/prefix/ima
  * original image remains the semantic and interactive owner; the enlarged image is visual only.
  */
 @Component({
-  selector: 'app-image-zoom-preview-preview',
+  selector: 'ohm-image-zoom-preview-preview',
   templateUrl: './image-zoom-preview.html',
   styleUrl: './image-zoom-preview.scss',
   host: {

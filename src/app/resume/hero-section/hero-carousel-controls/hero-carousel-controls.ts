@@ -6,7 +6,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { HeroTabNavDirective } from '../directive/hero-tab-nav.directive.ts';
 
 @Component({
-  selector: 'app-hero-carousel-controls',
+  selector: 'ohm-hero-carousel-controls',
   imports: [MatButtonModule, MatIconModule, MatTabsModule, HeroTabNavDirective],
   templateUrl: './hero-carousel-controls.html',
   styleUrl: './hero-carousel-controls.scss',

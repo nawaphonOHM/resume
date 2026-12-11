@@ -9,8 +9,7 @@ import { HeroPanelDirective } from './hero-panel.directive';
 @Component({
   imports: [MatTabsModule, HeroPanelDirective],
   providers: [HeroTabPanelRegistry],
-  template:
-    '<mat-tab-nav-panel appHeroPanelDirective [attr.aria-label]="panelLabel"></mat-tab-nav-panel>',
+  template: '<mat-tab-nav-panel ohm-hero-panel [attr.aria-label]="panelLabel"></mat-tab-nav-panel>',
 })
 class TestHost {
   readonly panelLabel = 'Test panel';

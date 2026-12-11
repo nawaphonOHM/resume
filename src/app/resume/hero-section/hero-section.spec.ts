@@ -787,10 +787,10 @@ describe('HeroSection', () => {
     expect(clones.every((clone) => clone.hasAttribute('inert'))).toBe(true);
     expect(element.querySelectorAll('#hero-title')).toHaveLength(1);
     expect(
-      element.querySelector('.hero-slide--clone app-hero-intro-slide h1')?.hasAttribute('id'),
+      element.querySelector('.hero-slide--clone ohm-hero-intro-slide h1')?.hasAttribute('id'),
     ).toBe(false);
     expect(
-      element.querySelector('.hero-slide--clone app-hero-intro-slide')?.querySelectorAll('a')
+      element.querySelector('.hero-slide--clone ohm-hero-intro-slide')?.querySelectorAll('a')
         .length,
     ).toBeGreaterThan(0);
     expect(track?.style.getPropertyValue('--hero-leading-clones')).toBe('2');
@@ -825,7 +825,7 @@ describe('HeroSection', () => {
     expect(
       leadingClones.map((slide) => slide.querySelector('.summary-kicker')?.textContent.trim()),
     ).toEqual(['03', '04']);
-    expect(trailingClones[0]?.querySelector('app-hero-intro-slide')).not.toBeNull();
+    expect(trailingClones[0]?.querySelector('ohm-hero-intro-slide')).not.toBeNull();
     expect(
       trailingClones
         .slice(1)
@@ -862,7 +862,7 @@ describe('HeroSection', () => {
     expect(
       clones.map((slide) => slide.querySelector('.summary-kicker')?.textContent.trim()),
     ).toEqual([undefined, '01', undefined, '01', undefined]);
-    expect(clones.filter((slide) => slide.querySelector('app-hero-intro-slide'))).toHaveLength(3);
+    expect(clones.filter((slide) => slide.querySelector('ohm-hero-intro-slide'))).toHaveLength(3);
     expect(clones.every((clone) => clone.getAttribute('aria-hidden') === 'true')).toBe(true);
     expect(clones.every((clone) => clone.hasAttribute('inert'))).toBe(true);
   });

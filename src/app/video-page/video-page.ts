@@ -25,7 +25,7 @@ import { PLAYER_FRAME_TITLE } from '../helper/injection-token/player-frame-title
  * frame listeners are disconnected when the component is destroyed.
  */
 @Component({
-  selector: 'app-video-page',
+  selector: 'ohm-video-page',
   imports: [RouterLink, MainContentDirective, YouTubePlayer, PlayerHostDirective],
   host: {
     '(document:keydown)': 'cancelPendingFocusRestoration()',

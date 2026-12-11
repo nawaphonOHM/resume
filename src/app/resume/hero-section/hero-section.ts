@@ -64,7 +64,7 @@ import { HERO_EDGE_CLONE_COUNT } from '../../helper/injection-token/hero-edge-cl
  * - Cleans up all active timer intervals and animation frame requests via `DestroyRef.onDestroy`.
  */
 @Component({
-  selector: 'app-hero-section',
+  selector: 'ohm-hero-section',
   imports: [
     MatTabsModule,
     HeroCarouselControls,

@@ -81,7 +81,7 @@ describe('ImageZoomService', () => {
 
     const config = create.mock.calls[0]?.[0];
     const position = config?.positionStrategy as unknown as PositionStrategyState;
-    const preview = overlayContainer().querySelector<HTMLElement>('app-image-zoom-preview-preview');
+    const preview = overlayContainer().querySelector<HTMLElement>('ohm-image-zoom-preview-preview');
     const image = preview?.querySelector<HTMLImageElement>('img');
     const pane = overlayContainer().querySelector<HTMLElement>('.image-zoom-preview-overlay-pane');
 
@@ -216,7 +216,7 @@ describe('ImageZoomService', () => {
 
     service.open(request(secondOrigin, darkLogo, 'Second brand', 'touch'));
 
-    const previews = overlayContainer().querySelectorAll('app-image-zoom-preview-preview');
+    const previews = overlayContainer().querySelectorAll('ohm-image-zoom-preview-preview');
     const panel = previews[0].querySelector<HTMLElement>('.image-zoom-preview');
     const image = previews[0].querySelector<HTMLImageElement>('img');
 
@@ -243,7 +243,7 @@ describe('ImageZoomService', () => {
     service.toggle(touchRequest);
 
     expect(service.isOpenFor(origin)).toBe(false);
-    expect(overlayContainer().querySelector('app-image-zoom-preview-preview')).toBeNull();
+    expect(overlayContainer().querySelector('ohm-image-zoom-preview-preview')).toBeNull();
   });
 
   it('keeps inside and origin interactions open while dismissing outside pointer interaction', () => {
@@ -285,7 +285,7 @@ describe('ImageZoomService', () => {
     TestBed.resetTestingModule();
 
     expect(dispose).toHaveBeenCalledOnce();
-    expect(overlayContainer().querySelector('app-image-zoom-preview-preview')).toBeNull();
+    expect(overlayContainer().querySelector('ohm-image-zoom-preview-preview')).toBeNull();
   });
 
   /** Creates, mounts, and tracks an image suitable for CDK connected positioning. */

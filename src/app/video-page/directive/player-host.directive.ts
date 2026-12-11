@@ -1,7 +1,7 @@
 import { Directive, ElementRef, inject } from '@angular/core';
 
 @Directive({
-  selector: '[appPlayerHostDirective]',
+  selector: '[ohm-player-host]',
 })
 export class PlayerHostDirective {
   private readonly _playerHost = inject<ElementRef<HTMLElement>>(ElementRef);

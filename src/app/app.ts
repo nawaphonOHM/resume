@@ -13,7 +13,7 @@ import {
 
 /** Root application shell that hosts the routed single-page résumé and initial loading indicator. */
 @Component({
-  selector: 'app-root',
+  selector: 'ohm-root',
   imports: [RouterOutlet, MatProgressSpinner],
   templateUrl: './app.html',
   styleUrl: './app.scss',

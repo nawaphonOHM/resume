@@ -9,7 +9,7 @@ import type { TechnologyIconMetadata } from '../../../helper/interface/brand-log
 
 /** Presents one decorative technology mark and upgrades it after deferred contrast processing. */
 @Component({
-  selector: 'app-technology-icon',
+  selector: 'ohm-technology-icon',
   imports: [ImageZoomDirective, NgOptimizedImage, MatProgressSpinner],
   templateUrl: './technology-icon.html',
   host: {

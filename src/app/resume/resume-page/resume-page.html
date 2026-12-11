@@ -1,6 +1,6 @@
 <a class="skip-link" routerLink="/" fragment="main-content">Skip to main content</a>
 
-<app-resume-navigation
+<ohm-resume-navigation
   [activeSection]="activeSection()"
   [downloadAvailable]="downloadAvailable()"
   [links]="profile()?.links ?? []"
@@ -52,10 +52,10 @@
         </button>
       </div>
     } @else if (profile(); as profile) {
-      <app-hero-section [profile]="profile" />
+      <ohm-hero-section [profile]="profile" />
 
       @defer (on viewport; when renderAllSections()) {
-        <app-experience-timeline
+        <ohm-experience-timeline
           class="resume-defer-target"
           [experience]="profile.experience"
           [experienceSummary]="profile.experienceSummary"
@@ -133,8 +133,8 @@
       }
 
       @defer (on viewport; when renderAllSections()) {
-        <app-education-section class="resume-defer-target" [education]="profile.education" />
-        <app-profile-sidebar class="resume-defer-target" [profile]="profile" />
+        <ohm-education-section class="resume-defer-target" [education]="profile.education" />
+        <ohm-profile-sidebar class="resume-defer-target" [profile]="profile" />
       } @placeholder {
         <div
           class="resume-defer-placeholder resume-defer-placeholder--education-skills"

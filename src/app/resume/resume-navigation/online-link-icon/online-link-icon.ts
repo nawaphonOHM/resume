@@ -28,7 +28,7 @@ type RegisteredOnlineLinkArtwork = Omit<OnlineLinkEnhancement, 'tracedSvg'> & {
 
 /** Renders one accessible external destination with its logo or a generic link mark. */
 @Component({
-  selector: 'app-online-link-icon',
+  selector: 'ohm-online-link-icon',
   imports: [NgOptimizedImage, MatIconModule, MatProgressSpinnerModule, MatTooltipModule],
   providers: [MatIconRegistry],
   templateUrl: './online-link-icon.html',

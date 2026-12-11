@@ -6,7 +6,7 @@ import type { ResumeProfile } from '../../helper/interface/resume-profile/resume
 
 /** Presents the candidate's core skills. */
 @Component({
-  selector: 'app-profile-sidebar',
+  selector: 'ohm-profile-sidebar',
   imports: [MatCardModule, MatChipsModule],
   templateUrl: './profile-sidebar.html',
   styleUrl: './profile-sidebar.scss',

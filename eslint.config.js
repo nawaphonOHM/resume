@@ -26,15 +26,15 @@ export default defineConfig([
         'error',
         {
           type: 'attribute',
-          prefix: 'app',
-          style: 'camelCase',
+          prefix: 'ohm',
+          style: 'kebab-case',
         },
       ],
       '@angular-eslint/component-selector': [
         'error',
         {
           type: 'element',
-          prefix: 'app',
+          prefix: 'ohm',
           style: 'kebab-case',
         },
       ],

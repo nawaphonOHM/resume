@@ -55,7 +55,7 @@ import type { ResumePdfConfirmDialogResult } from '../../helper/type/resume-pdf-
  *   handling missing remote assets via an accessible confirmation dialog.
  */
 @Component({
-  selector: 'app-resume-page',
+  selector: 'ohm-resume-page',
   imports: [
     EducationSection,
     ExperienceTimeline,

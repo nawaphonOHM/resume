@@ -12,7 +12,7 @@ import {
  * unavailable résumé PDF asset.
  */
 @Component({
-  selector: 'app-resume-pdf-confirm-dialog',
+  selector: 'ohm-resume-pdf-confirm-dialog',
   imports: [MatButtonModule, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogTitle],
   templateUrl: './resume-pdf-confirm-dialog.html',
   host: {

@@ -12,7 +12,7 @@ import { resolveTechnologyIcon } from '../../helper/injection-token/resolve-tech
 
 /** Renders ordered employment records with client relationships and technology metadata. */
 @Component({
-  selector: 'app-experience-timeline',
+  selector: 'ohm-experience-timeline',
   imports: [
     ImageZoomDirective,
     MatCardModule,

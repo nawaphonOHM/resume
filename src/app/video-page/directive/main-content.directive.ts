@@ -1,7 +1,7 @@
 import { Directive, ElementRef, inject } from '@angular/core';
 
 @Directive({
-  selector: '[appMainContentDirective]',
+  selector: '[ohm-main-content]',
 })
 export class MainContentDirective {
   private readonly _mainContent = inject<ElementRef<HTMLElement>>(ElementRef);

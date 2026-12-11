@@ -20,7 +20,7 @@ import { OnlineLinkIcon } from './online-link-icon/online-link-icon.ts';
  * parent supplies active styling from routed fragments and observed viewport sections.
  */
 @Component({
-  selector: 'app-resume-navigation',
+  selector: 'ohm-resume-navigation',
   imports: [
     MatButtonModule,
     MatDividerModule,

@@ -11,8 +11,8 @@ import { HeroTabPanelRegistry } from '../service/hero-tab-panel-registry.service
   imports: [HeroPanelDirective, HeroTabNavDirective, MatTabsModule],
   providers: [HeroTabPanelRegistry],
   template: `
-    <mat-tab-nav-panel appHeroPanelDirective [attr.aria-label]="panelLabel"></mat-tab-nav-panel>
-    <div mat-tab-nav-bar appHeroTabNavDirective [attr.aria-label]="controlsLabel">
+    <mat-tab-nav-panel ohm-hero-panel [attr.aria-label]="panelLabel"></mat-tab-nav-panel>
+    <div mat-tab-nav-bar ohm-hero-tab-nav [attr.aria-label]="controlsLabel">
       <button mat-tab-link [active]="true" aria-label="Test slide">Slide</button>
     </div>
   `,
@@ -26,7 +26,7 @@ class LinkedNavTestHost {
   imports: [HeroTabNavDirective, MatTabsModule],
   providers: [HeroTabPanelRegistry],
   template: `
-    <div mat-tab-nav-bar appHeroTabNavDirective [attr.aria-label]="controlsLabel">
+    <div mat-tab-nav-bar ohm-hero-tab-nav [attr.aria-label]="controlsLabel">
       <button mat-tab-link [active]="true" aria-label="Test slide">Slide</button>
     </div>
   `,
@@ -62,6 +62,6 @@ describe('HeroTabNavDirective', () => {
     expect(() => {
       const fixture = TestBed.createComponent(MissingPanelTestHost);
       fixture.detectChanges();
-    }).toThrow('appHeroTabNavDirective requires a registered appHeroPanelDirective panel.');
+    }).toThrow('ohm-hero-tab-nav requires a registered ohm-hero-panel panel.');
   });
 });
