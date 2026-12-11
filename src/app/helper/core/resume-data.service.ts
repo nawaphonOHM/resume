@@ -6,6 +6,7 @@ import type { ResumeDetails } from '../interface/resume-details/resume-details.i
 import type { ResumeEducation } from '../interface/resume-education/resume-education.interface.ts';
 import type { ResumeLink } from '../interface/ressume-link/resume-link.interface.ts';
 import type { ResumeProfile } from '../interface/resume-profile/resume-profile.interface.ts';
+import type { ResumeSummary } from '../interface/resume-summary/resume-summary.interface.ts';
 import { assetUrlBuilder } from '../injection-token/asset-url-builder.function.ts';
 import { RESUME_DATA_API_BASE_URL } from '../injection-token/prefix/resume/resume-data-api-base-url.variable.ts';
 import { PROJECT_LOGO_FILE_NAME_FROM_SOURCE } from '../injection-token/prefix/project-logo/project-logo-file-name-from-source.function.ts';
@@ -47,13 +48,18 @@ export class ResumeDataService {
     { parse: (raw) => this.unwrapResponse(raw) as string },
   );
 
-  /** Resource for candidate summary paragraphs. */
-  readonly summaries = httpResource<readonly string[]>(
+  /** Resource for candidate professional summary records. */
+  readonly summaries = httpResource<readonly ResumeSummary[]>(
     () => ({
-      url: `${this.baseUrl}/api/v1/summaries`,
+      url: `${this.baseUrl}/api/v2/summaries`,
       headers: { 'X-Api-Type': 'resume-data' },
     }),
-    { parse: (raw) => this.unwrapResponse(raw) as readonly string[] },
+    {
+      parse: (raw) =>
+        [...(this.unwrapResponse(raw) as readonly ResumeSummary[])].sort(
+          (a, b) => a.order_number - b.order_number,
+        ),
+    },
   );
 
   /** Resource for candidate contact and personal details. */

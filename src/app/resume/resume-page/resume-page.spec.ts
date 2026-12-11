@@ -883,6 +883,10 @@ describe('ResumePage', () => {
         '#about .hero-slide:not(.hero-slide--clone) .summary-card mat-card-content > p',
       ),
     ).map((item) => item.textContent.trim());
+    const summaryTitles = Array.from(
+      element.querySelectorAll('#about .hero-slide:not(.hero-slide--clone) .summary-title'),
+      (item) => item.textContent.trim(),
+    );
     const heroClock = text('.hero-clock');
     const heroKickers = Array.from(
       element.querySelectorAll('#about .hero-slide:not(.hero-slide--clone) .hero-kicker-copy'),
@@ -897,7 +901,8 @@ describe('ResumePage', () => {
     expect(text('.hero-introduction')).toBe(
       'Building reliable APIs, data integrations, event-driven workflows, and responsive interfaces for financial and business systems.',
     );
-    expect(summaries).toEqual(RESUME.summary);
+    expect(summaries).toEqual(RESUME.summary.map(({ detail }) => detail));
+    expect(summaryTitles).toEqual(RESUME.summary.map(({ title }) => title));
     expect(summaries).toHaveLength(RESUME.summary.length);
     expect(text('footer p')).toBe(`${RESUME.name} · ${RESUME.title}`);
   });
@@ -1643,7 +1648,7 @@ describe('ResumePage live HTTP envelope integration', () => {
     httpMock.expectOne('/api/v1/names').flush(createEnvelope(fullResume.name, envelopeTimestamp));
     httpMock.expectOne('/api/v1/titles').flush(createEnvelope(fullResume.title, envelopeTimestamp));
     httpMock
-      .expectOne('/api/v1/summaries')
+      .expectOne('/api/v2/summaries')
       .flush(createEnvelope(fullResume.summary, envelopeTimestamp));
     httpMock
       .expectOne('/api/v1/details')
@@ -1701,7 +1706,9 @@ describe('ResumePage live HTTP envelope integration', () => {
     const pageText = element.textContent;
     expect(pageText).toContain(fullResume.name);
     expect(pageText).toContain(fullResume.title);
-    expect(pageText).toContain(fullResume.summary[0]);
+    expect(pageText).toContain(fullResume.summary[0].title);
+    expect(pageText).toContain(fullResume.summary[0].detail);
+    expect(pageText).toContain('01');
     expect(pageText).toContain(fullResume.skills[0]);
     expect(pageText).toContain(fullResume.experience[0].role);
     expect(pageText).toContain(fullResume.experience[0].company);
@@ -1732,7 +1739,7 @@ describe('ResumePage live HTTP envelope integration', () => {
       .expectOne('/api/v1/names')
       .flush({ message: 'Internal Server Error' }, { status: 500, statusText: 'Server Error' });
     httpMock.expectOne('/api/v1/titles').flush(createEnvelope(fullResume.title));
-    httpMock.expectOne('/api/v1/summaries').flush(createEnvelope(fullResume.summary));
+    httpMock.expectOne('/api/v2/summaries').flush(createEnvelope(fullResume.summary));
     httpMock.expectOne('/api/v1/details').flush(createEnvelope(fullResume.details));
     httpMock.expectOne('/api/v1/links').flush(createEnvelope(fullResume.links));
     httpMock.expectOne('/api/v1/skills').flush(createEnvelope(fullResume.skills));
@@ -1762,7 +1769,7 @@ describe('ResumePage live HTTP envelope integration', () => {
     // Reload triggers new HTTP requests for all resources
     httpMock.expectOne('/api/v1/names').flush(createEnvelope(fullResume.name));
     httpMock.expectOne('/api/v1/titles').flush(createEnvelope(fullResume.title));
-    httpMock.expectOne('/api/v1/summaries').flush(createEnvelope(fullResume.summary));
+    httpMock.expectOne('/api/v2/summaries').flush(createEnvelope(fullResume.summary));
     httpMock.expectOne('/api/v1/details').flush(createEnvelope(fullResume.details));
     httpMock.expectOne('/api/v1/links').flush(createEnvelope(fullResume.links));
     httpMock.expectOne('/api/v1/skills').flush(createEnvelope(fullResume.skills));

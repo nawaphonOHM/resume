@@ -823,17 +823,34 @@ describe('HeroSection', () => {
     ).slice(2);
 
     expect(
-      leadingClones.map((slide) => slide.querySelector('.summary-number')?.textContent.trim()),
+      leadingClones.map((slide) => slide.querySelector('.summary-kicker')?.textContent.trim()),
     ).toEqual(['03', '04']);
     expect(trailingClones[0]?.querySelector('app-hero-intro-slide')).not.toBeNull();
     expect(
       trailingClones
         .slice(1)
-        .map((slide) => slide.querySelector('.summary-number')?.textContent.trim()),
+        .map((slide) => slide.querySelector('.summary-kicker')?.textContent.trim()),
     ).toEqual(['01', '02']);
     expect(
       element.querySelectorAll<HTMLElement>('.hero-slide--intro:not(.hero-slide--clone)'),
     ).toHaveLength(1);
+  });
+
+  it('renders summary titles and details in order', () => {
+    const element = renderHero().nativeElement as HTMLElement;
+    const titles = Array.from(
+      element.querySelectorAll('.hero-slide:not(.hero-slide--clone) .summary-title'),
+      (title) => title.textContent.trim(),
+    );
+    const details = Array.from(
+      element.querySelectorAll(
+        '.hero-slide:not(.hero-slide--clone) .summary-card mat-card-content > p',
+      ),
+      (detail) => detail.textContent.trim(),
+    );
+
+    expect(titles).toEqual(resumeProfileFixture.summary.map(({ title }) => title));
+    expect(details).toEqual(resumeProfileFixture.summary.map(({ detail }) => detail));
   });
 
   it('creates a valid repeated edge cycle for a single summary statement', () => {
@@ -843,7 +860,7 @@ describe('HeroSection', () => {
 
     expect(clones).toHaveLength(5);
     expect(
-      clones.map((slide) => slide.querySelector('.summary-number')?.textContent.trim()),
+      clones.map((slide) => slide.querySelector('.summary-kicker')?.textContent.trim()),
     ).toEqual([undefined, '01', undefined, '01', undefined]);
     expect(clones.filter((slide) => slide.querySelector('app-hero-intro-slide'))).toHaveLength(3);
     expect(clones.every((clone) => clone.getAttribute('aria-hidden') === 'true')).toBe(true);
