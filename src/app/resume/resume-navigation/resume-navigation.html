@@ -4,20 +4,7 @@
       <span aria-hidden="true">NI</span>
     </a>
 
-    <nav class="hidden items-center gap-1 md:flex" aria-label="Portfolio sections">
-      @for (section of sections; track section.id) {
-        <a
-          mat-button
-          class="navigation-link"
-          [class.navigation-link-active]="activeSection() === section.id"
-          [attr.aria-current]="activeSection() === section.id ? 'location' : null"
-          routerLink="/"
-          [fragment]="section.id"
-        >
-          {{ section.label }}
-        </a>
-      }
-    </nav>
+    <ng-container *ngComponentOutlet="strategy().sectionsComponent" />
 
     <span class="flex-1"></span>
 
@@ -46,41 +33,7 @@
         <mat-icon aria-hidden="true">{{ themeIcon() }}</mat-icon>
       </button>
 
-      <button
-        mat-icon-button
-        class="desktop-control"
-        type="button"
-        [disabled]="downloadPending()"
-        [attr.aria-label]="downloadControlLabel()"
-        [attr.aria-busy]="downloadPending()"
-        [matTooltip]="downloadControlLabel()"
-        (click)="downloadRequested.emit()"
-      >
-        @if (downloadPending()) {
-          <mat-progress-spinner
-            [mode]="downloadSpinnerMode()"
-            [value]="downloadProgress() ?? 0"
-            diameter="18"
-            strokeWidth="2.5"
-            class="navigation-spinner"
-            aria-hidden="true"
-          />
-        } @else if (downloadAvailable() === false) {
-          <mat-icon aria-hidden="true">file_download_off</mat-icon>
-        } @else {
-          <mat-icon aria-hidden="true">download</mat-icon>
-        }
-      </button>
-
-      <button
-        mat-icon-button
-        class="mobile-control"
-        type="button"
-        aria-label="Open section menu"
-        [matMenuTriggerFor]="mobileMenu"
-      >
-        <mat-icon aria-hidden="true">menu</mat-icon>
-      </button>
+      <ng-container *ngComponentOutlet="strategy().controlsComponent" />
     </div>
   </mat-toolbar>
 </header>
@@ -97,44 +50,3 @@
     </ul>
   </section>
 }
-
-<mat-menu #mobileMenu="matMenu" xPosition="before">
-  @for (section of sections; track section.id) {
-    <a
-      mat-menu-item
-      routerLink="/"
-      [fragment]="section.id"
-      [attr.aria-current]="activeSection() === section.id ? 'location' : null"
-    >
-      <mat-icon aria-hidden="true">chevron_right</mat-icon>
-      <span>{{ section.label }}</span>
-    </a>
-  }
-
-  <mat-divider></mat-divider>
-
-  <button
-    mat-menu-item
-    type="button"
-    [disabled]="downloadPending()"
-    [attr.aria-label]="downloadControlLabel()"
-    [attr.aria-busy]="downloadPending()"
-    (click)="downloadRequested.emit()"
-  >
-    @if (downloadPending()) {
-      <mat-progress-spinner
-        [mode]="downloadSpinnerMode()"
-        [value]="downloadProgress() ?? 0"
-        diameter="18"
-        strokeWidth="2.5"
-        class="navigation-spinner menu-spinner"
-        aria-hidden="true"
-      />
-    } @else if (downloadAvailable() === false) {
-      <mat-icon aria-hidden="true">file_download_off</mat-icon>
-    } @else {
-      <mat-icon aria-hidden="true">download</mat-icon>
-    }
-    <span>{{ downloadControlText() }}</span>
-  </button>
-</mat-menu>

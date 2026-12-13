@@ -1,0 +1,14 @@
+@if (context.downloadPending()) {
+  <mat-progress-spinner
+    [mode]="context.downloadSpinnerMode()"
+    [value]="context.downloadProgress() ?? 0"
+    diameter="18"
+    strokeWidth="2.5"
+    class="navigation-spinner"
+    aria-hidden="true"
+  />
+} @else if (context.downloadAvailable() === false) {
+  <mat-icon aria-hidden="true">file_download_off</mat-icon>
+} @else {
+  <mat-icon aria-hidden="true">download</mat-icon>
+}

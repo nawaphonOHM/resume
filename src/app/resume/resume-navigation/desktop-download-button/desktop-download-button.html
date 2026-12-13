@@ -1,0 +1,12 @@
+<button
+  mat-icon-button
+  class="desktop-control"
+  type="button"
+  [disabled]="context.downloadPending()"
+  [attr.aria-label]="context.downloadControlLabel()"
+  [attr.aria-busy]="context.downloadPending()"
+  [matTooltip]="context.downloadControlLabel()"
+  (click)="context.requestDownload()"
+>
+  <ohm-download-status-icon />
+</button>

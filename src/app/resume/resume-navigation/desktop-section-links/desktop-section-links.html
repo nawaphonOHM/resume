@@ -1,0 +1,14 @@
+<nav class="flex items-center gap-1" aria-label="Portfolio sections">
+  @for (section of context.sections; track section.id) {
+    <a
+      mat-button
+      class="navigation-link"
+      [class.navigation-link-active]="context.activeSection() === section.id"
+      [attr.aria-current]="context.activeSection() === section.id ? 'location' : null"
+      routerLink="/"
+      [fragment]="section.id"
+    >
+      {{ section.label }}
+    </a>
+  }
+</nav>

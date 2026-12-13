@@ -1,0 +1,10 @@
+:host {
+  display: inline-flex;
+  place-items: center;
+}
+
+.navigation-spinner {
+  display: inline-flex;
+  place-items: center;
+  --mat-progress-spinner-active-indicator-color: var(--resume-brand);
+}

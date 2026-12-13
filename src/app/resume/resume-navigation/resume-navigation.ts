@@ -1,9 +1,7 @@
-import { computed, Component, inject, input, output } from '@angular/core';
+import { NgComponentOutlet } from '@angular/common';
+import { computed, Component, forwardRef, inject, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressSpinner, type ProgressSpinnerMode } from '@angular/material/progress-spinner';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
@@ -13,6 +11,8 @@ import type { ResumeSectionId } from '../../helper/type/resume-section-id.type.t
 import { RESUME_SECTIONS } from '../../helper/injection-token/prefix/resume/resume-sections.variable.ts';
 import { ResumeDataService } from '../../helper/core/resume-data.service.ts';
 import { OnlineLinkIcon } from './online-link-icon/online-link-icon.ts';
+import { ResumeNavigationContext } from './strategy/context/resume-navigation-context.ts';
+import { ResumeNavigationStrategySelector } from './strategy/service/resume-navigation-strategy-selector.service.ts';
 /**
  * Renders responsive section links and résumé-level theme and download controls.
  *
@@ -23,19 +23,20 @@ import { OnlineLinkIcon } from './online-link-icon/online-link-icon.ts';
   selector: 'ohm-resume-navigation',
   imports: [
     MatButtonModule,
-    MatDividerModule,
     MatIconModule,
-    MatMenuModule,
-    MatProgressSpinner,
     MatToolbarModule,
     MatTooltipModule,
+    NgComponentOutlet,
     OnlineLinkIcon,
     RouterLink,
+  ],
+  providers: [
+    { provide: ResumeNavigationContext, useExisting: forwardRef(() => ResumeNavigation) },
   ],
   templateUrl: './resume-navigation.html',
   styleUrl: './resume-navigation.scss',
 })
-export class ResumeNavigation {
+export class ResumeNavigation implements ResumeNavigationContext {
   /** Section whose desktop and mobile links receive the active presentation. */
   readonly activeSection = input.required<ResumeSectionId>();
 
@@ -61,12 +62,15 @@ export class ResumeNavigation {
   readonly downloadRequested = output();
 
   /** Progress spinner mode based on whether determinate progress is known. */
-  private readonly downloadSpinnerMode = computed<ProgressSpinnerMode>(() =>
+  readonly downloadSpinnerMode = computed(() =>
     typeof this.downloadProgress() === 'number' ? 'determinate' : 'indeterminate',
   );
 
   /** Shared section registry exposed to both desktop and mobile templates. */
-  private readonly sections = inject(RESUME_SECTIONS);
+  readonly sections = inject(RESUME_SECTIONS);
+
+  /** Active responsive navigation presentation. */
+  protected readonly strategy = inject(ResumeNavigationStrategySelector).strategy;
 
   /** @returns An accessible action label naming the theme that will be selected. */
   private themeControlLabel(): string {
@@ -78,8 +82,8 @@ export class ResumeNavigation {
     return this.theme() === 'dark' ? 'light_mode' : 'dark_mode';
   }
 
-  /** @returns The accessible label describing the current PDF download state. */
-  private downloadControlLabel(): string {
+  /** Accessible label describing the current PDF download state. */
+  readonly downloadControlLabel = computed(() => {
     if (!this.downloadPending()) {
       return this.downloadAvailable() === false
         ? 'Download résumé as PDF (file may be unavailable)'
@@ -90,10 +94,10 @@ export class ResumeNavigation {
     return typeof progress === 'number'
       ? `Downloading résumé PDF (${String(progress)}%)`
       : 'Downloading résumé PDF';
-  }
+  });
 
-  /** @returns The concise mobile-menu label for the current PDF download state. */
-  private downloadControlText(): string {
+  /** Concise mobile-menu label for the current PDF download state. */
+  readonly downloadControlText = computed(() => {
     if (!this.downloadPending()) {
       return this.downloadAvailable() === false ? 'Download PDF (unavailable)' : 'Download PDF';
     }
@@ -102,5 +106,10 @@ export class ResumeNavigation {
     return typeof progress === 'number'
       ? `Downloading PDF (${String(progress)}%)`
       : 'Downloading PDF…';
+  });
+
+  /** Emits the existing public download request event for either presentation. */
+  requestDownload(): void {
+    this.downloadRequested.emit();
   }
 }

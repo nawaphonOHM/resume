@@ -1,6 +1,12 @@
 /** Verifies root activation and the application's Router-managed scrolling contract. */
 import { PlatformLocation, ViewportScroller } from '@angular/common';
-import { APP_BOOTSTRAP_LISTENER, ApplicationRef, Injector } from '@angular/core';
+import {
+  APP_BOOTSTRAP_LISTENER,
+  ApplicationRef,
+  Injector,
+  signal,
+  type ProviderToken,
+} from '@angular/core';
 import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import { NavigationEnd, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -13,7 +19,10 @@ import { ThemeService } from './helper/core/theme.service.ts';
 import { resumeProfileFixture } from '../../test/fixtures/resume-profile.ts';
 import { COLD_START_TEST_TIMEOUT_MS } from '../../test/timeouts.ts';
 import { LogoContrastService } from './helper/core/logo-contrast.service.ts';
+import type { ResumeNavigationStrategy } from './resume/resume-navigation/strategy/interface/resume-navigation-strategy.interface.ts';
 import ResumePage from './resume/resume-page/resume-page.ts';
+import { DESKTOP_NAVIGATION_STRATEGY } from './resume/resume-navigation/strategy/injection-token/resume-navigation-desktop.strategy.ts';
+import { provideResumeNavigationStrategyStub } from './resume/resume-navigation/strategy/resume-navigation-strategy.testing.ts';
 import VideoPage from './video-page/video-page';
 import { installYouTubeIframeApiTestDouble } from './video-page/testing/youtube-iframe-api.test-double.ts';
 import {
@@ -68,7 +77,14 @@ describe('application routes', () => {
       ],
     });
     TestBed.overrideComponent(ResumePage, {
-      set: { providers: [provideResumeDataServiceStub(resumeDataStub)] },
+      set: {
+        providers: [
+          provideResumeDataServiceStub(resumeDataStub),
+          provideResumeNavigationStrategyStub(
+            signal<ProviderToken<ResumeNavigationStrategy>>(DESKTOP_NAVIGATION_STRATEGY),
+          ),
+        ],
+      },
     });
     await TestBed.compileComponents();
     router = TestBed.inject(Router);
