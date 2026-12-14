@@ -1,0 +1,37 @@
+<button
+  mat-icon-button
+  class="mobile-control"
+  type="button"
+  aria-label="Open section menu"
+  [matMenuTriggerFor]="menu()"
+>
+  <mat-icon aria-hidden="true">menu</mat-icon>
+</button>
+
+<mat-menu xPosition="before">
+  @for (section of context.sections; track section.id) {
+    <a
+      mat-menu-item
+      routerLink="/"
+      [fragment]="section.id"
+      [attr.aria-current]="context.activeSection() === section.id ? 'location' : null"
+    >
+      <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      <span>{{ section.label }}</span>
+    </a>
+  }
+
+  <mat-divider />
+
+  <button
+    mat-menu-item
+    type="button"
+    [disabled]="context.downloadPending()"
+    [attr.aria-label]="context.downloadControlLabel()"
+    [attr.aria-busy]="context.downloadPending()"
+    (click)="context.requestDownload()"
+  >
+    <ohm-download-status-icon class="menu-spinner" />
+    <span>{{ context.downloadControlText() }}</span>
+  </button>
+</mat-menu>

@@ -9,6 +9,7 @@ import {
   ErrorHandler,
   Injector,
   signal,
+  type ProviderToken,
   type WritableSignal,
 } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
@@ -45,6 +46,9 @@ import type { TechnologyIconMetadata } from '../../helper/interface/brand-logo/t
 import type { ResumeProfile } from '../../helper/interface/resume-profile/resume-profile.interface.ts';
 import { ImageZoomDirective } from '../../helper/directive/image-zome/image-zoom.directive.ts';
 import { ResumeNavigation } from '../resume-navigation/resume-navigation';
+import type { ResumeNavigationStrategy } from '../resume-navigation/strategy/interface/resume-navigation-strategy.interface.ts';
+import { DESKTOP_NAVIGATION_STRATEGY } from '../resume-navigation/strategy/injection-token/resume-navigation-desktop.strategy.ts';
+import { MOBILE_NAVIGATION_STRATEGY } from '../resume-navigation/strategy/injection-token/resume-navigation-mobile.strategy.ts';
 import type { ResumeSectionId } from '../../helper/type/resume-section-id.type.ts';
 import ResumePage from './resume-page';
 import type { LogoPresentation } from '../../helper/interface/logo-presentation/logo-presentation.interface.ts';
@@ -58,6 +62,9 @@ import {
   type ResumeDataServiceStub,
 } from '../../../../test/fixtures/resume-data-service-stub.ts';
 import { COLD_START_TEST_TIMEOUT_MS } from '../../../../test/timeouts.ts';
+import { provideResumeNavigationStrategyStub } from '../resume-navigation/strategy/provider/provider.ts';
+
+let selectedStrategy: WritableSignal<ProviderToken<ResumeNavigationStrategy>>;
 
 const FIXTURE_ASSET_ORIGIN = 'https://assets.example.com';
 const TECHNOLOGY_ICON_FALLBACK_LABELS = ['Example API', 'Example Utility'] as const;
@@ -148,6 +155,9 @@ function setSectionRect(
 
 /** Opens the responsive menu so page-level active state can be asserted in its rendered links. */
 async function openMobileMenu(fixture: ComponentFixture<ResumePage>): Promise<HTMLElement> {
+  selectedStrategy.set(MOBILE_NAVIGATION_STRATEGY);
+  fixture.detectChanges();
+
   const trigger = fixture.debugElement
     .query(By.directive(MatMenuTrigger))
     .injector.get(MatMenuTrigger);
@@ -201,6 +211,7 @@ describe('ResumePage', () => {
   beforeEach(async () => {
     scrollEvents = new Subject<void>();
     viewportChangeEvents = new Subject<Event>();
+    selectedStrategy = signal<ProviderToken<ResumeNavigationStrategy>>(DESKTOP_NAVIGATION_STRATEGY);
 
     /** Stable light-system preference fixture required by the page's theme service. */
     Object.defineProperty(window, 'matchMedia', {
@@ -262,7 +273,12 @@ describe('ResumePage', () => {
       ],
     })
       .overrideComponent(ResumePage, {
-        set: { providers: [provideResumeDataServiceStub(resumeDataStub)] },
+        set: {
+          providers: [
+            provideResumeDataServiceStub(resumeDataStub),
+            provideResumeNavigationStrategyStub(selectedStrategy),
+          ],
+        },
       })
       .compileComponents();
 
@@ -1122,9 +1138,7 @@ describe('ResumePage', () => {
     );
     expect(mobileButton).not.toBeNull();
     expect(mobileButton?.querySelector('mat-icon')?.textContent.trim()).toBe('file_download_off');
-    expect(mobileButton?.querySelector('span')?.textContent.trim()).toBe(
-      'Download PDF (unavailable)',
-    );
+    expect(mobileButton?.textContent).toContain('Download PDF (unavailable)');
   });
 
   it('opens alertdialog confirmation modal when unavailable and does not download if cancelled', async () => {

@@ -2,7 +2,7 @@
  * Verifies Router-managed section fragments, responsive active presentation, accessible control
  * names, and parent-facing navigation interactions.
  */
-import { Component } from '@angular/core';
+import { Component, signal, type ProviderToken, type WritableSignal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -10,6 +10,7 @@ import { MatMenuTrigger } from '@angular/material/menu';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatTooltip } from '@angular/material/tooltip';
 import { provideRouter, Router, RouterLink } from '@angular/router';
+import axe from 'axe-core';
 import { vi } from 'vitest';
 
 import { resumeProfileFixture } from '../../../../test/fixtures/resume-profile.ts';
@@ -18,7 +19,13 @@ import {
   provideResumeDataServiceStub,
   type ResumeDataServiceStub,
 } from '../../../../test/fixtures/resume-data-service-stub.ts';
+import type { ResumeNavigationStrategy } from './strategy/interface/resume-navigation-strategy.interface.ts';
 import { ResumeNavigation } from './resume-navigation';
+import { DESKTOP_NAVIGATION_STRATEGY } from './strategy/injection-token/resume-navigation-desktop.strategy.ts';
+import { MOBILE_NAVIGATION_STRATEGY } from './strategy/injection-token/resume-navigation-mobile.strategy.ts';
+import { provideResumeNavigationStrategyStub } from './strategy/provider/provider.ts';
+
+let selectedStrategy: WritableSignal<ProviderToken<ResumeNavigationStrategy>>;
 
 @Component({ template: '' })
 class NavigationRouteTarget {
@@ -26,6 +33,9 @@ class NavigationRouteTarget {
 }
 
 async function openMobileMenu(fixture: ComponentFixture<ResumeNavigation>): Promise<HTMLElement> {
+  selectedStrategy.set(MOBILE_NAVIGATION_STRATEGY);
+  fixture.detectChanges();
+
   const trigger = fixture.debugElement
     .query(By.directive(MatMenuTrigger))
     .injector.get(MatMenuTrigger);
@@ -46,10 +56,12 @@ describe('ResumeNavigation', () => {
 
   beforeEach(async () => {
     resumeDataStub = createResumeDataServiceStub();
+    selectedStrategy = signal<ProviderToken<ResumeNavigationStrategy>>(DESKTOP_NAVIGATION_STRATEGY);
     await TestBed.configureTestingModule({
       imports: [ResumeNavigation],
       providers: [
         provideResumeDataServiceStub(resumeDataStub),
+        provideResumeNavigationStrategyStub(selectedStrategy),
         provideRouter([{ path: '', component: NavigationRouteTarget, pathMatch: 'full' }]),
       ],
     }).compileComponents();
@@ -59,7 +71,7 @@ describe('ResumeNavigation', () => {
     history.replaceState(null, '', location.pathname);
   });
 
-  it('renders Router-managed section anchors in both responsive presentations', async () => {
+  it('renders only the selected Router-managed section presentation', async () => {
     const fixture = TestBed.createComponent(ResumeNavigation);
     fixture.componentRef.setInput('activeSection', 'experience');
     fixture.componentRef.setInput('theme', 'light');
@@ -91,13 +103,54 @@ describe('ResumeNavigation', () => {
     expect(element.querySelector('nav mat-progress-spinner')).toBeNull();
     expect(element.querySelector('.brand-mark')?.getAttribute('href')).toBe('/#about');
     expect(fixture.debugElement.queryAll(By.directive(RouterLink))).toHaveLength(5);
+    expect(element.querySelector('[aria-label="Open section menu"]')).toBeNull();
 
     const menu = await openMobileMenu(fixture);
+    expect(element.querySelector('nav[aria-label="Portfolio sections"]')).toBeNull();
+    expect(element.querySelector('button.desktop-control')).toBeNull();
+    expect(element.querySelector('button.mobile-control')).not.toBeNull();
     expect(
       Array.from(menu.querySelectorAll<HTMLAnchorElement>('a')).map((link) =>
         link.getAttribute('href'),
       ),
     ).toEqual(['/#about', '/#experience', '/#education', '/#skills']);
+  });
+
+  it('keeps desktop section links in a centered row with spacing', () => {
+    const fixture = TestBed.createComponent(ResumeNavigation);
+    fixture.componentRef.setInput('activeSection', 'about');
+    fixture.componentRef.setInput('theme', 'light');
+    fixture.detectChanges();
+
+    const sectionNavigation = (fixture.nativeElement as HTMLElement).querySelector(
+      'nav[aria-label="Portfolio sections"]',
+    );
+
+    expect(sectionNavigation?.classList.contains('flex')).toBe(true);
+    expect(sectionNavigation?.classList.contains('items-center')).toBe(true);
+    expect(sectionNavigation?.classList.contains('gap-1')).toBe(true);
+  });
+
+  it('passes axe checks for desktop and mobile control presentations', async () => {
+    const fixture = TestBed.createComponent(ResumeNavigation);
+    fixture.componentRef.setInput('activeSection', 'about');
+    fixture.componentRef.setInput('theme', 'light');
+    fixture.detectChanges();
+
+    const main = document.createElement('main');
+    main.append(fixture.nativeElement as HTMLElement);
+    document.body.append(main);
+
+    try {
+      expect((await axe.run(main)).violations).toEqual([]);
+
+      selectedStrategy.set(MOBILE_NAVIGATION_STRATEGY);
+      fixture.detectChanges();
+
+      expect((await axe.run(main)).violations).toEqual([]);
+    } finally {
+      main.remove();
+    }
   });
 
   it('renders ordered online links with accessible names and secure new-tab behavior', () => {
@@ -214,7 +267,7 @@ describe('ResumeNavigation', () => {
     ).toHaveLength(1);
   });
 
-  it('provides accessible labels for theme, menu, and download controls', () => {
+  it('provides accessible labels for the selected controls', async () => {
     const fixture = TestBed.createComponent(ResumeNavigation);
     fixture.componentRef.setInput('activeSection', 'about');
     fixture.componentRef.setInput('theme', 'dark');
@@ -228,9 +281,14 @@ describe('ResumeNavigation', () => {
     expect(element.querySelector('[aria-label="Switch to light theme"]')).not.toBeNull();
     expect(download?.type).toBe('button');
     expect(download?.querySelector('mat-icon')?.textContent.trim()).toBe('download');
-    expect(element.querySelector('[aria-label="Open section menu"]')).not.toBeNull();
+    expect(element.querySelector('[aria-label="Open section menu"]')).toBeNull();
     expect(element.querySelector('[aria-label="Print résumé"]')).toBeNull();
     expect(element.querySelector('a[download]')).toBeNull();
+
+    await openMobileMenu(fixture);
+    expect(element.querySelector('button.desktop-control')).toBeNull();
+    expect(element.querySelector('[aria-label="Open section menu"]')).not.toBeNull();
+    expect(element.querySelector('[aria-label="Switch to light theme"]')).not.toBeNull();
   });
 
   it('emits download requests from both responsive controls', async () => {
@@ -254,7 +312,7 @@ describe('ResumeNavigation', () => {
 
     expect(downloadRequested).toHaveBeenCalledOnce();
     expect(mobileDownload?.querySelector('mat-icon')?.textContent.trim()).toBe('download');
-    expect(mobileDownload?.querySelector('span')?.textContent.trim()).toBe('Download PDF');
+    expect(mobileDownload?.textContent).toContain('Download PDF');
     mobileDownload?.click();
     expect(downloadRequested).toHaveBeenCalledTimes(2);
   });
@@ -272,11 +330,6 @@ describe('ResumeNavigation', () => {
     const desktopDownload = element.querySelector<HTMLButtonElement>(
       'button.desktop-control[aria-label="Downloading résumé PDF"]',
     );
-    const menu = await openMobileMenu(fixture);
-    const mobileDownload = menu.querySelector<HTMLButtonElement>(
-      'button[aria-label="Downloading résumé PDF"]',
-    );
-
     expect(desktopDownload?.disabled).toBe(true);
     expect(desktopDownload?.getAttribute('aria-busy')).toBe('true');
     expect(desktopDownload?.querySelector('mat-icon')).toBeNull();
@@ -292,12 +345,18 @@ describe('ResumeNavigation', () => {
     const desktopSpinnerElement = desktopSpinnerDebug.nativeElement as HTMLElement;
     expect(desktopSpinnerElement.getAttribute('aria-hidden')).toBe('true');
     expect(desktopSpinnerElement.classList.contains('navigation-spinner')).toBe(true);
+    desktopDownload?.click();
+
+    const menu = await openMobileMenu(fixture);
+    const mobileDownload = menu.querySelector<HTMLButtonElement>(
+      'button[aria-label="Downloading résumé PDF"]',
+    );
 
     expect(mobileDownload?.disabled).toBe(true);
     expect(mobileDownload?.getAttribute('aria-busy')).toBe('true');
     expect(mobileDownload?.querySelector('mat-icon')).toBeNull();
     const mobileSpinnerDebug = fixture.debugElement.query(
-      By.css('button[aria-label="Downloading résumé PDF"] mat-progress-spinner.menu-spinner'),
+      By.css('ohm-download-status-icon.menu-spinner mat-progress-spinner.navigation-spinner'),
     );
     expect(mobileSpinnerDebug).not.toBeNull();
     const mobileSpinner = mobileSpinnerDebug.componentInstance as MatProgressSpinner;
@@ -305,9 +364,8 @@ describe('ResumeNavigation', () => {
     expect(mobileSpinner.value).toBe(0);
     const mobileSpinnerElement = mobileSpinnerDebug.nativeElement as HTMLElement;
     expect(mobileSpinnerElement.getAttribute('aria-hidden')).toBe('true');
-    expect(mobileDownload?.querySelector('span')?.textContent.trim()).toBe('Downloading PDF…');
+    expect(mobileDownload?.textContent).toContain('Downloading PDF…');
 
-    desktopDownload?.click();
     mobileDownload?.click();
     expect(downloadRequested).not.toHaveBeenCalled();
   });
@@ -324,16 +382,8 @@ describe('ResumeNavigation', () => {
     const desktopDownload = element.querySelector<HTMLButtonElement>(
       'button.desktop-control[aria-label="Downloading résumé PDF (50%)"]',
     );
-    const menu = await openMobileMenu(fixture);
-    const mobileDownload = menu.querySelector<HTMLButtonElement>(
-      'button[aria-label="Downloading résumé PDF (50%)"]',
-    );
-
     const desktopSpinner = fixture.debugElement.query(
       By.css('button.desktop-control mat-progress-spinner'),
-    ).componentInstance as MatProgressSpinner;
-    const mobileSpinner = fixture.debugElement.query(
-      By.css('button.mat-mdc-menu-item mat-progress-spinner'),
     ).componentInstance as MatProgressSpinner;
 
     expect(desktopDownload?.disabled).toBe(true);
@@ -341,6 +391,14 @@ describe('ResumeNavigation', () => {
     expect(desktopDownload?.getAttribute('aria-label')).toBe('Downloading résumé PDF (50%)');
     expect(desktopSpinner.mode).toBe('determinate');
     expect(desktopSpinner.value).toBe(50);
+
+    const menu = await openMobileMenu(fixture);
+    const mobileDownload = menu.querySelector<HTMLButtonElement>(
+      'button[aria-label="Downloading résumé PDF (50%)"]',
+    );
+    const mobileSpinner = fixture.debugElement.query(
+      By.css('button.mat-mdc-menu-item mat-progress-spinner'),
+    ).componentInstance as MatProgressSpinner;
 
     expect(mobileDownload?.disabled).toBe(true);
     expect(mobileDownload?.getAttribute('aria-busy')).toBe('true');
@@ -353,12 +411,20 @@ describe('ResumeNavigation', () => {
     fixture.componentRef.setInput('downloadProgress', 100);
     fixture.detectChanges();
 
-    expect(desktopDownload?.getAttribute('aria-label')).toBe('Downloading résumé PDF (100%)');
-    expect(desktopSpinner.value).toBe(100);
     expect(mobileDownload?.getAttribute('aria-label')).toBe('Downloading résumé PDF (100%)');
-    expect(mobileDownload?.querySelector('span')?.textContent.trim()).toBe(
-      'Downloading PDF (100%)',
+    expect(mobileDownload?.textContent).toContain('Downloading PDF (100%)');
+
+    selectedStrategy.set(DESKTOP_NAVIGATION_STRATEGY);
+    fixture.detectChanges();
+    const updatedDesktopDownload = element.querySelector<HTMLButtonElement>(
+      'button.desktop-control[aria-label="Downloading résumé PDF (100%)"]',
     );
+    const updatedDesktopSpinner = fixture.debugElement.query(
+      By.css('button.desktop-control mat-progress-spinner'),
+    ).componentInstance as MatProgressSpinner;
+    expect(updatedDesktopDownload).not.toBeNull();
+    expect(updatedDesktopSpinner.mode).toBe('determinate');
+    expect(updatedDesktopSpinner.value).toBe(100);
   });
 
   it('restores download controls and labels to idle state after download finishes', async () => {
@@ -371,10 +437,10 @@ describe('ResumeNavigation', () => {
 
     const element = fixture.nativeElement as HTMLElement;
     const desktopDownload = element.querySelector<HTMLButtonElement>('button.desktop-control');
+    expect(desktopDownload?.disabled).toBe(true);
+
     const menu = await openMobileMenu(fixture);
     const mobileDownload = menu.querySelector<HTMLButtonElement>('button.mat-mdc-menu-item');
-
-    expect(desktopDownload?.disabled).toBe(true);
     expect(mobileDownload?.disabled).toBe(true);
 
     // Reset to idle
@@ -382,18 +448,21 @@ describe('ResumeNavigation', () => {
     fixture.componentRef.setInput('downloadProgress', null);
     fixture.detectChanges();
 
-    expect(desktopDownload?.disabled).toBe(false);
-    expect(desktopDownload?.getAttribute('aria-label')).toBe('Download résumé as PDF');
-    expect(desktopDownload?.getAttribute('aria-busy')).toBe('false');
-    expect(desktopDownload?.querySelector('mat-icon')?.textContent.trim()).toBe('download');
-    expect(desktopDownload?.querySelector('mat-progress-spinner')).toBeNull();
-
     expect(mobileDownload?.disabled).toBe(false);
     expect(mobileDownload?.getAttribute('aria-label')).toBe('Download résumé as PDF');
     expect(mobileDownload?.getAttribute('aria-busy')).toBe('false');
     expect(mobileDownload?.querySelector('mat-icon')?.textContent.trim()).toBe('download');
     expect(mobileDownload?.querySelector('mat-progress-spinner')).toBeNull();
-    expect(mobileDownload?.querySelector('span')?.textContent.trim()).toBe('Download PDF');
+    expect(mobileDownload?.textContent).toContain('Download PDF');
+
+    selectedStrategy.set(DESKTOP_NAVIGATION_STRATEGY);
+    fixture.detectChanges();
+    const idleDesktopDownload = element.querySelector<HTMLButtonElement>('button.desktop-control');
+    expect(idleDesktopDownload?.disabled).toBe(false);
+    expect(idleDesktopDownload?.getAttribute('aria-label')).toBe('Download résumé as PDF');
+    expect(idleDesktopDownload?.getAttribute('aria-busy')).toBe('false');
+    expect(idleDesktopDownload?.querySelector('mat-icon')?.textContent.trim()).toBe('download');
+    expect(idleDesktopDownload?.querySelector('mat-progress-spinner')).toBeNull();
   });
 
   it('navigates by section fragment and emits theme interactions', async () => {
@@ -451,9 +520,7 @@ describe('ResumeNavigation', () => {
     expect(mobileDownload?.disabled).toBe(false);
     expect(mobileDownload?.getAttribute('aria-busy')).toBe('false');
     expect(mobileDownload?.querySelector('mat-icon')?.textContent.trim()).toBe('file_download_off');
-    expect(mobileDownload?.querySelector('span')?.textContent.trim()).toBe(
-      'Download PDF (unavailable)',
-    );
+    expect(mobileDownload?.textContent).toContain('Download PDF (unavailable)');
   });
 
   it('emits download requests from both responsive controls in unavailable state', async () => {
@@ -496,19 +563,19 @@ describe('ResumeNavigation', () => {
     const desktopDownload = element.querySelector<HTMLButtonElement>(
       'button.desktop-control[aria-label="Downloading résumé PDF (25%)"]',
     );
+    expect(desktopDownload?.disabled).toBe(true);
+    expect(desktopDownload?.querySelector('mat-icon')).toBeNull();
+    expect(desktopDownload?.querySelector('mat-progress-spinner')).not.toBeNull();
+
     const menu = await openMobileMenu(fixture);
     const mobileDownload = menu.querySelector<HTMLButtonElement>(
       'button[aria-label="Downloading résumé PDF (25%)"]',
     );
 
-    expect(desktopDownload?.disabled).toBe(true);
-    expect(desktopDownload?.querySelector('mat-icon')).toBeNull();
-    expect(desktopDownload?.querySelector('mat-progress-spinner')).not.toBeNull();
-
     expect(mobileDownload?.disabled).toBe(true);
     expect(mobileDownload?.querySelector('mat-icon')).toBeNull();
     expect(mobileDownload?.querySelector('mat-progress-spinner')).not.toBeNull();
-    expect(mobileDownload?.querySelector('span')?.textContent.trim()).toBe('Downloading PDF (25%)');
+    expect(mobileDownload?.textContent).toContain('Downloading PDF (25%)');
   });
 
   it('updates responsive presentation when download availability changes dynamically', () => {
