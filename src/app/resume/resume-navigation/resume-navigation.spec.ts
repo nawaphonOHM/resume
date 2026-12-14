@@ -23,7 +23,7 @@ import type { ResumeNavigationStrategy } from './strategy/interface/resume-navig
 import { ResumeNavigation } from './resume-navigation';
 import { DESKTOP_NAVIGATION_STRATEGY } from './strategy/injection-token/resume-navigation-desktop.strategy.ts';
 import { MOBILE_NAVIGATION_STRATEGY } from './strategy/injection-token/resume-navigation-mobile.strategy.ts';
-import { provideResumeNavigationStrategyStub } from './strategy/resume-navigation-strategy.testing.ts';
+import { provideResumeNavigationStrategyStub } from './strategy/provider/provider.ts';
 
 let selectedStrategy: WritableSignal<ProviderToken<ResumeNavigationStrategy>>;
 

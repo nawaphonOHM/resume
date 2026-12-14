@@ -8,10 +8,8 @@ import type { ResumeNavigationStrategy } from '../interface/resume-navigation-st
 import { DesktopDownloadButton as ActualDesktopDownloadButton } from '../../desktop-download-button/desktop-download-button.ts';
 import { DesktopSectionLinks as ActualDesktopSectionLinks } from '../../desktop-section-links/desktop-section-links.ts';
 import { MobileNavigationMenu as ActualMobileNavigationMenu } from '../../mobile-navigation-menu/mobile-navigation-menu.ts';
-import {
-  provideResumeNavigationStrategies,
-  RESUME_NAVIGATION_STRATEGIES,
-} from '../injection-token/resume-navigation-strategies.ts';
+import { RESUME_NAVIGATION_STRATEGIES } from '../injection-token/resume-navigation-strategies.ts';
+import { provideResumeNavigationStrategies } from '../provider/provider.ts';
 import { ResumeNavigationStrategySelector } from './resume-navigation-strategy-selector.service.ts';
 
 class DesktopSectionLinks {

@@ -49,7 +49,6 @@ import { ResumeNavigation } from '../resume-navigation/resume-navigation';
 import type { ResumeNavigationStrategy } from '../resume-navigation/strategy/interface/resume-navigation-strategy.interface.ts';
 import { DESKTOP_NAVIGATION_STRATEGY } from '../resume-navigation/strategy/injection-token/resume-navigation-desktop.strategy.ts';
 import { MOBILE_NAVIGATION_STRATEGY } from '../resume-navigation/strategy/injection-token/resume-navigation-mobile.strategy.ts';
-import { provideResumeNavigationStrategyStub } from '../resume-navigation/strategy/resume-navigation-strategy.testing.ts';
 import type { ResumeSectionId } from '../../helper/type/resume-section-id.type.ts';
 import ResumePage from './resume-page';
 import type { LogoPresentation } from '../../helper/interface/logo-presentation/logo-presentation.interface.ts';
@@ -63,6 +62,7 @@ import {
   type ResumeDataServiceStub,
 } from '../../../../test/fixtures/resume-data-service-stub.ts';
 import { COLD_START_TEST_TIMEOUT_MS } from '../../../../test/timeouts.ts';
+import { provideResumeNavigationStrategyStub } from '../resume-navigation/strategy/provider/provider.ts';
 
 let selectedStrategy: WritableSignal<ProviderToken<ResumeNavigationStrategy>>;
 

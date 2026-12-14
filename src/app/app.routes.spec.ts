@@ -22,7 +22,6 @@ import { LogoContrastService } from './helper/core/logo-contrast.service.ts';
 import type { ResumeNavigationStrategy } from './resume/resume-navigation/strategy/interface/resume-navigation-strategy.interface.ts';
 import ResumePage from './resume/resume-page/resume-page.ts';
 import { DESKTOP_NAVIGATION_STRATEGY } from './resume/resume-navigation/strategy/injection-token/resume-navigation-desktop.strategy.ts';
-import { provideResumeNavigationStrategyStub } from './resume/resume-navigation/strategy/resume-navigation-strategy.testing.ts';
 import VideoPage from './video-page/video-page';
 import { installYouTubeIframeApiTestDouble } from './video-page/testing/youtube-iframe-api.test-double.ts';
 import {
@@ -30,6 +29,7 @@ import {
   provideResumeDataServiceStub,
   type ResumeDataServiceStub,
 } from '../../test/fixtures/resume-data-service-stub.ts';
+import { provideResumeNavigationStrategyStub } from './resume/resume-navigation/strategy/provider/provider.ts';
 
 class TestViewportScroller extends ViewportScroller {
   readonly setOffset = vi.fn<ViewportScroller['setOffset']>();
