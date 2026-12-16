@@ -3,10 +3,8 @@
  * client relationships, highlights bullets, technology chips, and accessibility semantics.
  */
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { CardShineDirective } from '../../helper/directive/card-shine/card-shine.directive.ts';
 import { ExperienceTimeline } from './experience-timeline';
 import { resumeProfileFixture } from '../../../../test/fixtures/resume-profile.ts';
 import {
@@ -32,13 +30,15 @@ describe('ExperienceTimeline', () => {
 
     const element = fixture.nativeElement as HTMLElement;
     const cards = Array.from(element.querySelectorAll<HTMLElement>('.experience-card'));
-    const shineDirectiveHosts = fixture.debugElement
-      .queryAll(By.directive(CardShineDirective))
-      .map((debugElement) => debugElement.nativeElement as HTMLElement);
 
     expect(cards).toHaveLength(fullData.experience.length);
-    expect(cards.every((card) => card.classList.contains('card-shine'))).toBe(true);
-    expect(shineDirectiveHosts).toEqual(cards);
+    expect(
+      cards.every(
+        (card) =>
+          !card.classList.contains('card-shine') && !card.classList.contains('card-shine--dark'),
+      ),
+    ).toBe(true);
+    expect(element.querySelector('[ohm-card-shine]')).toBeNull();
 
     for (let i = 0; i < fullData.experience.length; i++) {
       const exp = fullData.experience[i];
