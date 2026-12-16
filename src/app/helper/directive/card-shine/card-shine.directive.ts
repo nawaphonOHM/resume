@@ -1,13 +1,6 @@
-import { Directive, signal } from '@angular/core';
-
-const CARD_SHINE_CORNERS = [
-  { angle: '115deg', position: 'top left' },
-  { angle: '245deg', position: 'top right' },
-  { angle: '65deg', position: 'bottom left' },
-  { angle: '295deg', position: 'bottom right' },
-] as const;
-
-type CardShineCorner = (typeof CARD_SHINE_CORNERS)[number];
+import { Directive, inject, signal } from '@angular/core';
+import type { CardShineCorner } from '../../interface/card-shine-corner/card-shine-corner.interface.ts';
+import { CARD_SHINE_CORNERS } from '../../injection-token/card-shine-corners.variable.ts';
 
 @Directive({
   selector: '[ohm-card-shine]',
@@ -20,12 +13,14 @@ type CardShineCorner = (typeof CARD_SHINE_CORNERS)[number];
 export class CardShineDirective {
   readonly selectedCorner = signal<CardShineCorner | null>(null);
 
+  private readonly cardShineCorners = inject(CARD_SHINE_CORNERS);
+
   private handlePointerEnter(event: PointerEvent): void {
     if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') {
       return;
     }
 
-    const cornerIndex = Math.floor(Math.random() * CARD_SHINE_CORNERS.length);
-    this.selectedCorner.set(CARD_SHINE_CORNERS[cornerIndex]);
+    const cornerIndex = Math.floor(Math.random() * this.cardShineCorners.length);
+    this.selectedCorner.set(this.cardShineCorners.at(cornerIndex) ?? null);
   }
 }
