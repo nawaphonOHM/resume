@@ -5,6 +5,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 
+import { CardShineDirective } from '../../helper/directive/card-shine/card-shine.directive.ts';
 import { ImageZoomDirective } from '../../helper/directive/image-zome/image-zoom.directive.ts';
 import { ResumeDataService } from '../../helper/core/resume-data.service.ts';
 
@@ -12,6 +13,7 @@ import { ResumeDataService } from '../../helper/core/resume-data.service.ts';
 @Component({
   selector: 'ohm-education-section',
   imports: [
+    CardShineDirective,
     ImageZoomDirective,
     MatButtonModule,
     MatCardModule,

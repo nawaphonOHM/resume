@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { CardShineDirective } from '../../../helper/directive/card-shine/card-shine.directive.ts';
 import type { HeroCodeOrbitPositions } from '../../../helper/interface/hero-code-orbit-positions/hero-code-orbit-positions.interface.ts';
 import { resumeProfileFixture } from '../../../../../test/fixtures/resume-profile.ts';
 import { HeroIntroSlide } from './hero-intro-slide.ts';
@@ -71,5 +72,15 @@ describe('HeroIntroSlide', () => {
     const host = renderIntroSlide().nativeElement as HTMLElement;
 
     expect(host.classList.contains('hero-section')).toBe(true);
+    expect(host.classList.contains('card-shine')).toBe(true);
+    expect(host.classList.contains('card-shine--dark')).toBe(true);
+  });
+
+  it('attaches the shine directive to the intro host', () => {
+    const fixture = renderIntroSlide();
+
+    expect(fixture.debugElement.injector.get(CardShineDirective)).toBeInstanceOf(
+      CardShineDirective,
+    );
   });
 });

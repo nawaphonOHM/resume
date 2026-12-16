@@ -3,8 +3,10 @@
  * senior project links, and accessibility semantics.
  */
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { CardShineDirective } from '../../helper/directive/card-shine/card-shine.directive.ts';
 import { EducationSection } from './education-section';
 import { resumeProfileFixture } from '../../../../test/fixtures/resume-profile.ts';
 import {
@@ -29,8 +31,13 @@ describe('EducationSection', () => {
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
-    const cardText = element.querySelector('.education-card')?.textContent ?? '';
+    const card = element.querySelector('.education-card');
+    const cardText = card?.textContent ?? '';
+    const shineDirectiveHost = fixture.debugElement.query(By.directive(CardShineDirective));
 
+    expect(card?.classList.contains('card-shine')).toBe(true);
+    expect(card?.classList.contains('card-shine--dark')).toBe(false);
+    expect(shineDirectiveHost.nativeElement).toBe(card);
     expect(cardText).toContain(fullData.education.degree);
     expect(cardText).toContain(fullData.education.institution);
     expect(cardText).toContain(fullData.education.period);
