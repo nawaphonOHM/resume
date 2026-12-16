@@ -3,10 +3,18 @@
     id="about"
     class="hero-carousel scroll-mt-24"
     data-resume-section
-    aria-labelledby="hero-title"
+    aria-labelledby="hero-page-title"
     tabindex="-1"
     aria-roledescription="carousel"
   >
+    <h1
+      id="hero-page-title"
+      class="hero-page-title"
+      [attr.aria-hidden]="activeIndex() === 0 ? 'true' : null"
+    >
+      {{ profile.name }}
+    </h1>
+
     <div
       class="hero-carousel-content"
       (pointerenter)="isHovered.set(true)"

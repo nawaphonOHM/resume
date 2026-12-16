@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import axe from 'axe-core';
 
+import { CardShineDirective } from '../../../helper/directive/card-shine/card-shine.directive.ts';
 import type { ResumeSummary } from '../../../helper/interface/resume-summary/resume-summary.interface.ts';
 import { HeroSummaryCard } from './hero-summary-card.ts';
 
@@ -25,6 +27,7 @@ describe('HeroSummaryCard', () => {
   it('renders the order number, title and detail in a Material card', () => {
     const host = renderCard();
 
+    expect(host.querySelector('.summary-card')?.classList.contains('card-shine')).toBe(true);
     expect(host.querySelector('.summary-card mat-card-content > p')?.textContent.trim()).toBe(
       summary.detail,
     );
@@ -32,6 +35,17 @@ describe('HeroSummaryCard', () => {
     const title = host.querySelector('.summary-title');
     expect(title?.textContent.trim()).toBe(summary.title);
     expect(title?.hasAttribute('aria-hidden')).toBe(false);
+  });
+
+  it('attaches the shine directive to the summary card element', () => {
+    const fixture = TestBed.createComponent(HeroSummaryCard);
+    fixture.componentRef.setInput('summary', summary);
+    fixture.detectChanges();
+
+    const directiveHost = fixture.debugElement.query(By.directive(CardShineDirective));
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(directiveHost.nativeElement).toBe(element.querySelector('.summary-card'));
   });
 
   it('keeps two-digit order numbers unchanged', () => {

@@ -1,15 +1,18 @@
 /** Verifies fixed UTC+7 clock, transition animations, availability rendering, updates, and timer lifecycle. */
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import axe from 'axe-core';
 import { vi } from 'vitest';
 
 import { HERO_CLOCK_TRANSITIONS } from '../../helper/injection-token/prefix/hero-clock/hero-clock-transitions.variable.ts';
+import { CardShineDirective } from '../../helper/directive/card-shine/card-shine.directive.ts';
 import { heroClockTransitionPicker } from '../../helper/injection-token/prefix/hero-clock/hero-clock-transition-picker.variable.ts';
 import { STATUS_LUMINANCE_PHI } from '../../helper/injection-token/prefix/status/status-luminance-parameters.phi.variable.ts';
 import type { HeroClockTransition } from '../../helper/type/hero-clock-transistion.type.ts';
 import { HeroSection } from './hero-section';
+import { HeroIntroSlide } from './hero-intro-slide/hero-intro-slide.ts';
 import { STATUS_LUMINANCE_A } from '../../helper/injection-token/prefix/status/status-luminance-parameters.amplitude.variable.ts';
 import { STATUS_LUMINANCE_F } from '../../helper/injection-token/prefix/status/status-luminance-parameters.frequency.variable.ts';
 import { STATUS_LUMINANCE_OMEGA } from '../../helper/injection-token/prefix/status/status-luminance-parameters.omega.variable.ts';
@@ -784,7 +787,8 @@ describe('HeroSection', () => {
   });
 
   it('renders the introduction and every summary statement as accessible carousel slides', () => {
-    const element = renderHero().nativeElement as HTMLElement;
+    const heroFixture = renderHero();
+    const element = heroFixture.nativeElement as HTMLElement;
     const section = element.querySelector<HTMLElement>('#about');
     const slides = Array.from(
       element.querySelectorAll<HTMLElement>('.hero-slide:not(.hero-slide--clone)'),
@@ -793,11 +797,19 @@ describe('HeroSection', () => {
     const track = element.querySelector<HTMLElement>('.hero-track');
     const tabs = Array.from(element.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     const panel = element.querySelector<HTMLElement>('.hero-viewport[role="tabpanel"]');
+    const summaryCards = heroFixture.debugElement.queryAll(By.css('.summary-card'));
+    const summaryCardDirectives = summaryCards.map((card) => card.injector.get(CardShineDirective));
+    const introSlides = heroFixture.debugElement.queryAll(By.directive(HeroIntroSlide));
+    const introSlideDirectives = introSlides.map((slide) => slide.injector.get(CardShineDirective));
 
     expect(section?.getAttribute('aria-roledescription')).toBe('carousel');
-    expect(section?.getAttribute('aria-labelledby')).toBe('hero-title');
+    expect(section?.getAttribute('aria-labelledby')).toBe('hero-page-title');
     expect(slides).toHaveLength(resumeProfileFixture.summary.length + 1);
     expect(clones).toHaveLength(5);
+    expect(summaryCards).toHaveLength(element.querySelectorAll('.summary-card').length);
+    expect(new Set(summaryCardDirectives).size).toBe(summaryCards.length);
+    expect(introSlides).toHaveLength(element.querySelectorAll('ohm-hero-intro-slide').length);
+    expect(new Set(introSlideDirectives).size).toBe(introSlides.length);
     expect(clones.every((clone) => clone.getAttribute('aria-hidden') === 'true')).toBe(true);
     expect(clones.every((clone) => clone.hasAttribute('inert'))).toBe(true);
     expect(element.querySelectorAll('#hero-title')).toHaveLength(1);
@@ -826,6 +838,21 @@ describe('HeroSection', () => {
       slides.length - 1,
     );
     expect(slides.filter((slide) => slide.hasAttribute('inert'))).toHaveLength(slides.length - 1);
+  });
+
+  it('keeps a level-one heading available while a summary slide is active', () => {
+    const heroFixture = renderHero();
+    const element = heroFixture.nativeElement as HTMLElement;
+    const pageHeading = element.querySelector<HTMLElement>('#hero-page-title');
+
+    expect(pageHeading?.textContent.trim()).toBe(resumeProfileFixture.name);
+    expect(pageHeading?.getAttribute('aria-hidden')).toBe('true');
+
+    element.querySelector<HTMLButtonElement>('[role="tab"][aria-label^="Show summary"]')?.click();
+    heroFixture.detectChanges();
+
+    expect(activeCarouselIndex(element)).toBe(1);
+    expect(pageHeading?.getAttribute('aria-hidden')).toBeNull();
   });
 
   it('renders cyclic neighbors before and after the real slides', () => {

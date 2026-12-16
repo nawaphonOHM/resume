@@ -5,6 +5,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 
+import { CardShineDirective } from '../../helper/directive/card-shine/card-shine.directive.ts';
 import { ImageZoomDirective } from '../../helper/directive/image-zome/image-zoom.directive.ts';
 import { ResumeDataService } from '../../helper/core/resume-data.service.ts';
 import { TechnologyIconComponent } from './technology-icon/technology-icon.ts';
@@ -14,6 +15,7 @@ import { resolveTechnologyIcon } from '../../helper/injection-token/resolve-tech
 @Component({
   selector: 'ohm-experience-timeline',
   imports: [
+    CardShineDirective,
     ImageZoomDirective,
     MatCardModule,
     MatChipsModule,
