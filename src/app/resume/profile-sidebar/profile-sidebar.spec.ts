@@ -2,12 +2,10 @@
  * Verifies ProfileSidebar rendering of skills chips and its accessible landmark.
  */
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import axe from 'axe-core';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { ProfileSidebar } from './profile-sidebar';
-import { CardShineDirective } from '../../helper/directive/card-shine/card-shine.directive.ts';
 import { resumeProfileFixture } from '../../../../test/fixtures/resume-profile.ts';
 import {
   createResumeDataServiceStub,
@@ -33,13 +31,12 @@ describe('ProfileSidebar', () => {
     const element = fixture.nativeElement as HTMLElement;
     const chips = Array.from(element.querySelectorAll('mat-chip'));
     const panel = element.querySelector('.skills-panel');
-    const shineDirectiveHost = fixture.debugElement.query(By.directive(CardShineDirective));
 
     expect(chips.length).toBe(fullData.skills.length);
     expect(chips.map((chip) => chip.textContent.trim())).toEqual(fullData.skills);
-    expect(panel?.classList.contains('card-shine')).toBe(true);
-    expect(panel?.classList.contains('card-shine--dark')).toBe(true);
-    expect(shineDirectiveHost.nativeElement).toBe(panel);
+    expect(panel?.classList.contains('card-shine')).toBe(false);
+    expect(panel?.classList.contains('card-shine--dark')).toBe(false);
+    expect(element.querySelector('[ohm-card-shine]')).toBeNull();
   });
 
   it('renders skills without profile details or external links', () => {
