@@ -189,7 +189,6 @@ export default class ResumePage {
         undefined,
         ResumePdfConfirmDialogResult
         // Keep this partial so MatDialog can merge MAT_DIALOG_DEFAULT_OPTIONS, including panelClass.
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- Preserve injected defaults.
       >(ResumePdfConfirmDialog, {
         role: 'alertdialog',
         disableClose: true,
