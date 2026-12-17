@@ -4,7 +4,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
-import { CardShineDirective } from '../../../helper/directive/card-shine/card-shine.directive.ts';
 import type { HeroCodeOrbitPositions } from '../../../helper/interface/hero-code-orbit-positions/hero-code-orbit-positions.interface.ts';
 import type { ResumeProfile } from '../../../helper/interface/resume-profile/resume-profile.interface.ts';
 import type { HeroClockTransition } from '../../../helper/type/hero-clock-transistion.type.ts';
@@ -14,7 +13,6 @@ import { HeroVisual } from '../hero-visual/hero-visual.ts';
 @Component({
   selector: 'ohm-hero-intro-slide',
   imports: [MatButtonModule, MatIconModule, RouterLink, DatePipe, HeroVisual],
-  hostDirectives: [CardShineDirective],
   templateUrl: './hero-intro-slide.html',
   styleUrl: './hero-intro-slide.scss',
   host: { class: 'hero-section card-shine card-shine--dark' },

@@ -11,6 +11,8 @@ import { CardShineDirective } from './card-shine.directive.ts';
     @if (isReady) {
       <div class="card-shine" ohm-card-shine></div>
       <div class="card-shine" ohm-card-shine></div>
+      <div class="card-shine" data-side="right" ohm-card-shine [ohmCardShineSide]="'right'"></div>
+      <div class="card-shine" data-side="left" ohm-card-shine [ohmCardShineSide]="'left'"></div>
     }
   `,
 })
@@ -110,6 +112,29 @@ describe('CardShineDirective', () => {
     expect(random).not.toHaveBeenCalled();
     expect(cards[0].style.getPropertyValue('--card-shine-angle')).toBe('');
     expect(cards[0].style.getPropertyValue('--card-shine-position')).toBe('');
+  });
+
+  it.each([
+    { side: 'right', randomValue: 0.125, position: 'top right' },
+    { side: 'right', randomValue: 0.875, position: 'bottom right' },
+    { side: 'left', randomValue: 0.125, position: 'top left' },
+    { side: 'left', randomValue: 0.875, position: 'bottom left' },
+  ] as const)(
+    'limits the $side side selection to the visible corners ($position)',
+    ({ side, randomValue, position }) => {
+      const hostElement = fixture.nativeElement as HTMLElement;
+      const card = hostElement.querySelector<HTMLElement>(`[data-side="${side}"]`);
+      vi.spyOn(Math, 'random').mockReturnValue(randomValue);
+
+      card?.dispatchEvent(pointerEvent('pointerenter', 'mouse'));
+      fixture.detectChanges();
+
+      expect(card?.style.getPropertyValue('--card-shine-position')).toBe(position);
+    },
+  );
+
+  it('adds the card shine trigger class to its host', () => {
+    expect(cards[0].classList).toContain('card-shine-trigger');
   });
 });
 

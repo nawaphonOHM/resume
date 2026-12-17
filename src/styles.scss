@@ -380,7 +380,8 @@ a {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .card-shine:hover::before {
+  .card-shine:hover::before,
+  .card-shine-trigger:hover .card-shine::before {
     opacity: 1;
   }
 }

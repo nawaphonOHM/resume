@@ -39,13 +39,15 @@
             @let isHidden = item.isClone || activeIndex() !== item.slide;
             <li
               class="hero-slide"
+              ohm-card-shine
+              [ohmCardShineSide]="peekShineSide($index)"
               [class.hero-slide--clone]="item.isClone"
               [class.hero-slide--intro]="!item.isClone && item.slide === 0"
               [attr.aria-hidden]="isHidden ? 'true' : null"
-              [attr.inert]="isHidden ? '' : null"
             >
               @if (item.slide === 0) {
                 <ohm-hero-intro-slide
+                  [attr.inert]="isHidden ? '' : null"
                   [profile]="profile"
                   [currentInstant]="currentInstant()"
                   [statusColor]="statusColor()"
@@ -56,7 +58,10 @@
                   [isClone]="item.isClone"
                 />
               } @else {
-                <ohm-hero-summary-card [summary]="profile.summary[item.slide - 1]" />
+                <ohm-hero-summary-card
+                  [attr.inert]="isHidden ? '' : null"
+                  [summary]="profile.summary[item.slide - 1]"
+                />
               }
             </li>
           }

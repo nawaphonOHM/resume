@@ -76,11 +76,12 @@ describe('HeroIntroSlide', () => {
     expect(host.classList.contains('card-shine--dark')).toBe(true);
   });
 
-  it('attaches the shine directive to the intro host', () => {
+  it('keeps shine styling on the intro host without attaching the directive', () => {
     const fixture = renderIntroSlide();
+    const host = fixture.nativeElement as HTMLElement;
 
-    expect(fixture.debugElement.injector.get(CardShineDirective)).toBeInstanceOf(
-      CardShineDirective,
-    );
+    expect(host.classList.contains('card-shine')).toBe(true);
+    expect(host.classList.contains('card-shine--dark')).toBe(true);
+    expect(fixture.debugElement.injector.get(CardShineDirective, null)).toBeNull();
   });
 });
