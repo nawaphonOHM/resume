@@ -797,21 +797,21 @@ describe('HeroSection', () => {
     const track = element.querySelector<HTMLElement>('.hero-track');
     const tabs = Array.from(element.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     const panel = element.querySelector<HTMLElement>('.hero-viewport[role="tabpanel"]');
-    const summaryCards = heroFixture.debugElement.queryAll(By.css('.summary-card'));
-    const summaryCardDirectives = summaryCards.map((card) => card.injector.get(CardShineDirective));
+    const shineTriggers = heroFixture.debugElement.queryAll(By.directive(CardShineDirective));
+    const shineDirectives = shineTriggers.map((trigger) =>
+      trigger.injector.get(CardShineDirective),
+    );
     const introSlides = heroFixture.debugElement.queryAll(By.directive(HeroIntroSlide));
-    const introSlideDirectives = introSlides.map((slide) => slide.injector.get(CardShineDirective));
 
     expect(section?.getAttribute('aria-roledescription')).toBe('carousel');
     expect(section?.getAttribute('aria-labelledby')).toBe('hero-page-title');
     expect(slides).toHaveLength(resumeProfileFixture.summary.length + 1);
     expect(clones).toHaveLength(5);
-    expect(summaryCards).toHaveLength(element.querySelectorAll('.summary-card').length);
-    expect(new Set(summaryCardDirectives).size).toBe(summaryCards.length);
+    expect(shineTriggers).toHaveLength(element.querySelectorAll('.hero-slide').length);
+    expect(new Set(shineDirectives).size).toBe(shineTriggers.length);
     expect(introSlides).toHaveLength(element.querySelectorAll('ohm-hero-intro-slide').length);
-    expect(new Set(introSlideDirectives).size).toBe(introSlides.length);
     expect(clones.every((clone) => clone.getAttribute('aria-hidden') === 'true')).toBe(true);
-    expect(clones.every((clone) => clone.hasAttribute('inert'))).toBe(true);
+    expect(clones.every((clone) => clone.firstElementChild?.hasAttribute('inert'))).toBe(true);
     expect(element.querySelectorAll('#hero-title')).toHaveLength(1);
     expect(
       element.querySelector('.hero-slide--clone ohm-hero-intro-slide h1')?.hasAttribute('id'),
@@ -837,7 +837,37 @@ describe('HeroSection', () => {
     expect(slides.filter((slide) => slide.getAttribute('aria-hidden') === 'true')).toHaveLength(
       slides.length - 1,
     );
-    expect(slides.filter((slide) => slide.hasAttribute('inert'))).toHaveLength(slides.length - 1);
+    expect(slides.filter((slide) => slide.firstElementChild?.hasAttribute('inert'))).toHaveLength(
+      slides.length - 1,
+    );
+  });
+
+  it('constrains shine corners to each slide position as the carousel moves', () => {
+    const heroFixture = renderHero();
+    const element = heroFixture.nativeElement as HTMLElement;
+    const track = element.querySelector<HTMLElement>('.hero-track');
+    const tabs = element.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    const cornerSides = () =>
+      heroFixture.debugElement
+        .queryAll(By.directive(CardShineDirective))
+        .map((slide) => slide.injector.get(CardShineDirective).ohmCardShineSide());
+    const expectPeekSides = () => {
+      const centerIndex =
+        Number(track?.style.getPropertyValue('--hero-active-index')) +
+        Number(track?.style.getPropertyValue('--hero-leading-clones'));
+      const sides = cornerSides();
+
+      expect(sides[centerIndex - 1]).toBe('right');
+      expect(sides[centerIndex]).toBeNull();
+      expect(sides[centerIndex + 1]).toBe('left');
+    };
+
+    expectPeekSides();
+
+    tabs[1].click();
+    heroFixture.detectChanges();
+
+    expectPeekSides();
   });
 
   it('keeps a level-one heading available while a summary slide is active', () => {
@@ -906,7 +936,7 @@ describe('HeroSection', () => {
     ).toEqual([undefined, '01', undefined, '01', undefined]);
     expect(clones.filter((slide) => slide.querySelector('ohm-hero-intro-slide'))).toHaveLength(3);
     expect(clones.every((clone) => clone.getAttribute('aria-hidden') === 'true')).toBe(true);
-    expect(clones.every((clone) => clone.hasAttribute('inert'))).toBe(true);
+    expect(clones.every((clone) => clone.firstElementChild?.hasAttribute('inert'))).toBe(true);
   });
 
   it('auto-advances every nine seconds and wraps back to the introduction', () => {

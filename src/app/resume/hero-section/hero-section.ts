@@ -13,6 +13,7 @@ import { DOCUMENT } from '@angular/common';
 import { MatTabsModule } from '@angular/material/tabs';
 
 import { ResumeDataService } from '../../helper/core/resume-data.service.ts';
+import { CardShineDirective } from '../../helper/directive/card-shine/card-shine.directive.ts';
 import { CLOCK_UPDATE_INTERVAL_MS } from '../../helper/injection-token/clock-update-interval-ms.variable.ts';
 import {
   HERO_CAROUSEL_AUTO_ADVANCE_MS,
@@ -25,6 +26,7 @@ import { calculateHeroCodePosition } from '../../helper/injection-token/prefix/h
 import { FaviconService } from '../../helper/core/favicon.service.ts';
 import type { HeroCodeOrbitPositions } from '../../helper/interface/hero-code-orbit-positions/hero-code-orbit-positions.interface.ts';
 import type { HeroTrackSlide } from '../../helper/interface/hero-track-slide/hero-track-slide.interface.ts';
+import type { CardShineSide } from '../../helper/type/card-shine-side.type.ts';
 import { statusFaviconForStatusColor } from '../../helper/injection-token/prefix/status/status-favicon-for-status-color.function.ts';
 import { HeroCarouselControls } from './hero-carousel-controls/hero-carousel-controls.ts';
 import { HeroControlsDock } from './hero-controls-dock/hero-controls-dock.ts';
@@ -69,6 +71,7 @@ import { HERO_EDGE_CLONE_COUNT } from '../../helper/injection-token/hero-edge-cl
     HeroCarouselControls,
     HeroControlsDock,
     HeroPanelDirective,
+    CardShineDirective,
     HeroIntroSlide,
     HeroSummaryCard,
   ],
@@ -129,6 +132,9 @@ export class HeroSection {
     computation: (slideCount, previous) => Math.min(previous?.value ?? 0, slideCount - 1),
   });
   protected readonly trackPosition = linkedSignal(() => this.activeIndex());
+  private readonly centerTrackIndex = computed(
+    () => this.trackPosition() + this.leadingClones().length,
+  );
   protected readonly isSnapping = signal(false);
   protected readonly isPlaying = signal(true);
   protected readonly isHovered = signal(false);
@@ -152,6 +158,17 @@ export class HeroSection {
     }
 
     return Array.from({ length }, (_, offset) => (((start + offset) % count) + count) % count);
+  }
+
+  protected peekShineSide(index: number): CardShineSide | null {
+    const centerIndex = this.centerTrackIndex();
+    if (index === centerIndex - 1) {
+      return 'right';
+    }
+    if (index === centerIndex + 1) {
+      return 'left';
+    }
+    return null;
   }
 
   /** Alternates on each clock tick to re-trigger the clock's CSS update classes. */

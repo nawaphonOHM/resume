@@ -37,7 +37,7 @@ describe('HeroSummaryCard', () => {
     expect(title?.hasAttribute('aria-hidden')).toBe(false);
   });
 
-  it('attaches the shine directive to the summary card element', () => {
+  it('keeps shine styling on the summary card without attaching the directive', () => {
     const fixture = TestBed.createComponent(HeroSummaryCard);
     fixture.componentRef.setInput('summary', summary);
     fixture.detectChanges();
@@ -45,7 +45,8 @@ describe('HeroSummaryCard', () => {
     const directiveHost = fixture.debugElement.query(By.directive(CardShineDirective));
     const element = fixture.nativeElement as HTMLElement;
 
-    expect(directiveHost.nativeElement).toBe(element.querySelector('.summary-card'));
+    expect(element.querySelector('.summary-card')?.classList.contains('card-shine')).toBe(true);
+    expect(directiveHost).toBeNull();
   });
 
   it('keeps two-digit order numbers unchanged', () => {
