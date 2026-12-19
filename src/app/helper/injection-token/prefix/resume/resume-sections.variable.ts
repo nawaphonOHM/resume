@@ -11,6 +11,7 @@ export const RESUME_SECTIONS = new InjectionToken<readonly ResumeNavigationSecti
         { id: 'about', label: 'About' },
         { id: 'experience', label: 'Experience' },
         { id: 'education', label: 'Education' },
+        { id: 'skills', label: 'Skills' },
       ] as const satisfies readonly ResumeNavigationSection[],
   },
 );

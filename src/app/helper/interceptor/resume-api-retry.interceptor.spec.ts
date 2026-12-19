@@ -239,7 +239,7 @@ describe('resumeApiRetryInterceptor & Configuration Tokens', () => {
       let capturedError: HttpErrorResponse | undefined;
 
       http
-        .get('/api/v2/skills', {
+        .get('/api/v1/skills', {
           headers: { 'X-Api-Type': 'resume-data' },
         })
         .subscribe({
@@ -250,25 +250,25 @@ describe('resumeApiRetryInterceptor & Configuration Tokens', () => {
 
       // Initial attempt (0)
       httpMock
-        .expectOne('/api/v2/skills')
+        .expectOne('/api/v1/skills')
         .flush('500', { status: 500, statusText: 'Internal Server Error' });
 
       // Retry 1 (delay 10ms)
       vi.advanceTimersByTime(10);
       httpMock
-        .expectOne('/api/v2/skills?retry=1')
+        .expectOne('/api/v1/skills?retry=1')
         .flush('500', { status: 500, statusText: 'Internal Server Error' });
 
       // Retry 2 (delay 20ms)
       vi.advanceTimersByTime(20);
       httpMock
-        .expectOne('/api/v2/skills?retry=2')
+        .expectOne('/api/v1/skills?retry=2')
         .flush('500', { status: 500, statusText: 'Internal Server Error' });
 
       // Retry 3 (delay 40ms)
       vi.advanceTimersByTime(40);
       httpMock
-        .expectOne('/api/v2/skills?retry=3')
+        .expectOne('/api/v1/skills?retry=3')
         .flush('500', { status: 500, statusText: 'Internal Server Error' });
 
       // Error should now be delivered
@@ -276,7 +276,7 @@ describe('resumeApiRetryInterceptor & Configuration Tokens', () => {
 
       // Verify no further retries
       vi.advanceTimersByTime(1000);
-      httpMock.expectNone('/api/v2/skills?retry=4');
+      httpMock.expectNone('/api/v1/skills?retry=4');
       httpMock.verify();
     });
 

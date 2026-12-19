@@ -8,19 +8,11 @@ import type { HeroCodeOrbitPositions } from '../../../helper/interface/hero-code
 import type { ResumeProfile } from '../../../helper/interface/resume-profile/resume-profile.interface.ts';
 import type { HeroClockTransition } from '../../../helper/type/hero-clock-transistion.type.ts';
 import type { StatusColor } from '../../../helper/type/status-color.type.ts';
-import { TechnologyIconComponent } from '../../experience-timeline/technology-icon/technology-icon.ts';
 import { HeroVisual } from '../hero-visual/hero-visual.ts';
 
 @Component({
   selector: 'ohm-hero-intro-slide',
-  imports: [
-    MatButtonModule,
-    MatIconModule,
-    RouterLink,
-    DatePipe,
-    HeroVisual,
-    TechnologyIconComponent,
-  ],
+  imports: [MatButtonModule, MatIconModule, RouterLink, DatePipe, HeroVisual],
   templateUrl: './hero-intro-slide.html',
   styleUrl: './hero-intro-slide.scss',
   host: { class: 'hero-section card-shine card-shine--dark' },
@@ -37,6 +29,4 @@ export class HeroIntroSlide {
 
   protected readonly emailHref = computed(() => `mailto:${this.profile().details.email}`);
   protected readonly titleId = computed(() => (this.isClone() ? null : 'hero-title'));
-  protected readonly skills = computed(() => this.profile().skills);
-  protected readonly skillsLabelId = computed(() => (this.isClone() ? null : 'hero-skills-label'));
 }
