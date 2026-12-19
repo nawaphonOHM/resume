@@ -50,6 +50,16 @@ describe('HeroIntroSlide', () => {
     ).toBe('mailto:taylor@example.com');
   });
 
+  it('places core skills between the candidate name and role', () => {
+    const host = renderIntroSlide().nativeElement as HTMLElement;
+    const title = host.querySelector('h1');
+    const skills = host.querySelector('ohm-hero-core-skills');
+    const role = host.querySelector('.hero-role');
+
+    expect(title?.nextElementSibling).toBe(skills);
+    expect(skills?.nextElementSibling).toBe(role);
+  });
+
   it('renders the supplied clock transition, tick class, and UTC+7 time', () => {
     const host = renderIntroSlide().nativeElement as HTMLElement;
     const clock = host.querySelector<HTMLElement>('.hero-clock');

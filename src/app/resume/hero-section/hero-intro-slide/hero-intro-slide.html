@@ -24,6 +24,7 @@
   </p>
 
   <h1 [attr.id]="titleId()">{{ profile().name }}</h1>
+  <ohm-hero-core-skills [skills]="profile().skills" />
   <p class="hero-role">{{ profile().title }}</p>
   <p class="hero-introduction">
     Building reliable APIs, data integrations, event-driven workflows, and responsive interfaces for

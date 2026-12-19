@@ -1,0 +1,13 @@
+@if (skills().length > 0) {
+  <div class="hero-core-skills" role="group" aria-label="Core skills">
+    <p class="hero-core-skills-label" aria-hidden="true">Core skills</p>
+    <ul class="hero-core-skills-list" aria-label="Core skills">
+      @for (skill of skills(); track skill.name) {
+        <li class="hero-core-skill">
+          <img [ngSrc]="skill.iconSrc" width="16" height="16" alt="" />
+          <span>{{ skill.name }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+}

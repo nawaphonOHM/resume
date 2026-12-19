@@ -78,10 +78,6 @@ $resume-defer-enter-distance: 0.5rem;
   &--education {
     min-height: clamp(38rem, 66rem - 35vw, 52rem);
   }
-
-  &--skills {
-    min-height: clamp(30rem, 42rem - 15vw, 36rem);
-  }
 }
 
 .resume-defer-message {

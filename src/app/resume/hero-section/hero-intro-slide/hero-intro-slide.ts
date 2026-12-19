@@ -8,11 +8,12 @@ import type { HeroCodeOrbitPositions } from '../../../helper/interface/hero-code
 import type { ResumeProfile } from '../../../helper/interface/resume-profile/resume-profile.interface.ts';
 import type { HeroClockTransition } from '../../../helper/type/hero-clock-transistion.type.ts';
 import type { StatusColor } from '../../../helper/type/status-color.type.ts';
+import { HeroCoreSkills } from '../hero-core-skills/hero-core-skills.ts';
 import { HeroVisual } from '../hero-visual/hero-visual.ts';
 
 @Component({
   selector: 'ohm-hero-intro-slide',
-  imports: [MatButtonModule, MatIconModule, RouterLink, DatePipe, HeroVisual],
+  imports: [MatButtonModule, MatIconModule, RouterLink, DatePipe, HeroCoreSkills, HeroVisual],
   templateUrl: './hero-intro-slide.html',
   styleUrl: './hero-intro-slide.scss',
   host: { class: 'hero-section card-shine card-shine--dark' },

@@ -2,6 +2,7 @@ import type { ResumeLink } from '../ressume-link/resume-link.interface.ts';
 import type { ResumeDetails } from '../resume-details/resume-details.interface.ts';
 import type { ResumeEducation } from '../resume-education/resume-education.interface.ts';
 import type { ResumeSummary } from '../resume-summary/resume-summary.interface.ts';
+import type { ResumeSkill } from '../resume-skill/resume-skill.interface.ts';
 import type { Experience } from '../experience/experience.interface.ts';
 
 /** Canonical data contract consumed by the résumé's presentation sections. */
@@ -21,8 +22,8 @@ export interface ResumeProfile {
   /** Ordered external profile and portfolio destinations. */
   readonly links: readonly ResumeLink[];
 
-  /** Curated skill labels shown in display order. */
-  readonly skills: readonly string[];
+  /** Curated skills with display names and icon URLs, in display order. */
+  readonly skills: readonly ResumeSkill[];
 
   /** Employment records ordered from newest to oldest. */
   readonly experience: readonly Experience[];
