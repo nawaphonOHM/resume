@@ -20,8 +20,6 @@ import type { Experience } from '../interface/experience/experience.interface.ts
 import type { ResumeEducation } from '../interface/resume-education/resume-education.interface.ts';
 import type { ResumeProfile } from '../interface/resume-profile/resume-profile.interface.ts';
 import type { ResumeSummary } from '../interface/resume-summary/resume-summary.interface.ts';
-import type { ResumeSkill } from '../interface/resume-skill/resume-skill.interface.ts';
-import type { ResumeSkillAsset } from '../interface/resume-skill/resume-skill-asset.interface.ts';
 import type { ApiResponse } from '../interface/api-response/api-response.interface.ts';
 
 describe('ResumeDataService', () => {
@@ -69,80 +67,7 @@ describe('ResumeDataService', () => {
       url: 'https://github.com/janedoe',
     },
   ];
-  const mockSkillAssets: readonly ResumeSkillAsset[] = [
-    { url: 'spring.svg' },
-    { url: 'RDBMS.svg' },
-    { url: 'apache-kafka.svg' },
-    { url: 'redis.svg' },
-    { url: 'angular.svg' },
-    { url: 'react.svg' },
-    { url: 'go.svg' },
-  ];
-  const expectedSkills: readonly ResumeSkill[] = [
-    {
-      label: 'Spring',
-      icon: {
-        src: 'https://ohm-mho.space/assets/spring.svg',
-        width: 24,
-        height: 24,
-        surface: 'light',
-      },
-    },
-    {
-      label: 'RDBMS',
-      icon: {
-        src: 'https://ohm-mho.space/assets/RDBMS.svg',
-        width: 24,
-        height: 24,
-        surface: 'light',
-      },
-    },
-    {
-      label: 'Apache Kafka',
-      icon: {
-        src: 'https://ohm-mho.space/assets/apache-kafka.svg',
-        width: 24,
-        height: 24,
-        surface: 'light',
-      },
-    },
-    {
-      label: 'Redis',
-      icon: {
-        src: 'https://ohm-mho.space/assets/redis.svg',
-        width: 24,
-        height: 24,
-        surface: 'light',
-      },
-    },
-    {
-      label: 'Angular',
-      icon: {
-        src: 'https://ohm-mho.space/assets/angular.svg',
-        width: 24,
-        height: 24,
-        surface: 'light',
-      },
-    },
-    {
-      label: 'React',
-      icon: {
-        src: 'https://ohm-mho.space/assets/react.svg',
-        width: 24,
-        height: 24,
-        surface: 'light',
-      },
-    },
-    {
-      label: 'Go',
-      icon: {
-        src: 'https://ohm-mho.space/assets/go.svg',
-        width: 24,
-        height: 24,
-        surface: 'light',
-      },
-    },
-  ];
+  const mockSkills: readonly string[] = ['Angular', 'TypeScript', 'Spring Boot'];
   const mockExperiences: readonly Experience[] = [
     {
       role: 'Staff Engineer',
@@ -219,7 +144,7 @@ describe('ResumeDataService', () => {
     const reqSummaries = httpMock.expectOne('/api/v2/summaries');
     const reqDetails = httpMock.expectOne('/api/v1/details');
     const reqLinks = httpMock.expectOne('/api/v1/links');
-    const reqSkills = httpMock.expectOne('/api/v2/skills');
+    const reqSkills = httpMock.expectOne('/api/v1/skills');
     const reqExperiences = httpMock.expectOne('/api/v1/experiences');
     const reqEducations = httpMock.expectOne('/api/v1/educations');
     const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
@@ -259,7 +184,7 @@ describe('ResumeDataService', () => {
     reqSummaries.flush(createEnvelope(mockSummaries));
     reqDetails.flush(createEnvelope(mockDetails));
     reqLinks.flush(createEnvelope(mockLinks));
-    reqSkills.flush(createEnvelope(mockSkillAssets));
+    reqSkills.flush(createEnvelope(mockSkills));
     reqExperiences.flush(createEnvelope(mockExperiences));
     reqEducations.flush(createEnvelope(mockEducation));
     reqExperienceSummary.flush(createEnvelope(mockExperienceSummary));
@@ -287,8 +212,8 @@ describe('ResumeDataService', () => {
       .expectOne('https://api.resume.example.com/api/v1/links')
       .flush(createEnvelope(mockLinks));
     httpMock
-      .expectOne('https://api.resume.example.com/api/v2/skills')
-      .flush(createEnvelope(mockSkillAssets));
+      .expectOne('https://api.resume.example.com/api/v1/skills')
+      .flush(createEnvelope(mockSkills));
     httpMock
       .expectOne('https://api.resume.example.com/api/v1/experiences')
       .flush(createEnvelope(mockExperiences));
@@ -322,7 +247,7 @@ describe('ResumeDataService', () => {
     const reqSummaries = httpMock.expectOne('/api/v2/summaries');
     const reqDetails = httpMock.expectOne('/api/v1/details');
     const reqLinks = httpMock.expectOne('/api/v1/links');
-    const reqSkills = httpMock.expectOne('/api/v2/skills');
+    const reqSkills = httpMock.expectOne('/api/v1/skills');
     const reqExperiences = httpMock.expectOne('/api/v1/experiences');
     const reqEducations = httpMock.expectOne('/api/v1/educations');
     const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
@@ -332,16 +257,7 @@ describe('ResumeDataService', () => {
     reqSummaries.flush(createEnvelope(mockSummaries));
     reqDetails.flush(createEnvelope(mockDetails));
     reqLinks.flush(createEnvelope(apiLinks));
-    reqSkills.flush(
-      createEnvelope([
-        ...mockSkillAssets,
-        { url: '../x.svg' },
-        { url: 'https://evil.com/x.svg' },
-        { url: '' },
-        { url: 42 },
-        null,
-      ]),
-    );
+    reqSkills.flush(createEnvelope(mockSkills));
     reqExperiences.flush(createEnvelope(mockExperiences));
     reqEducations.flush(createEnvelope(mockEducation));
     reqExperienceSummary.flush(createEnvelope(mockExperienceSummary));
@@ -382,7 +298,7 @@ describe('ResumeDataService', () => {
           },
         },
       ],
-      skills: expectedSkills,
+      skills: mockSkills,
       experience: mockExperiences,
       experienceSummary: mockExperienceSummary,
       education: mockEducation,
@@ -407,7 +323,7 @@ describe('ResumeDataService', () => {
     const reqSummaries = httpMock.expectOne('/api/v2/summaries');
     const reqDetails = httpMock.expectOne('/api/v1/details');
     const reqLinks = httpMock.expectOne('/api/v1/links');
-    const reqSkills = httpMock.expectOne('/api/v2/skills');
+    const reqSkills = httpMock.expectOne('/api/v1/skills');
     const reqExperiences = httpMock.expectOne('/api/v1/experiences');
     const reqEducations = httpMock.expectOne('/api/v1/educations');
     const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
@@ -524,7 +440,7 @@ describe('ResumeDataService', () => {
     reqSummaries.flush(createEnvelope(mockSummaries));
     reqDetails.flush(createEnvelope(mockDetails));
     reqLinks.flush(createEnvelope(apiLinks));
-    reqSkills.flush(createEnvelope(mockSkillAssets));
+    reqSkills.flush(createEnvelope(mockSkills));
     reqExperiences.flush(createEnvelope(apiExperiences));
     reqEducations.flush(createEnvelope(apiEducation));
     reqExperienceSummary.flush(mockExperienceSummary);
@@ -578,9 +494,6 @@ describe('ResumeDataService', () => {
     expect(profile?.education.institutionLogo.src).toBe(
       'https://assets.example.com/assets/prince-of-songkla-university.webp',
     );
-    expect(profile?.skills.map(({ icon }) => icon.src)).toEqual(
-      mockSkillAssets.map(({ url }) => `https://assets.example.com/assets/${url}`),
-    );
 
     expect(service.links()).toBe(profile?.links);
     expect(service.experience()).toBe(profile?.experience);
@@ -596,7 +509,7 @@ describe('ResumeDataService', () => {
     const reqSummaries = httpMock.expectOne('/api/v2/summaries');
     const reqDetails = httpMock.expectOne('/api/v1/details');
     const reqLinks = httpMock.expectOne('/api/v1/links');
-    const reqSkills = httpMock.expectOne('/api/v2/skills');
+    const reqSkills = httpMock.expectOne('/api/v1/skills');
     const reqExperiences = httpMock.expectOne('/api/v1/experiences');
     const reqEducations = httpMock.expectOne('/api/v1/educations');
     const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
@@ -626,7 +539,7 @@ describe('ResumeDataService', () => {
     expect(service.profile()).toBeUndefined();
 
     // Flush remaining 3
-    reqSkills.flush(createEnvelope(mockSkillAssets));
+    reqSkills.flush(createEnvelope(mockSkills));
     reqExperiences.flush(createEnvelope(mockExperiences));
     reqEducations.flush(createEnvelope(mockEducation));
     await Promise.resolve();
@@ -647,7 +560,7 @@ describe('ResumeDataService', () => {
     const reqSummaries = httpMock.expectOne('/api/v2/summaries');
     const reqDetails = httpMock.expectOne('/api/v1/details');
     const reqLinks = httpMock.expectOne('/api/v1/links');
-    const reqSkills = httpMock.expectOne('/api/v2/skills');
+    const reqSkills = httpMock.expectOne('/api/v1/skills');
     const reqExperiences = httpMock.expectOne('/api/v1/experiences');
     const reqEducations = httpMock.expectOne('/api/v1/educations');
     const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
@@ -657,7 +570,7 @@ describe('ResumeDataService', () => {
     reqSummaries.flush(createEnvelope(mockSummaries));
     reqDetails.flush(createEnvelope(mockDetails));
     reqLinks.flush(createEnvelope(mockLinks));
-    reqSkills.flush(createEnvelope(mockSkillAssets));
+    reqSkills.flush(createEnvelope(mockSkills));
     reqExperiences.flush(createEnvelope(mockExperiences));
     reqEducations.flush(createEnvelope(mockEducation));
     reqExperienceSummary.flush(createEnvelope(mockExperienceSummary));
@@ -683,7 +596,7 @@ describe('ResumeDataService', () => {
     const reqSummaries = httpMock.expectOne('/api/v2/summaries');
     const reqDetails = httpMock.expectOne('/api/v1/details');
     const reqLinks = httpMock.expectOne('/api/v1/links');
-    const reqSkills = httpMock.expectOne('/api/v2/skills');
+    const reqSkills = httpMock.expectOne('/api/v1/skills');
     const reqExperiences = httpMock.expectOne('/api/v1/experiences');
     const reqEducations = httpMock.expectOne('/api/v1/educations');
     const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
@@ -693,7 +606,7 @@ describe('ResumeDataService', () => {
     reqSummaries.flush(createEnvelope(mockSummaries));
     reqDetails.flush(createEnvelope(mockDetails));
     reqLinks.flush(createEnvelope(mockLinks));
-    reqSkills.flush(createEnvelope(mockSkillAssets));
+    reqSkills.flush(createEnvelope(mockSkills));
     reqExperiences.flush(createEnvelope(mockExperiences));
     reqEducations.flush(createEnvelope(mockEducation));
     reqExperienceSummary.flush(createEnvelope(payload));
@@ -718,7 +631,7 @@ describe('ResumeDataService', () => {
       httpMock.expectOne('/api/v2/summaries'),
       httpMock.expectOne('/api/v1/details'),
       httpMock.expectOne('/api/v1/links'),
-      httpMock.expectOne('/api/v2/skills'),
+      httpMock.expectOne('/api/v1/skills'),
       httpMock.expectOne('/api/v1/experiences'),
       httpMock.expectOne('/api/v1/educations'),
       httpMock.expectOne('/api/v1/experiences/summary'),
@@ -729,7 +642,7 @@ describe('ResumeDataService', () => {
     initialRequests[2].flush(createEnvelope(mockSummaries));
     initialRequests[3].flush(createEnvelope(mockDetails));
     initialRequests[4].flush(createEnvelope(mockLinks));
-    initialRequests[5].flush(createEnvelope(mockSkillAssets));
+    initialRequests[5].flush(createEnvelope(mockSkills));
     initialRequests[6].flush(createEnvelope(mockExperiences));
     initialRequests[7].flush(createEnvelope(mockEducation));
     initialRequests[8].flush(createEnvelope(mockExperienceSummary));
@@ -747,7 +660,7 @@ describe('ResumeDataService', () => {
       httpMock.expectOne('/api/v2/summaries'),
       httpMock.expectOne('/api/v1/details'),
       httpMock.expectOne('/api/v1/links'),
-      httpMock.expectOne('/api/v2/skills'),
+      httpMock.expectOne('/api/v1/skills'),
       httpMock.expectOne('/api/v1/experiences'),
       httpMock.expectOne('/api/v1/educations'),
       httpMock.expectOne('/api/v1/experiences/summary'),
@@ -765,7 +678,7 @@ describe('ResumeDataService', () => {
     reloadRequests[2].flush(createEnvelope(mockSummaries));
     reloadRequests[3].flush(createEnvelope(mockDetails));
     reloadRequests[4].flush(createEnvelope(mockLinks));
-    reloadRequests[5].flush(createEnvelope(mockSkillAssets));
+    reloadRequests[5].flush(createEnvelope(mockSkills));
     reloadRequests[6].flush(createEnvelope(mockExperiences));
     reloadRequests[7].flush(createEnvelope(mockEducation));
     reloadRequests[8].flush(createEnvelope(mockExperienceSummary));
@@ -784,7 +697,7 @@ describe('ResumeDataService', () => {
     const reqSummaries = httpMock.expectOne('/api/v2/summaries');
     const reqDetails = httpMock.expectOne('/api/v1/details');
     const reqLinks = httpMock.expectOne('/api/v1/links');
-    const reqSkills = httpMock.expectOne('/api/v2/skills');
+    const reqSkills = httpMock.expectOne('/api/v1/skills');
     const reqExperiences = httpMock.expectOne('/api/v1/experiences');
     const reqEducations = httpMock.expectOne('/api/v1/educations');
     const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
@@ -795,7 +708,7 @@ describe('ResumeDataService', () => {
     reqSummaries.flush(mockSummaries);
     reqDetails.flush(mockDetails);
     reqLinks.flush(mockLinks);
-    reqSkills.flush(mockSkillAssets);
+    reqSkills.flush(mockSkills);
     reqExperiences.flush(mockExperiences);
     reqEducations.flush(mockEducation);
     reqExperienceSummary.flush(mockExperienceSummary);
@@ -815,7 +728,7 @@ describe('ResumeDataService', () => {
       summary: expectedSummaries,
       details: mockDetails,
       links: mockLinks,
-      skills: expectedSkills,
+      skills: mockSkills,
       experience: mockExperiences,
       experienceSummary: mockExperienceSummary,
       education: mockEducation,
@@ -838,7 +751,7 @@ describe('ResumeDataService', () => {
     const reqSummaries = httpMock.expectOne('/api/v2/summaries');
     const reqDetails = httpMock.expectOne('/api/v1/details');
     const reqLinks = httpMock.expectOne('/api/v1/links');
-    const reqSkills = httpMock.expectOne('/api/v2/skills');
+    const reqSkills = httpMock.expectOne('/api/v1/skills');
     const reqExperiences = httpMock.expectOne('/api/v1/experiences');
     const reqEducations = httpMock.expectOne('/api/v1/educations');
     const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
@@ -849,7 +762,7 @@ describe('ResumeDataService', () => {
     reqSummaries.flush(createEnvelope(mockSummaries));
     reqDetails.flush(mockDetails);
     reqLinks.flush(createEnvelope(mockLinks));
-    reqSkills.flush(mockSkillAssets);
+    reqSkills.flush(mockSkills);
     reqExperiences.flush(createEnvelope(mockExperiences));
     reqEducations.flush(mockEducation);
     reqExperienceSummary.flush(mockExperienceSummary);
@@ -868,7 +781,7 @@ describe('ResumeDataService', () => {
       summary: expectedSummaries,
       details: mockDetails,
       links: mockLinks,
-      skills: expectedSkills,
+      skills: mockSkills,
       experience: mockExperiences,
       experienceSummary: mockExperienceSummary,
       education: mockEducation,
@@ -910,7 +823,7 @@ describe('ResumeDataService', () => {
       const reqSummaries = httpMock.expectOne('/api/v2/summaries');
       const reqDetails = httpMock.expectOne('/api/v1/details');
       const reqLinks = httpMock.expectOne('/api/v1/links');
-      const reqSkills = httpMock.expectOne('/api/v2/skills');
+      const reqSkills = httpMock.expectOne('/api/v1/skills');
       const reqExperiences = httpMock.expectOne('/api/v1/experiences');
       const reqEducations = httpMock.expectOne('/api/v1/educations');
       const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
@@ -919,7 +832,7 @@ describe('ResumeDataService', () => {
       reqSummaries.flush(createEnvelope(mockSummaries));
       reqDetails.flush(createEnvelope(mockDetails));
       reqLinks.flush(createEnvelope(mockLinks));
-      reqSkills.flush(createEnvelope(mockSkillAssets));
+      reqSkills.flush(createEnvelope(mockSkills));
       reqExperiences.flush(createEnvelope(mockExperiences));
       reqEducations.flush(createEnvelope(mockEducation));
 
@@ -951,7 +864,7 @@ describe('ResumeDataService', () => {
         summary: expectedSummaries,
         details: mockDetails,
         links: mockLinks,
-        skills: expectedSkills,
+        skills: mockSkills,
         experience: mockExperiences,
         experienceSummary: mockExperienceSummary,
         education: mockEducation,
@@ -967,7 +880,7 @@ describe('ResumeDataService', () => {
       const reqSummaries = httpMock.expectOne('/api/v2/summaries');
       const reqDetails = httpMock.expectOne('/api/v1/details');
       const reqLinks = httpMock.expectOne('/api/v1/links');
-      const reqSkills = httpMock.expectOne('/api/v2/skills');
+      const reqSkills = httpMock.expectOne('/api/v1/skills');
       const reqExperiences = httpMock.expectOne('/api/v1/experiences');
       const reqEducations = httpMock.expectOne('/api/v1/educations');
       const reqExperienceSummary = httpMock.expectOne('/api/v1/experiences/summary');
@@ -976,7 +889,7 @@ describe('ResumeDataService', () => {
       reqSummaries.flush(createEnvelope(mockSummaries));
       reqDetails.flush(createEnvelope(mockDetails));
       reqLinks.flush(createEnvelope(mockLinks));
-      reqSkills.flush(createEnvelope(mockSkillAssets));
+      reqSkills.flush(createEnvelope(mockSkills));
       reqExperiences.flush(createEnvelope(mockExperiences));
       reqEducations.flush(createEnvelope(mockEducation));
       reqExperienceSummary.flush(createEnvelope(mockExperienceSummary));

@@ -4,7 +4,6 @@ import { vi } from 'vitest';
 import { ResumeDataService } from '../../src/app/helper/core/resume-data.service.ts';
 import type { ResumeProfile } from '../../src/app/helper/interface/resume-profile/resume-profile.interface.ts';
 import type { ResumeLink } from '../../src/app/helper/interface/ressume-link/resume-link.interface.ts';
-import type { ResumeSkill } from '../../src/app/helper/interface/resume-skill/resume-skill.interface.ts';
 
 export function createResumeDataServiceStub(profile?: ResumeProfile) {
   const profileSignal = signal<ResumeProfile | undefined>(profile);
@@ -13,7 +12,7 @@ export function createResumeDataServiceStub(profile?: ResumeProfile) {
     profile: profileSignal,
     isReady: computed(() => profileSignal() !== undefined),
     links: computed<readonly ResumeLink[]>(() => profileSignal()?.links ?? []),
-    skills: computed<readonly ResumeSkill[] | undefined>(() => profileSignal()?.skills),
+    skills: computed(() => profileSignal()?.skills),
     experience: computed(() => profileSignal()?.experience),
     experienceSummary: computed(() => profileSignal()?.experienceSummary),
     education: computed(() => profileSignal()?.education),

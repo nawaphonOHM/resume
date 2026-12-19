@@ -129,13 +129,14 @@
 
       @defer (on viewport; when renderAllSections()) {
         <ohm-education-section class="resume-defer-target" />
+        <ohm-profile-sidebar class="resume-defer-target" />
       } @placeholder {
         <div
-          class="resume-defer-placeholder resume-defer-placeholder--education"
+          class="resume-defer-placeholder resume-defer-placeholder--education-skills"
           data-resume-defer-placeholder
           role="status"
           aria-busy="true"
-          aria-label="Loading education section"
+          aria-label="Loading education and skills sections"
         >
           <section
             id="education"
@@ -167,7 +168,43 @@
                   Loading education
                 </h2>
                 <p class="mt-3 leading-[1.65]">
-                  Education details will appear when this section enters the viewport.
+                  Education details will appear when this group enters the viewport.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section
+            id="skills"
+            class="resume-defer-anchor resume-defer-reserve--skills scroll-mt-24"
+            data-resume-section
+            aria-labelledby="skills-loading-title"
+            tabindex="-1"
+          >
+            <div
+              class="resume-defer-message flex w-full items-start gap-4 p-[clamp(1.35rem,3vw,2rem)] text-muted shadow-[0_0.75rem_2rem_rgba(8,35,62,0.05)]"
+            >
+              <mat-progress-spinner
+                mode="indeterminate"
+                diameter="20"
+                strokeWidth="3"
+                class="resume-defer-spinner mt-[0.2rem] shrink-0"
+                aria-hidden="true"
+              />
+              <div>
+                <p
+                  class="resume-defer-kicker mb-[0.55rem] text-xs font-extrabold uppercase tracking-[0.12em] text-accent"
+                >
+                  Technical toolkit
+                </p>
+                <h2
+                  id="skills-loading-title"
+                  class="m-0 text-[clamp(1.45rem,3vw,2rem)] font-bold leading-[1.15] text-ink"
+                >
+                  Loading core skills
+                </h2>
+                <p class="mt-3 leading-[1.65]">
+                  Technical skills will appear when this group enters the viewport.
                 </p>
               </div>
             </div>
@@ -175,10 +212,10 @@
         </div>
       } @error {
         <div
-          class="resume-defer-error resume-defer-error--education resume-defer-target"
+          class="resume-defer-error resume-defer-error--education-skills resume-defer-target"
           data-resume-defer-error
           role="alert"
-          aria-label="Education section is unavailable"
+          aria-label="Education and skills sections are unavailable"
         >
           <section
             id="education"
@@ -201,6 +238,35 @@
                   class="m-0 text-[clamp(1.45rem,3vw,2rem)] font-bold leading-[1.15] text-ink"
                 >
                   Education unavailable
+                </h2>
+                <p class="mt-3 leading-[1.65]">
+                  This section could not be loaded. Please reload the page to try again.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section
+            id="skills"
+            class="resume-defer-anchor resume-defer-reserve--skills scroll-mt-24"
+            data-resume-section
+            aria-labelledby="skills-error-title"
+            tabindex="-1"
+          >
+            <div
+              class="resume-defer-message flex w-full items-start gap-4 p-[clamp(1.35rem,3vw,2rem)] text-muted shadow-[0_0.75rem_2rem_rgba(8,35,62,0.05)]"
+            >
+              <div>
+                <p
+                  class="resume-defer-kicker mb-[0.55rem] text-xs font-extrabold uppercase tracking-[0.12em] text-accent"
+                >
+                  Technical toolkit
+                </p>
+                <h2
+                  id="skills-error-title"
+                  class="m-0 text-[clamp(1.45rem,3vw,2rem)] font-bold leading-[1.15] text-ink"
+                >
+                  Core skills unavailable
                 </h2>
                 <p class="mt-3 leading-[1.65]">
                   This section could not be loaded. Please reload the page to try again.

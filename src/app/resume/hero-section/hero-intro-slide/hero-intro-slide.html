@@ -23,22 +23,7 @@
     >
   </p>
 
-  <div class="hero-title-row">
-    <h1 [attr.id]="titleId()">{{ profile().name }}</h1>
-    @if (skills().length > 0) {
-      <div class="hero-skills" role="group" [attr.aria-labelledby]="skillsLabelId()">
-        <span class="hero-skills-label" [attr.id]="skillsLabelId()">Core skills</span>
-        <ul class="hero-skill-list">
-          @for (skill of skills(); track skill.icon.src) {
-            <li class="hero-skill-chip">
-              <ohm-technology-icon [icon]="skill.icon" [label]="skill.label" />
-              <span>{{ skill.label }}</span>
-            </li>
-          }
-        </ul>
-      </div>
-    }
-  </div>
+  <h1 [attr.id]="titleId()">{{ profile().name }}</h1>
   <p class="hero-role">{{ profile().title }}</p>
   <p class="hero-introduction">
     Building reliable APIs, data integrations, event-driven workflows, and responsive interfaces for
