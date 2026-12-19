@@ -48,7 +48,14 @@ export const resumeProfileFixture = {
       url: 'https://portfolio.example.com/taylor',
     },
   ],
-  skills: ['Angular', 'TypeScript', 'Node.js', 'PostgreSQL', 'Accessibility', 'Testing'],
+  skills: [
+    { name: 'Angular', iconSrc: 'https://assets.example.com/assets/angular.svg' },
+    { name: 'TypeScript', iconSrc: 'https://assets.example.com/assets/typescript.svg' },
+    { name: 'Node.js', iconSrc: 'https://assets.example.com/assets/nodejs.svg' },
+    { name: 'PostgreSQL', iconSrc: 'https://assets.example.com/assets/postgresql.svg' },
+    { name: 'Accessibility', iconSrc: 'https://assets.example.com/assets/accessibility.svg' },
+    { name: 'Testing', iconSrc: 'https://assets.example.com/assets/testing.svg' },
+  ],
   experienceSummary: 'A sample lead for the fictional experience timeline.',
   experience: [
     {

@@ -19,7 +19,6 @@ import { ThemeService } from '../../helper/core/theme.service';
 import { EducationSection } from '../education-section/education-section';
 import { ExperienceTimeline } from '../experience-timeline/experience-timeline';
 import { HeroSection } from '../hero-section/hero-section';
-import { ProfileSidebar } from '../profile-sidebar/profile-sidebar';
 import { ResumeFooter } from '../resume-footer/resume-footer';
 import { ResumeNavigation } from '../resume-navigation/resume-navigation';
 import { provideResumeNavigationStrategies } from '../resume-navigation/strategy/provider/provider.ts';
@@ -65,7 +64,6 @@ import type { ResumePdfConfirmDialogResult } from '../../helper/type/resume-pdf-
     HeroSection,
     MatProgressBar,
     MatProgressSpinner,
-    ProfileSidebar,
     ResumeFooter,
     ResumeNavigation,
     RouterLink,

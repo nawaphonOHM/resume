@@ -7,6 +7,8 @@ import type { ResumeEducation } from '../interface/resume-education/resume-educa
 import type { ResumeLink } from '../interface/ressume-link/resume-link.interface.ts';
 import type { ResumeProfile } from '../interface/resume-profile/resume-profile.interface.ts';
 import type { ResumeSummary } from '../interface/resume-summary/resume-summary.interface.ts';
+import type { ResumeSkill } from '../interface/resume-skill/resume-skill.interface.ts';
+import type { ResumeSkillResponse } from '../interface/resume-skill/resume-skill-response.interface.ts';
 import { assetUrlBuilder } from '../injection-token/asset-url-builder.function.ts';
 import { RESUME_DATA_API_BASE_URL } from '../injection-token/prefix/resume/resume-data-api-base-url.variable.ts';
 import { PROJECT_LOGO_FILE_NAME_FROM_SOURCE } from '../injection-token/prefix/project-logo/project-logo-file-name-from-source.function.ts';
@@ -80,13 +82,19 @@ export class ResumeDataService {
     { parse: (raw) => this.unwrapResponse(raw) as readonly ResumeLink[] },
   );
 
-  /** Resource for candidate curated skill tags. */
-  private readonly skillsResource = httpResource<readonly string[]>(
+  /** Resource for candidate curated skills and their icons. */
+  private readonly skillsResource = httpResource<readonly ResumeSkill[]>(
     () => ({
-      url: `${this.baseUrl}/api/v1/skills`,
+      url: `${this.baseUrl}/api/v2/skills`,
       headers: { 'X-Api-Type': 'resume-data' },
     }),
-    { parse: (raw) => this.unwrapResponse(raw) as readonly string[] },
+    {
+      parse: (raw) =>
+        (this.unwrapResponse(raw) as readonly ResumeSkillResponse[]).map(({ name, url }) => ({
+          name,
+          iconSrc: /^https?:\/\//i.test(url) ? url : this.urlBuilder.file(url),
+        })),
+    },
   );
 
   /** Resource for candidate employment experiences. */
@@ -270,7 +278,7 @@ export class ResumeDataService {
   /** Candidate's external links, or an empty list until the profile is ready. */
   readonly links = computed<readonly ResumeLink[]>(() => this.profile()?.links ?? []);
 
-  /** Candidate's skill tags, or undefined until the profile is ready. */
+  /** Candidate's skills and icons, or undefined until the profile is ready. */
   readonly skills = computed(() => this.profile()?.skills);
 
   /** Candidate's normalized work history, or undefined until the profile is ready. */
