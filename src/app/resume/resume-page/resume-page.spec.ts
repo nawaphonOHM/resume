@@ -46,6 +46,8 @@ import type { TechnologyIconMetadata } from '../../helper/interface/brand-logo/t
 import type { ResumeProfile } from '../../helper/interface/resume-profile/resume-profile.interface.ts';
 import { ImageZoomDirective } from '../../helper/directive/image-zome/image-zoom.directive.ts';
 import { ResumeNavigation } from '../resume-navigation/resume-navigation';
+import { OnlineLinkArtworkService } from '../resume-navigation/online-link-icon/online-link-artwork.service.ts';
+import { HeroSkillIcon } from '../hero-section/hero-core-skills/hero-skill-icon/hero-skill-icon.ts';
 import type { ResumeNavigationStrategy } from '../resume-navigation/strategy/interface/resume-navigation-strategy.interface.ts';
 import { DESKTOP_NAVIGATION_STRATEGY } from '../resume-navigation/strategy/injection-token/resume-navigation-desktop.strategy.ts';
 import { MOBILE_NAVIGATION_STRATEGY } from '../resume-navigation/strategy/injection-token/resume-navigation-mobile.strategy.ts';
@@ -104,6 +106,17 @@ function fixturePresentation(icon: BrandLogo): LogoPresentation {
   }
 
   return optimizedPresentation(icon);
+}
+
+function heroSkillArtworkProvider() {
+  return {
+    provide: OnlineLinkArtworkService,
+    useValue: {
+      enhance: vi.fn<OnlineLinkArtworkService['enhance']>((icon) =>
+        Promise.resolve({ presentation: fixturePresentation(icon) }),
+      ),
+    },
+  };
 }
 
 /** Starts the real Router scroller for a harness fixture that is not bootstrapped by Angular. */
@@ -279,6 +292,9 @@ describe('ResumePage', () => {
             provideResumeNavigationStrategyStub(selectedStrategy),
           ],
         },
+      })
+      .overrideComponent(HeroSkillIcon, {
+        set: { providers: [heroSkillArtworkProvider()] },
       })
       .compileComponents();
 
@@ -1642,7 +1658,11 @@ describe('ResumePage live HTTP envelope integration', () => {
         { provide: ErrorHandler, useValue: { handleError } },
         { provide: RESUME_DATA_API_BASE_URL, useValue: '' },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(HeroSkillIcon, {
+        set: { providers: [heroSkillArtworkProvider()] },
+      })
+      .compileComponents();
 
     httpMock = TestBed.inject(HttpTestingController);
   });

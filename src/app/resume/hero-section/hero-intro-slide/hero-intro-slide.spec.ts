@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { vi } from 'vitest';
 
 import { CardShineDirective } from '../../../helper/directive/card-shine/card-shine.directive.ts';
 import type { HeroCodeOrbitPositions } from '../../../helper/interface/hero-code-orbit-positions/hero-code-orbit-positions.interface.ts';
+import { OnlineLinkArtworkService } from '../../resume-navigation/online-link-icon/online-link-artwork.service.ts';
 import { resumeProfileFixture } from '../../../../../test/fixtures/resume-profile.ts';
 import { HeroIntroSlide } from './hero-intro-slide.ts';
 
@@ -28,7 +30,17 @@ describe('HeroIntroSlide', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HeroIntroSlide],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        {
+          provide: OnlineLinkArtworkService,
+          useValue: {
+            enhance: vi.fn<OnlineLinkArtworkService['enhance']>((logo) =>
+              Promise.resolve({ presentation: { logo, backgroundColor: '#ffffff' } }),
+            ),
+          },
+        },
+      ],
     });
   });
 

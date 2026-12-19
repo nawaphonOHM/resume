@@ -1,11 +1,11 @@
-import { NgOptimizedImage } from '@angular/common';
 import { Component, input } from '@angular/core';
 
 import type { ResumeSkill } from '../../../helper/interface/resume-skill/resume-skill.interface.ts';
+import { HeroSkillIcon } from './hero-skill-icon/hero-skill-icon.ts';
 
 @Component({
   selector: 'ohm-hero-core-skills',
-  imports: [NgOptimizedImage],
+  imports: [HeroSkillIcon],
   templateUrl: './hero-core-skills.html',
   styleUrl: './hero-core-skills.scss',
 })
