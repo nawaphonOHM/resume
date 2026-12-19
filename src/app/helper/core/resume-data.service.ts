@@ -7,11 +7,17 @@ import type { ResumeEducation } from '../interface/resume-education/resume-educa
 import type { ResumeLink } from '../interface/ressume-link/resume-link.interface.ts';
 import type { ResumeProfile } from '../interface/resume-profile/resume-profile.interface.ts';
 import type { ResumeSummary } from '../interface/resume-summary/resume-summary.interface.ts';
+import type { ResumeSkill } from '../interface/resume-skill/resume-skill.interface.ts';
+import type { ResumeSkillAsset } from '../interface/resume-skill/resume-skill-asset.interface.ts';
 import { assetUrlBuilder } from '../injection-token/asset-url-builder.function.ts';
 import { RESUME_DATA_API_BASE_URL } from '../injection-token/prefix/resume/resume-data-api-base-url.variable.ts';
 import { PROJECT_LOGO_FILE_NAME_FROM_SOURCE } from '../injection-token/prefix/project-logo/project-logo-file-name-from-source.function.ts';
 import { LINK_LOGO_FILE_NAME_FROM_SOURCE } from '../injection-token/prefix/project-logo/link-logo-file-name-from-source.function.ts';
+import { SKILL_LABEL_FROM_FILE_NAME } from '../injection-token/prefix/skill/skill-label-from-file-name.function.ts';
 import { UNWRAP_API_RESPONSE } from '../injection-token/prefix/unwrap/unwrap-api-response.function.ts';
+
+const isResumeSkillAsset = (value: unknown): value is ResumeSkillAsset =>
+  typeof value === 'object' && value !== null && 'url' in value && typeof value.url === 'string';
 
 /**
  * Fetches and aggregates individual résumé sections from REST API endpoints.
@@ -27,6 +33,7 @@ export class ResumeDataService {
   private readonly urlBuilder = inject(assetUrlBuilder);
   private readonly projectLogoFileNameFromSource = inject(PROJECT_LOGO_FILE_NAME_FROM_SOURCE);
   private readonly linkLogoFileNameFromSource = inject(LINK_LOGO_FILE_NAME_FROM_SOURCE);
+  private readonly skillLabelFromFileName = inject(SKILL_LABEL_FROM_FILE_NAME);
 
   private readonly unwrapResponse = inject(UNWRAP_API_RESPONSE);
 
@@ -80,13 +87,13 @@ export class ResumeDataService {
     { parse: (raw) => this.unwrapResponse(raw) as readonly ResumeLink[] },
   );
 
-  /** Resource for candidate curated skill tags. */
-  private readonly skillsResource = httpResource<readonly string[]>(
+  /** Resource for candidate skill icon assets. */
+  private readonly skillsResource = httpResource<readonly ResumeSkill[]>(
     () => ({
-      url: `${this.baseUrl}/api/v1/skills`,
+      url: `${this.baseUrl}/api/v2/skills`,
       headers: { 'X-Api-Type': 'resume-data' },
     }),
-    { parse: (raw) => this.unwrapResponse(raw) as readonly string[] },
+    { parse: (raw) => this.toSkills(this.unwrapResponse(raw)) },
   );
 
   /** Resource for candidate employment experiences. */
@@ -290,6 +297,35 @@ export class ResumeDataService {
   private normalizeLinkLogo<T extends BrandLogo>(logo: T): T {
     const fileName = this.linkLogoFileNameFromSource(logo.src);
     return fileName ? { ...logo, src: this.urlBuilder.file(fileName) } : logo;
+  }
+
+  private toSkills(raw: unknown): readonly ResumeSkill[] {
+    if (!Array.isArray(raw)) {
+      return [];
+    }
+
+    return raw.flatMap((item: unknown) => {
+      if (!isResumeSkillAsset(item)) {
+        return [];
+      }
+
+      const fileName = this.linkLogoFileNameFromSource(item.url);
+      if (!fileName) {
+        return [];
+      }
+
+      return [
+        {
+          label: this.skillLabelFromFileName(fileName),
+          icon: {
+            src: this.urlBuilder.file(fileName),
+            width: 24,
+            height: 24,
+            surface: 'light',
+          },
+        },
+      ];
+    });
   }
 
   /**

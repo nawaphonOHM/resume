@@ -9,7 +9,7 @@
 ## Key Features
 
 - **Angular 22 Signals Architecture**: Standalone component model with default `OnPush` change detection, fine-grained Signal state (`signal`, `computed`, `effect`, `linkedSignal`, `resource`, `httpResource`), Signal inputs/outputs (`input.required`, `output`), and native control flow (`@if`, `@for`, `@switch`, `@defer`).
-- **Inverted Dependency Injection**: Strict decoupling of data tokens, utility functions, physical constants, and UI components via 100 exported token/helper declarations in `src/app/helper/injection-token/`.
+- **Inverted Dependency Injection**: Strict decoupling of data tokens, utility functions, physical constants, and UI components via 101 exported token/helper declarations in `src/app/helper/injection-token/`.
 - **Resilient Résumé API Data Layer**: Nine concurrent `httpResource` requests unwrap API envelopes, aggregate into a profile signal, and retry transient failures with token-configured backoff.
 - **Fallback Video Page**: Unmatched routes lazy-load a responsive YouTube player with enforced iframe attributes, focus restoration, and a direct YouTube link.
 - **Per-Instance Hero Clock Transitions**: Each hero selects one transition style (`slide-fade`, `opacity-pulse`, or `soft-glow`); code-badge coordinates and status luminance update through signals.
@@ -112,6 +112,7 @@ graph TD
             end
             subgraph HeroMod["hero-section/"]
                 HERO["HeroSection"]
+                HERO_INTRO["HeroIntroSlide · Core skills"]
             end
             subgraph SummaryMod["summary-section/"]
                 SUMMARY["SummarySection"]
@@ -124,9 +125,6 @@ graph TD
             end
             subgraph EducationMod["education-section/"]
                 EDUCATION["EducationSection"]
-            end
-            subgraph SkillsMod["Skills (profile-sidebar/)"]
-                SKILLS["ProfileSidebar · Core Skills"]
             end
             subgraph ZoomPreviewMod["image-zoom-preview/"]
                 ZOOM_PREVIEW["ImageZoomPreview"]
@@ -179,7 +177,7 @@ graph TD
     end
 
     subgraph External["External Services & CDN Runtimes"]
-        RESUME_API["Résumé API<br/>/api/v1/names, titles, details, links, skills,<br/>experiences, experiences/summary, educations<br/>/api/v2/summaries"]
+        RESUME_API["Résumé API<br/>/api/v1/names, titles, details, links,<br/>experiences, experiences/summary, educations<br/>/api/v2/summaries, skills"]
         PROJECT_ASSETS["https://ohm-mho.space/assets<br/>Configurable project asset host"]
         OPENCV_CDN["jsDelivr CDN<br/>@techstark/opencv-js 4.13.0"]
         IMAGETRACER_CDN["jsDelivr CDN<br/>imagetracerjs (+esm, unpinned)"]
@@ -200,10 +198,11 @@ graph TD
     NAV -.->|downloadRequested| RESUME_PAGE
     RESUME_PAGE -.->|confirm on unavailable| PDF_DIALOG
     RESUME_PAGE --> HERO
+    HERO --> HERO_INTRO
+    HERO_INTRO --> TECHNOLOGY_ICON
     RESUME_PAGE --> SUMMARY
     RESUME_PAGE --> EXPERIENCE
     RESUME_PAGE --> EDUCATION
-    RESUME_PAGE --> SKILLS
     RESUME_PAGE --> PDF_SERVICE
     RESUME_PAGE --> CDK_SCROLL
     EXPERIENCE --> TECHNOLOGY_ICON
@@ -281,7 +280,7 @@ The application fully embraces modern Angular 22 standalone architecture, fine-g
 - **Component Host Properties**: Component and directive host classes, style bindings, accessibility attributes, and window event listeners (such as `'(window:beforeprint)': 'prepareForNativePrint()'`) are declared directly in the `host` metadata object of the `@Component` and `@Directive` decorators instead of deprecated `@HostBinding` or `@HostListener` decorators.
 - **Native Control Flow & Progressive Deferral (`@defer`)**:
   - All Angular HTML templates use native `@if`, `@else`, `@for (item of items; track item.id)`, and `@switch` blocks, avoiding legacy structural directives (`*ngIf`, `*ngFor`).
-  - Section components (`SummarySection`, `ExperienceTimeline`, `EducationSection`, `ProfileSidebar` for Skills) utilize viewport-driven template deferral via `@defer (on viewport; when renderAllSections())` with accessible `@placeholder` skeleton spinners and graceful `@error` fallback UI blocks.
+  - Deferred section components (`ExperienceTimeline` and `EducationSection`) use viewport-driven template deferral via `@defer (on viewport; when renderAllSections())` with accessible `@placeholder` skeleton spinners and graceful `@error` fallback UI blocks. Core skills render as chips in the About `HeroIntroSlide`.
 - **Angular CDK Primitives**:
   - `@angular/cdk/scrolling`: `ScrollDispatcher` and `ViewportRuler` power the scanline collision and distance model for real-time viewport tracking.
   - `@angular/cdk/overlay` & `@angular/cdk/portal`: `Overlay`, `OverlayRef`, and `ComponentPortal` power the smart image zoom preview popover with connected positioning strategies.
@@ -296,9 +295,9 @@ The YouTube player is rendered only when its host is at least `MINIMUM_PLAYER_WI
 
 ### Résumé API Data Layer
 
-`ResumeDataService` issues nine independent `httpResource` GETs for names, titles, summary records (`GET /api/v2/summaries`), details, links, skills, experiences, experience summary (`GET /api/v1/experiences/summary`), and educations. Each request sends `X-Api-Type: resume-data`; the `UNWRAP_API_RESPONSE` token unwraps a full `{ data, success, timestamp }` envelope and otherwise leaves raw input unchanged for backward compatibility. The experience-summary resource additionally requires the unwrapped value to be a string, so malformed payloads follow the standard resource error path.
+`ResumeDataService` issues nine independent `httpResource` GETs for names, titles, summary records (`GET /api/v2/summaries`), details, links, skills (`GET /api/v2/skills`), experiences, experience summary (`GET /api/v1/experiences/summary`), and educations. Each request sends `X-Api-Type: resume-data`; the `UNWRAP_API_RESPONSE` token unwraps a full `{ data, success, timestamp }` envelope and otherwise leaves raw input unchanged for backward compatibility. The experience-summary resource additionally requires the unwrapped value to be a string, so malformed payloads follow the standard resource error path.
 
-The service's derived signals report whether any resource is loading or has failed, expose the first error in resource declaration order, and calculate `progress` as the percentage of the nine resources that have resolved. `profile` remains undefined until all nine have values, and `reloadAll()` reloads every resource. Recognized legacy project-logo URLs are normalized to the shared asset origin during profile aggregation. Explicit path-map entries take precedence; otherwise, any single filename under `/company-logos/` is accepted when its once-decoded value contains only ASCII letters, digits, dots, underscores, or hyphens and is not `.` or `..`. Nested paths, malformed escapes, encoded separators or percent signs, query/fragment-bearing sources, and untrusted absolute origins are not normalized. Normalization affects only the derived profile, leaving raw API resources unchanged; logo objects that need no change retain their identity.
+The service's derived signals report whether any resource is loading or has failed, expose the first error in resource declaration order, and calculate `progress` as the percentage of the nine resources that have resolved. `profile` remains undefined until all nine have values, and `reloadAll()` reloads every resource. Each v2 skill `{ url }` filename is resolved through the safe logo filename resolver and shared asset URL builder into `{IMAGE_ASSET_ORIGIN}/assets/{filename}`; its display label is humanized from the filename. Unsafe or unresolvable skill URLs are skipped. Recognized legacy project-logo URLs are normalized to the shared asset origin during profile aggregation. Explicit path-map entries take precedence; otherwise, any single filename under `/company-logos/` is accepted when its once-decoded value contains only ASCII letters, digits, dots, underscores, or hyphens and is not `.` or `..`. Nested paths, malformed escapes, encoded separators or percent signs, query/fragment-bearing sources, and untrusted absolute origins are not normalized. Normalization affects only the derived profile, leaving raw API resources unchanged; logo objects that need no change retain their identity.
 
 `resumeApiRetryInterceptor` applies only to tagged résumé API requests and retries transient failures with the configured `RESUME_API_RETRY_COUNT`, `RESUME_API_RETRY_DELAY_MS`, `RESUME_API_RETRY_DELAY_MULTIPLIER`, and `RESUME_API_RETRY_JITTER_MS` tokens. For one-based retry number `n`, the delay is `base × multiplier^(n − 1) + jitter`; retries add a `?retry=n` parameter to distinguish attempts in caches.
 
@@ -323,7 +322,7 @@ Use an `https://` destination and a browser-loadable logo image. Canvas-based en
 
 ### 2. Inverted Dependency Injection Architecture
 
-Rather than relying on large monolithic service classes with hardcoded configuration constants, the application adheres to strict **Inverted Dependency Injection (Inverted DI)**. The `src/app/helper/injection-token/` directory contains 100 exported token/helper declarations in non-spec TypeScript files, decoupling parameters, math formulas, timing constants, pure transformation functions, and external asset/CDN URLs:
+Rather than relying on large monolithic service classes with hardcoded configuration constants, the application adheres to strict **Inverted Dependency Injection (Inverted DI)**. The `src/app/helper/injection-token/` directory contains 101 exported token/helper declarations in non-spec TypeScript files, decoupling parameters, math formulas, timing constants, pure transformation functions, and external asset/CDN URLs:
 
 - **Kinematics, Orbital Badges & Clock Transitions**: `HERO_CODE_R_LEFT`, `HERO_CODE_R_RIGHT`, `HERO_CODE_PHI_LEFT`, `HERO_CODE_PHI_RIGHT`, `HERO_CODE_F`, `HERO_CODE_OMEGA`, `calculateHeroCodePosition`, `HERO_CLOCK_TRANSITIONS`, `heroClockTransitionPicker`.
 - **Availability Scheduling & Photometry**: `UTC_PLUS_SEVEN_OFFSET_MS`, `CLOCK_UPDATE_INTERVAL_MS`, `STATUS_LUMINANCE_A`, `STATUS_LUMINANCE_F`, `STATUS_LUMINANCE_OMEGA`, `STATUS_LUMINANCE_PHI`, `calculateStatusLuminance`, `statusColor`, `statusColorForUtcPlusSeven`, `statusFaviconForStatusColor`.
@@ -545,7 +544,7 @@ flowchart TD
   ```
 
 - **Frustum Culling & Document-Space Bounding Evaluation**:
-  Extracts document-space bounding rectangles for all registered sections (`RESUME_SECTIONS`: `about`, `experience`, `education`, `skills`). Sections outside the viewport frustum ($\text{bottom} \le \text{viewport.top} \lor \text{top} \ge \text{viewport.bottom}$) are culled immediately.
+  Extracts document-space bounding rectangles for all registered sections (`RESUME_SECTIONS`: `about`, `experience`, `education`). Sections outside the viewport frustum ($\text{bottom} \le \text{viewport.top} \lor \text{top} \ge \text{viewport.bottom}$) are culled immediately.
 - **Collision Detection & Nearest-Neighbor Euclidean Distance Fallback**:
   1. **Direct Collision**: Checks if any visible section bounding box spans the virtual scanline ($\text{top} \le \text{activationLine} \land \text{bottom} \ge \text{activationLine}$).
   2. **Nearest-Neighbor Fallback**: If the scanline falls within inter-section margins or during rapid scrolling momentum, visible sections are sorted by Euclidean distance $|\text{top} - \text{activationLine}|$, selecting the closest section to guarantee continuous, jitter-free navigation highlighting.
@@ -876,10 +875,6 @@ resume/
 │   │   │   │   ├── image-zoom-preview.html
 │   │   │   │   ├── image-zoom-preview.scss
 │   │   │   │   └── image-zoom-preview.spec.ts
-│   │   │   ├── profile-sidebar/           # Skills section
-│   │   │   │   ├── profile-sidebar.ts
-│   │   │   │   ├── profile-sidebar.html
-│   │   │   │   └── profile-sidebar.scss
 │   │   │   ├── resume-navigation/         # Navigation, online links & PDF download trigger
 │   │   │   │   ├── online-link-icon/      # Accessible link artwork, tracing & contrast processing
 │   │   │   │   │   ├── online-link-icon.ts
@@ -963,7 +958,9 @@ Project-owned images, recognized project logos returned by the résumé API, sta
 
 ## Editing Résumé Content
 
-The application does not bundle a static résumé profile. `ResumeDataService` aggregates the API responses for `GET /api/v1/names`, `/api/v1/titles`, `/api/v2/summaries`, `/api/v1/details`, `/api/v1/links`, `/api/v1/skills`, `/api/v1/experiences`, and `/api/v1/educations` into the typed `ResumeProfile` described by `src/app/helper/interface/resume-profile/resume-profile.interface.ts`. Each summary item contains `title`, `detail`, and numeric `order_number`; the service sorts summary items by `order_number`. Update résumé content in the backend API resources rather than duplicating it in component templates.
+The application does not bundle a static résumé profile. `ResumeDataService` aggregates the API responses for `GET /api/v1/names`, `/api/v1/titles`, `/api/v2/summaries`, `/api/v1/details`, `/api/v1/links`, `/api/v2/skills`, `/api/v1/experiences`, and `/api/v1/educations` into the typed `ResumeProfile` described by `src/app/helper/interface/resume-profile/resume-profile.interface.ts`. Each summary item contains `title`, `detail`, and numeric `order_number`; the service sorts summary items by `order_number`. Update résumé content in the backend API resources rather than duplicating it in component templates.
+
+`GET /api/v2/skills` returns items containing an SVG filename in `url`, for example `{ "url": "apache-kafka.svg" }`. The frontend safely resolves that filename to `{IMAGE_ASSET_ORIGIN}/assets/apache-kafka.svg` and derives the visible label (`Apache Kafka`) from the filename, so skill names and icons can be changed through the API and asset service without frontend edits.
 
 `RESUME_DATA_API_BASE_URL` defaults to an empty string, so those relative API paths use the current origin. Override the token when the API is hosted elsewhere, for example `{ provide: RESUME_DATA_API_BASE_URL, useValue: 'https://api.example.com' }`. The synthetic profile in `test/fixtures/resume-profile.ts` is test-only and is not a production content source.
 
@@ -1042,7 +1039,7 @@ The `scripts/test-runner.mjs` script acts as a resilient process supervisor and 
 
 ### Test Suite Structure & Coverage Map
 
-The test suite contains **34 spec files** and **388 unit tests** validating key architectural invariants (count from `npm run test:ci`):
+The test suite contains **46 spec files** and **473 unit tests** validating key architectural invariants (count from `npm run test:ci`):
 
 | Test Suite File                                                                                          | Scope & Invariants Verified                                                                                                                                                                                                                                         |
 | :------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -1058,6 +1055,7 @@ The test suite contains **34 spec files** and **388 unit tests** validating key 
 | `src/app/resume/experience-timeline/technology-icon/technology-icon.spec.ts`                             | Technology icon component rendering, reactive surface contrast score binding, and fallback image states.                                                                                                                                                            |
 | `src/app/resume/experience-timeline/technology-icon/technology-icons.spec.ts`                            | SVG icon mappings and contrast evaluation across light and dark candidate surfaces.                                                                                                                                                                                 |
 | `src/app/resume/hero-section/hero-section.spec.ts`                                                       | Dual-rate loop coordination: 1 Hz Bangkok clock ticker, Unix epoch seconds-initialized orbital starter coordinates (`Date.now() / 1000`), continuous 60/120 Hz orbital kinematics ($`t = t_{\text{unixStart}} + t_{\text{elapsed}}`$), and reduced-motion clamping. |
+| `src/app/resume/hero-section/hero-intro-slide/hero-intro-slide.spec.ts`                                  | Intro slide title IDs, accessible Core skills chips, decorative icons, and clone-safe labelling.                                                                                                                                                                    |
 | `src/app/resume/image-zoom-preview/image-zoom-preview.spec.ts`                                           | Overlay preview component rendering, natural aspect ratio calculations, and keyboard/touch dismissal.                                                                                                                                                               |
 | `src/app/resume/image-zoom-preview/service/image-zoom.service.spec.ts`                                   | CDK Overlay creation, `FlexibleConnectedPositionStrategy` configuration, viewport margin clamping, and backdrop cleanup.                                                                                                                                            |
 | `src/app/resume/resume-navigation/resume-navigation.spec.ts`                                             | Navigation bar section tracking, theme toggle emission, and accessible PDF download button state indicators.                                                                                                                                                        |
@@ -1067,6 +1065,7 @@ The test suite contains **34 spec files** and **388 unit tests** validating key 
 | `src/app/helper/core/resume-data.service.spec.ts`                                                        | Nine-resource aggregation, profile/logo normalization, loading and error state, progress, and reload behavior.                                                                                                                                                      |
 | `src/app/helper/interceptor/resume-api-retry.interceptor.spec.ts`                                        | Tagged request filtering, transient error classification, retry limits, backoff, and cache-busting parameters.                                                                                                                                                      |
 | `src/app/helper/injection-token/asset-url-builder.function.spec.ts`                                      | Configured asset URL construction for files and directories.                                                                                                                                                                                                        |
+| `src/app/helper/injection-token/prefix/skill/skill-label-from-file-name.function.spec.ts`                | Filename extension stripping, word splitting, uppercase acronyms, and humanized skill labels.                                                                                                                                                                       |
 | `app/helper/injection-token/prefix/unwrap/unwrap-api-response.function.spec.ts`                          | API envelope `data` extraction, falsy payloads, raw-payload fallback, and injected predicate behavior.                                                                                                                                                              |
 | `src/app/helper/injection-token/prefix/is/is-api-response.function.spec.ts`                              | Full API envelope detection and rejection of incomplete or invalid payloads.                                                                                                                                                                                        |
 | `src/app/helper/injection-token/prefix/project-logo/project-logo-file-name-from-source.function.spec.ts` | Root-relative and trusted-origin project-logo resolution, including rejected URL forms.                                                                                                                                                                             |
@@ -1075,7 +1074,6 @@ The test suite contains **34 spec files** and **388 unit tests** validating key 
 | `src/app/resume/resume-navigation/online-link-icon/online-link-artwork.service.spec.ts`                  | Generic online-link logo optimization, decode/trace failures, server rendering, and cancellation between asynchronous pipeline stages.                                                                                                                              |
 | `src/app/resume/summary-section/summary-section.spec.ts`                                                 | Summary section content rendering and accessible presentation.                                                                                                                                                                                                      |
 | `src/app/resume/education-section/education-section.spec.ts`                                             | Education record content, institution artwork, and section rendering.                                                                                                                                                                                               |
-| `src/app/resume/profile-sidebar/profile-sidebar.spec.ts`                                                 | Profile contact details, online links, and responsive sidebar rendering.                                                                                                                                                                                            |
 | `src/app/video-page/video-page.spec.ts`                                                                  | Responsive player sizing, iframe attributes, autoplay/focus guards, and accessibility checks.                                                                                                                                                                       |
 | `src/app/video-page/directive/main-content.directive.spec.ts`                                            | Main landmark focus target and host-element behavior.                                                                                                                                                                                                               |
 | `src/app/video-page/directive/player-host.directive.spec.ts`                                             | Player host element access used for sizing and iframe observation.                                                                                                                                                                                                  |

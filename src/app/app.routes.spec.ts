@@ -211,7 +211,7 @@ describe('application routes', () => {
     }
     const element = harness.routeNativeElement;
     const fragmentTarget = element.querySelector<HTMLElement>('#experience');
-    const sectionTargets = ['about', 'experience', 'education', 'skills'].map((id) =>
+    const sectionTargets = ['about', 'experience', 'education'].map((id) =>
       element.querySelector<HTMLElement>(`#${id}`),
     );
 
