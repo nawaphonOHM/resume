@@ -71,6 +71,15 @@ const TECHNOLOGY_ICON_FALLBACK_LABELS = ['Example API', 'Example Utility'] as co
 
 const OPTIMIZED_ICON_SOURCE = 'data:image/png;base64,b3B0aW1pemVk';
 const OPTIMIZED_ICON_BACKGROUND = '#0d1b2d';
+const LIVE_SKILL_ASSETS = [
+  { url: 'spring.svg' },
+  { url: 'RDBMS.svg' },
+  { url: 'apache-kafka.svg' },
+  { url: 'redis.svg' },
+  { url: 'angular.svg' },
+  { url: 'react.svg' },
+  { url: 'go.svg' },
+] as const;
 
 function deferred<T = void>(): {
   readonly promise: Promise<T>;
@@ -333,7 +342,7 @@ describe('ResumePage', () => {
       );
       const anchors = Array.from(element.querySelectorAll<HTMLElement>('[data-resume-section]'));
       const groupedPlaceholder = element.querySelector<HTMLElement>(
-        '.resume-defer-placeholder--education-skills',
+        '.resume-defer-placeholder--education',
       );
 
       expect(deferBlocks).toHaveLength(2);
@@ -353,7 +362,7 @@ describe('ResumePage', () => {
       expect(placeholderRoots.every((root) => root.getAttribute('aria-busy') === 'true')).toBe(
         true,
       );
-      expect(anchors.map(({ id }) => id)).toEqual(['about', 'experience', 'education', 'skills']);
+      expect(anchors.map(({ id }) => id)).toEqual(['about', 'experience', 'education']);
       expect(anchors.every((anchor) => anchor.getAttribute('tabindex') === '-1')).toBe(true);
       expect(anchors.every((anchor) => anchor.hasAttribute('aria-labelledby'))).toBe(true);
       expect(
@@ -363,10 +372,13 @@ describe('ResumePage', () => {
       ).toBe(true);
       const spinners = fixture.debugElement
         .queryAll(By.directive(MatProgressSpinner))
-        .filter((spinnerDebug) =>
-          (spinnerDebug.nativeElement as HTMLElement).closest('[data-resume-section]'),
-        );
-      expect(spinners).toHaveLength(3);
+        .filter((spinnerDebug) => {
+          const section = (spinnerDebug.nativeElement as HTMLElement).closest<HTMLElement>(
+            '[data-resume-section]',
+          );
+          return section !== null && section.id !== 'about';
+        });
+      expect(spinners).toHaveLength(2);
       for (const spinnerDebug of spinners) {
         const spinner = spinnerDebug.componentInstance as MatProgressSpinner;
         const spinnerEl = spinnerDebug.nativeElement as HTMLElement;
@@ -376,10 +388,9 @@ describe('ResumePage', () => {
         expect(spinnerEl.getAttribute('aria-hidden')).toBe('true');
         expect(spinnerEl.classList.contains('resume-defer-spinner')).toBe(true);
       }
-      expect(groupedPlaceholder?.getAttribute('aria-label')).toBe(
-        'Loading education and skills sections',
-      );
-      expect(groupedPlaceholder?.querySelectorAll(':scope > section')).toHaveLength(2);
+      expect(groupedPlaceholder?.getAttribute('aria-label')).toBe('Loading education section');
+      expect(groupedPlaceholder?.querySelectorAll(':scope > section')).toHaveLength(1);
+      expect(element.querySelector('#skills')).toBeNull();
     },
     COLD_START_TEST_TIMEOUT_MS,
   );
@@ -389,20 +400,19 @@ describe('ResumePage', () => {
     await renderDeferredSections(fixture);
     const element = fixture.nativeElement as HTMLElement;
     const hosts = Array.from(
-      element.querySelectorAll<HTMLElement>(
-        'ohm-experience-timeline, ohm-education-section, ohm-profile-sidebar',
-      ),
+      element.querySelectorAll<HTMLElement>('ohm-experience-timeline, ohm-education-section'),
     );
 
     expect(hosts.map(({ tagName }) => tagName.toLowerCase())).toEqual([
       'ohm-experience-timeline',
       'ohm-education-section',
-      'ohm-profile-sidebar',
     ]);
     expect(element.querySelector('app-summary-section')).toBeNull();
     expect(element.querySelector('#about')).not.toBeNull();
     expect(element.querySelectorAll('[data-resume-defer-placeholder]')).toHaveLength(0);
-    expect(element.querySelectorAll('[data-resume-section]')).toHaveLength(4);
+    expect(element.querySelectorAll('[data-resume-section]')).toHaveLength(3);
+    expect(element.querySelector('#skills')).toBeNull();
+    expect(element.querySelector('ohm-profile-sidebar')).toBeNull();
     expect(element.querySelectorAll('.resume-defer-spinner')).toHaveLength(0);
   });
 
@@ -426,7 +436,7 @@ describe('ResumePage', () => {
 
     expect(errorRoots).toHaveLength(2);
     expect(errorRoots.map((root) => root.getAttribute('role'))).toEqual(['alert', 'alert']);
-    expect(anchors.map(({ id }) => id)).toEqual(['about', 'experience', 'education', 'skills']);
+    expect(anchors.map(({ id }) => id)).toEqual(['about', 'experience', 'education']);
     expect(anchors.every((anchor) => anchor.getAttribute('tabindex') === '-1')).toBe(true);
     expect(
       anchors
@@ -435,18 +445,19 @@ describe('ResumePage', () => {
     ).toBe(true);
     expect(element.querySelector('ohm-hero-section #about')).not.toBeNull();
     expect(
-      element.querySelector('.resume-defer-error--education-skills')?.getAttribute('aria-label'),
-    ).toBe('Education and skills sections are unavailable');
+      element.querySelector('.resume-defer-error--education')?.getAttribute('aria-label'),
+    ).toBe('Education section is unavailable');
     expect(
-      element
-        .querySelector('.resume-defer-error--education-skills')
-        ?.querySelectorAll(':scope > section'),
-    ).toHaveLength(2);
+      element.querySelector('.resume-defer-error--education')?.querySelectorAll(':scope > section'),
+    ).toHaveLength(1);
     expect(element.querySelector('app-summary-section')).toBeNull();
     expect(element.querySelector('ohm-experience-timeline')).toBeNull();
     expect(element.querySelector('ohm-education-section')).toBeNull();
     expect(element.querySelector('ohm-profile-sidebar')).toBeNull();
-    expect(fixture.debugElement.queryAll(By.directive(MatProgressSpinner))).toHaveLength(0);
+    expect(element.querySelector('#skills')).toBeNull();
+    expect(
+      element.querySelectorAll('[data-resume-defer-error] .resume-defer-spinner'),
+    ).toHaveLength(0);
   });
 
   it('applies entrance transitions and enforces reduced-motion and print overrides on deferred elements', () => {
@@ -504,12 +515,12 @@ describe('ResumePage', () => {
       .find((term) => term.textContent.trim() === 'GPAX')
       ?.nextElementSibling?.textContent.trim();
 
-    expect(sectionIds).toEqual(['about', 'experience', 'education', 'skills']);
+    expect(sectionIds).toEqual(['about', 'experience', 'education']);
     expect(heroExperienceAction).not.toBeNull();
     expect(heroExperienceAction?.getAttribute('href')).toBe('/#experience');
     expect(experienceSection).not.toBeNull();
-    expect(routerManagedLinks).toHaveLength(7);
-    expect(realRouterLinks).toHaveLength(7);
+    expect(routerManagedLinks).toHaveLength(6);
+    expect(realRouterLinks).toHaveLength(6);
     expect(element.querySelector('nav a[href="/#profile"]')).toBeNull();
     for (const link of routerManagedLinks) {
       const href = link.getAttribute('href') ?? '';
@@ -536,7 +547,15 @@ describe('ResumePage', () => {
     );
     expect(projectLink?.getAttribute('target')).toBe('_blank');
     expect(projectLink?.getAttribute('rel')).toBe('noopener noreferrer');
-    expect(element.querySelectorAll('.skills-panel mat-chip')).toHaveLength(RESUME.skills.length);
+    const coreSkillChips = element.querySelectorAll(
+      '#about .hero-slide:not(.hero-slide--clone) .hero-skill-chip',
+    );
+    expect(coreSkillChips).toHaveLength(RESUME.skills.length);
+    expect(
+      [...coreSkillChips].map((chip) => chip.querySelector('span')?.textContent.trim()),
+    ).toEqual(RESUME.skills.map(({ label }) => label));
+    expect(element.querySelector('ohm-profile-sidebar')).toBeNull();
+    expect(element.querySelector('#skills')).toBeNull();
     expect(element.querySelector('#profile')).toBeNull();
     expect(element.querySelector('.profile-card')).toBeNull();
     expect(element.textContent).not.toContain(RESUME.details.phoneLabel);
@@ -592,6 +611,7 @@ describe('ResumePage', () => {
     const fixture = TestBed.createComponent(ResumePage);
     await renderDeferredSections(fixture);
     await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
     const renderedImages = fixture.debugElement.queryAll(By.css('img'));
     const zoomImages = fixture.debugElement.queryAll(By.directive(ImageZoomDirective));
     const zoomableRenderedImages = renderedImages.filter(({ nativeElement }) => {
@@ -604,6 +624,23 @@ describe('ResumePage', () => {
       readonly touch: boolean;
       readonly background?: string;
     }[] = [];
+
+    for (const chip of element.querySelectorAll<HTMLElement>('#about .hero-skill-chip')) {
+      const label = chip.querySelector('span')?.textContent.trim();
+      const skill = RESUME.skills.find((item) => item.label === label);
+      expect(skill).toBeDefined();
+      if (!skill) {
+        continue;
+      }
+
+      const presentation = optimizedPresentation(skill.icon);
+      expectedBindings.push({
+        logo: presentation.logo,
+        label: skill.label,
+        touch: true,
+        background: presentation.backgroundColor,
+      });
+    }
 
     for (const job of RESUME.experience) {
       expectedBindings.push({ logo: job.companyLogo, label: job.company, touch: true });
@@ -712,6 +749,9 @@ describe('ResumePage', () => {
         .queryAll(By.directive(ImageZoomDirective))
         .map((image) => [image.nativeElement, image.injector.get(ImageZoomDirective)] as const),
     );
+    const heroSkillIconCount = element.querySelectorAll(
+      '#about ohm-hero-intro-slide ohm-technology-icon',
+    ).length;
     const expectedBrandedIcons: TechnologyIconMetadata[] = [];
     const renderedLabels: string[] = [];
     const renderedFallbackLabels: string[] = [];
@@ -787,15 +827,23 @@ describe('ResumePage', () => {
 
     expect(renderedLabels).toEqual(RESUME.experience.flatMap(({ technologies }) => technologies));
     expect([...new Set(renderedFallbackLabels)]).toEqual(TECHNOLOGY_ICON_FALLBACK_LABELS);
-    expect(fixture.debugElement.queryAll(By.directive(TechnologyIconComponent))).toHaveLength(
-      expectedBrandedIcons.length,
-    );
+    const experienceTechnologyIcons = fixture.debugElement
+      .queryAll(By.directive(TechnologyIconComponent))
+      .filter(({ nativeElement }) =>
+        (nativeElement as HTMLElement).closest('ohm-experience-timeline'),
+      );
+    expect(experienceTechnologyIcons).toHaveLength(expectedBrandedIcons.length);
     const onlineLogos = RESUME.links.flatMap(({ logo }) => (logo ? [logo] : []));
-    expect(optimize).toHaveBeenCalledTimes(onlineLogos.length + expectedBrandedIcons.length);
-    expect(optimize.mock.calls.map(([icon]) => icon)).toEqual([
-      ...onlineLogos,
-      ...expectedBrandedIcons,
-    ]);
+    expect(optimize).toHaveBeenCalledTimes(
+      onlineLogos.length + expectedBrandedIcons.length + heroSkillIconCount,
+    );
+    expect(optimize.mock.calls.map(([icon]) => icon)).toEqual(
+      expect.arrayContaining([
+        ...onlineLogos,
+        ...expectedBrandedIcons,
+        ...RESUME.skills.map(({ icon }) => icon),
+      ]),
+    );
     expect(printStyles).toMatch(
       /\.technology-icon-container[^{]*\{[^}]*display:\s*none\s*!important/,
     );
@@ -1359,15 +1407,17 @@ describe('ResumePage', () => {
       height: 500,
     });
     setSectionRect(element, 'experience', -100, 50);
-    setSectionRect(element, 'skills', 120, 400);
+    setSectionRect(element, 'education', 120, 400);
     viewportChangeEvents.next(new Event('resize'));
     await fixture.whenStable();
 
-    expect(element.querySelector('nav a[href="/#skills"]')?.getAttribute('aria-current')).toBe(
+    expect(element.querySelector('nav a[href="/#education"]')?.getAttribute('aria-current')).toBe(
       'location',
     );
     expect(
-      element.querySelector('nav a[href="/#skills"]')?.classList.contains('navigation-link-active'),
+      element
+        .querySelector('nav a[href="/#education"]')
+        ?.classList.contains('navigation-link-active'),
     ).toBe(true);
     expect(
       element
@@ -1379,7 +1429,9 @@ describe('ResumePage', () => {
     ).toBeNull();
 
     const menu = await openMobileMenu(fixture);
-    expect(menu.querySelector('a[href="/#skills"]')?.getAttribute('aria-current')).toBe('location');
+    expect(menu.querySelector('a[href="/#education"]')?.getAttribute('aria-current')).toBe(
+      'location',
+    );
   });
 
   it('re-queries section elements after deferred content replaces a placeholder', async () => {
@@ -1561,9 +1613,9 @@ describe('ResumePage', () => {
     ).toHaveLength(RESUME.summary.length);
     expect(element.querySelector('ohm-experience-timeline')).not.toBeNull();
     expect(element.querySelector('ohm-education-section')).not.toBeNull();
-    expect(element.querySelector('ohm-profile-sidebar')).not.toBeNull();
+    expect(element.querySelector('ohm-profile-sidebar')).toBeNull();
     expect(element.querySelector('#profile')).toBeNull();
-    expect(element.querySelector('#skills')).not.toBeNull();
+    expect(element.querySelector('#skills')).toBeNull();
 
     // Verify key domain text rendered accurately
     const textContent = element.textContent;
@@ -1679,8 +1731,8 @@ describe('ResumePage live HTTP envelope integration', () => {
       .flush(createEnvelope(fullResume.details, envelopeTimestamp));
     httpMock.expectOne('/api/v1/links').flush(createEnvelope(fullResume.links, envelopeTimestamp));
     httpMock
-      .expectOne('/api/v1/skills')
-      .flush(createEnvelope(fullResume.skills, envelopeTimestamp));
+      .expectOne('/api/v2/skills')
+      .flush(createEnvelope(LIVE_SKILL_ASSETS, envelopeTimestamp));
     httpMock
       .expectOne('/api/v1/experiences')
       .flush(createEnvelope(fullResume.experience, envelopeTimestamp));
@@ -1724,7 +1776,7 @@ describe('ResumePage live HTTP envelope integration', () => {
     ).toHaveLength(fullResume.summary.length);
     expect(element.querySelector('ohm-experience-timeline')).not.toBeNull();
     expect(element.querySelector('ohm-education-section')).not.toBeNull();
-    expect(element.querySelector('ohm-profile-sidebar')).not.toBeNull();
+    expect(element.querySelector('ohm-profile-sidebar')).toBeNull();
 
     // Verify rendered domain content across sections
     const pageText = element.textContent;
@@ -1733,7 +1785,8 @@ describe('ResumePage live HTTP envelope integration', () => {
     expect(pageText).toContain(fullResume.summary[0].title);
     expect(pageText).toContain(fullResume.summary[0].detail);
     expect(pageText).toContain('01');
-    expect(pageText).toContain(fullResume.skills[0]);
+    expect(pageText).toContain(fullResume.skills[0].label);
+    expect(pageText).toContain('Apache Kafka');
     expect(pageText).toContain(fullResume.experience[0].role);
     expect(pageText).toContain(fullResume.experience[0].company);
     expect(element.querySelector('ohm-experience-timeline .section-lead')?.textContent.trim()).toBe(
@@ -1766,7 +1819,7 @@ describe('ResumePage live HTTP envelope integration', () => {
     httpMock.expectOne('/api/v2/summaries').flush(createEnvelope(fullResume.summary));
     httpMock.expectOne('/api/v1/details').flush(createEnvelope(fullResume.details));
     httpMock.expectOne('/api/v1/links').flush(createEnvelope(fullResume.links));
-    httpMock.expectOne('/api/v1/skills').flush(createEnvelope(fullResume.skills));
+    httpMock.expectOne('/api/v2/skills').flush(createEnvelope(LIVE_SKILL_ASSETS));
     httpMock.expectOne('/api/v1/experiences').flush(createEnvelope(fullResume.experience));
     httpMock.expectOne('/api/v1/educations').flush(createEnvelope(fullResume.education));
     httpMock
@@ -1796,7 +1849,7 @@ describe('ResumePage live HTTP envelope integration', () => {
     httpMock.expectOne('/api/v2/summaries').flush(createEnvelope(fullResume.summary));
     httpMock.expectOne('/api/v1/details').flush(createEnvelope(fullResume.details));
     httpMock.expectOne('/api/v1/links').flush(createEnvelope(fullResume.links));
-    httpMock.expectOne('/api/v1/skills').flush(createEnvelope(fullResume.skills));
+    httpMock.expectOne('/api/v2/skills').flush(createEnvelope(LIVE_SKILL_ASSETS));
     httpMock.expectOne('/api/v1/experiences').flush(createEnvelope(fullResume.experience));
     httpMock.expectOne('/api/v1/educations').flush(createEnvelope(fullResume.education));
     httpMock

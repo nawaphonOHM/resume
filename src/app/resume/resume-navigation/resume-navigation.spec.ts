@@ -86,13 +86,11 @@ describe('ResumeNavigation', () => {
       '/#about',
       '/#experience',
       '/#education',
-      '/#skills',
     ]);
     expect(navigationLinks.map((link) => link.textContent.trim())).toEqual([
       'About',
       'Experience',
       'Education',
-      'Skills',
     ]);
     expect(
       navigationLinks
@@ -102,7 +100,7 @@ describe('ResumeNavigation', () => {
     expect(navigationLinks.every((link) => link.getAttribute('aria-busy') === null)).toBe(true);
     expect(element.querySelector('nav mat-progress-spinner')).toBeNull();
     expect(element.querySelector('.brand-mark')?.getAttribute('href')).toBe('/#about');
-    expect(fixture.debugElement.queryAll(By.directive(RouterLink))).toHaveLength(5);
+    expect(fixture.debugElement.queryAll(By.directive(RouterLink))).toHaveLength(4);
     expect(element.querySelector('[aria-label="Open section menu"]')).toBeNull();
 
     const menu = await openMobileMenu(fixture);
@@ -113,7 +111,7 @@ describe('ResumeNavigation', () => {
       Array.from(menu.querySelectorAll<HTMLAnchorElement>('a')).map((link) =>
         link.getAttribute('href'),
       ),
-    ).toEqual(['/#about', '/#experience', '/#education', '/#skills']);
+    ).toEqual(['/#about', '/#experience', '/#education']);
   });
 
   it('keeps desktop section links in a centered row with spacing', () => {
